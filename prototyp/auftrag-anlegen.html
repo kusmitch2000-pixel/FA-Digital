@@ -4,6 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Auftrag anlegen – FA-Digital</title>
+  <!-- style.css = Aussehen aller Seiten. Skripte in dieser Reihenfolge: prototyp.js (Anmeldung und Rollen),
+       daten.js (Beispieldaten), gemeinsam.js (gemeinsame Funktionen), auftrag-anlegen.js (Logik dieser Seite).
+       defer = erst ausführen, wenn die Seite fertig geladen ist -->
   <link rel="stylesheet" href="style.css?v=2026-11-15-3">
   <script src="prototyp.js?v=2026-11-15-3" defer></script>
   <script src="daten.js?v=2026-11-29" defer></script>
@@ -12,6 +15,7 @@
 </head>
 <body>
 
+  <!-- Kopfzeile: Logo und angemeldeter Benutzer (den Namen setzt prototyp.js ein) -->
   <header class="kopf">
     <a class="logo" href="dashboard.html">FA-Digital</a>
     <span class="untertitel">Digitaler Fertigungsauftrag</span>
@@ -22,6 +26,7 @@
   </header>
 
   <div class="rahmen">
+    <!-- Menü links. prototyp.js blendet die Seiten aus, die die angemeldete Rolle nicht sehen darf -->
     <nav class="menue">
       <p class="menue-titel">Übersicht</p>
       <a href="dashboard.html">Hallenansicht</a>
@@ -45,6 +50,7 @@
     </nav>
 
     <main class="inhalt">
+      <!-- Überschrift -->
       <div class="seitenkopf">
         <div>
           <h1>Neuer Fertigungsauftrag</h1>
@@ -52,7 +58,9 @@
         </div>
       </div>
 
+      <!-- Ein Formular für die ganze Seite. auftrag-anlegen.js fängt das Absenden ab und speichert den Auftrag im Browser -->
       <form id="auftrag-formular" action="auftraege.html" method="post">
+        <!-- 1. Auftragsdaten. Die Artikelliste füllt auftrag-anlegen.js -->
         <section class="karte">
           <h2>Auftragsdaten</h2>
           <div class="formular-raster">
@@ -79,7 +87,7 @@
           </div>
         </section>
 
-        <!-- Rückmeldung vom 01.10.: Zertifikate schon bei der Auftragsanlage angeben.
+        <!-- 2. Rückmeldung vom 01.10.: Zertifikate schon bei der Auftragsanlage angeben.
              Angeboten werden nur Zertifikate, die für den gewählten Artikel gelten. -->
         <section class="karte">
           <h2>Geforderte Zertifikate</h2>
@@ -87,7 +95,7 @@
           <div class="auswahl-gruppe" id="zertifikat-auswahl"></div>
         </section>
 
-        <!-- Vorkalkulation: Soll-Zeit = Rüstzeit + Menge × Stückzeit,
+        <!-- 3. Vorschau (Vorkalkulation), gerechnet von auftrag-anlegen.js: Soll-Zeit = Rüstzeit + Menge × Stückzeit,
              Soll-Kosten = Soll-Zeit in Stunden × Stundensatz des Arbeitsplatzes -->
         <section class="karte">
           <h2>Vorschau: Arbeitsgänge und Soll-Kosten</h2>
@@ -130,6 +138,7 @@
           </p>
         </section>
 
+        <!-- „Speichern“ legt den Auftrag an, „Speichern und freigeben“ (value="freigeben") gibt ihn gleich frei -->
         <div class="knopfleiste">
           <button type="submit" name="aktion" value="speichern" class="btn btn-sekundaer">Speichern</button>
           <button type="submit" name="aktion" value="freigeben" class="btn btn-primaer">Speichern und freigeben</button>

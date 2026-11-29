@@ -4,6 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Arbeitsplätze – FA-Digital</title>
+  <!-- style.css = Aussehen aller Seiten. Skripte in dieser Reihenfolge: prototyp.js (Anmeldung und Rollen),
+       daten.js (Beispieldaten), gemeinsam.js (gemeinsame Funktionen), arbeitsplaetze.js (Logik dieser Seite).
+       defer = erst ausführen, wenn die Seite fertig geladen ist -->
   <link rel="stylesheet" href="style.css?v=2026-11-15-3">
   <script src="prototyp.js?v=2026-11-15-3" defer></script>
   <script src="daten.js?v=2026-11-29" defer></script>
@@ -12,6 +15,7 @@
 </head>
 <body>
 
+  <!-- Kopfzeile: Logo und angemeldeter Benutzer (den Namen setzt prototyp.js ein) -->
   <header class="kopf">
     <a class="logo" href="dashboard.html">FA-Digital</a>
     <span class="untertitel">Digitaler Fertigungsauftrag</span>
@@ -22,6 +26,7 @@
   </header>
 
   <div class="rahmen">
+    <!-- Menü links. prototyp.js blendet die Seiten aus, die die angemeldete Rolle nicht sehen darf -->
     <nav class="menue">
       <p class="menue-titel">Übersicht</p>
       <a href="dashboard.html">Hallenansicht</a>
@@ -45,6 +50,7 @@
     </nav>
 
     <main class="inhalt">
+      <!-- Überschrift. „+ Neuer Arbeitsplatz“ leert das Formular unten -->
       <div class="seitenkopf">
         <div>
           <h1>Arbeitsplätze</h1>
@@ -53,6 +59,8 @@
         <button type="button" class="btn btn-primaer" id="neuer-platz">+ Neuer Arbeitsplatz</button>
       </div>
 
+      <!-- 1. Liste der Arbeitsplätze. Die festen Zeilen sind ein Ersatz, falls das Skript nicht lädt.
+           arbeitsplaetze.js ersetzt sie durch den gespeicherten Stand (listeZeigen) -->
       <section class="karte">
         <h2>Alle Arbeitsplätze</h2>
         <p id="platz-liste-meldung" class="hinweis" hidden></p>
@@ -157,6 +165,7 @@
         <p class="leise klein" style="margin: 0.75rem 0 0;">Sortiert nach dem Fertigungsfluss. Löschen geht nur, wenn kein Arbeitsplan den Arbeitsplatz nutzt, sonst nennt der gesperrte Knopf die Artikel. Ein inaktiver Arbeitsplatz wird für neue Arbeitsschritte nicht mehr angeboten, bestehende Arbeitspläne behalten ihn.</p>
       </section>
 
+      <!-- 2. Formular: Arbeitsplatz anlegen oder bearbeiten. „Drehen oder Fräsen“ erscheint nur bei der Station Zerspanung -->
       <form class="karte" id="platz-formular" action="arbeitsplaetze.html" method="post">
         <h2 id="platz-titel">Neuer Arbeitsplatz</h2>
         <p id="platz-meldung" class="hinweis" hidden></p>

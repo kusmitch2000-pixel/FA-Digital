@@ -4,6 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Auftrag FA-1002 – FA-Digital</title>
+  <!-- style.css = Aussehen aller Seiten. Skripte in dieser Reihenfolge: prototyp.js (Anmeldung und Rollen),
+       daten.js (Beispieldaten), gemeinsam.js (gemeinsame Funktionen), auftrag-detail.js (Logik dieser Seite).
+       defer = erst ausführen, wenn die Seite fertig geladen ist -->
   <link rel="stylesheet" href="style.css?v=2026-11-15-3">
   <script src="prototyp.js?v=2026-11-15-3" defer></script>
   <script src="daten.js?v=2026-11-29" defer></script>
@@ -12,6 +15,7 @@
 </head>
 <body>
 
+  <!-- Kopfzeile: Logo und angemeldeter Benutzer (den Namen setzt prototyp.js ein) -->
   <header class="kopf">
     <a class="logo" href="dashboard.html">FA-Digital</a>
     <span class="untertitel">Digitaler Fertigungsauftrag</span>
@@ -22,6 +26,7 @@
   </header>
 
   <div class="rahmen">
+    <!-- Menü links. prototyp.js blendet die Seiten aus, die die angemeldete Rolle nicht sehen darf -->
     <nav class="menue">
       <p class="menue-titel">Übersicht</p>
       <a href="dashboard.html">Hallenansicht</a>
@@ -44,6 +49,8 @@
       <a href="benutzer.html">Benutzer</a>
     </nav>
 
+    <!-- Inhalt: fester Beispielauftrag FA-1002. Mit ?nr=FA-1007 in der Adresse ersetzt auftrag-detail.js
+         den ganzen Inhalt durch einen selbst angelegten Auftrag -->
     <main class="inhalt">
       <p class="klein"><a href="auftraege.html">← Zurück zu den Aufträgen</a></p>
 
@@ -59,6 +66,7 @@
         </div>
       </div>
 
+      <!-- Kopfdaten des Auftrags -->
       <section class="karte">
         <h2>Kopfdaten</h2>
         <dl class="kopfdaten">
@@ -80,6 +88,7 @@
         <p><strong>AG 20 Drehen hat die Soll-Zeit überschritten:</strong> 120 von 115 min, der Arbeitsgang läuft noch.</p>
       </div>
 
+      <!-- Arbeitsgänge mit Soll- und Ist-Zeit (in der App aus der Sicht v_nachkalkulation_arbeitsgang) -->
       <section class="karte">
         <h2>Arbeitsgänge</h2>
         <div class="tabelle-scroll">
@@ -173,12 +182,14 @@
         </form>
       </section>
 
+      <!-- Notizen, die Werker im Terminal schreiben -->
       <section class="karte">
         <h2>Notizen aus der Werkstatt</h2>
         <p style="margin: 0;"><strong>AG 20 · Fachkraft Drehen</strong> · 28.09.2026, 08:15<br>
           Drehmeißel gewechselt, die Schneide war ausgebrochen. Deshalb hat das Rüsten länger gedauert.</p>
       </section>
 
+      <!-- Alle Zeitbuchungen. Korrigierte bleiben durchgestrichen sichtbar -->
       <section class="karte">
         <h2>Zeitbuchungen</h2>
         <div class="tabelle-scroll">

@@ -4,6 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Aufträge – FA-Digital</title>
+  <!-- style.css = Aussehen aller Seiten. Skripte in dieser Reihenfolge: prototyp.js (Anmeldung und Rollen),
+       daten.js (Beispieldaten), gemeinsam.js (gemeinsame Funktionen), auftraege.js (Logik dieser Seite).
+       defer = erst ausführen, wenn die Seite fertig geladen ist -->
   <link rel="stylesheet" href="style.css?v=2026-11-15-3">
   <script src="prototyp.js?v=2026-11-15-3" defer></script>
   <script src="daten.js?v=2026-11-29" defer></script>
@@ -12,6 +15,7 @@
 </head>
 <body>
 
+  <!-- Kopfzeile: Logo und angemeldeter Benutzer (den Namen setzt prototyp.js ein) -->
   <header class="kopf">
     <a class="logo" href="dashboard.html">FA-Digital</a>
     <span class="untertitel">Digitaler Fertigungsauftrag</span>
@@ -22,6 +26,7 @@
   </header>
 
   <div class="rahmen">
+    <!-- Menü links. prototyp.js blendet die Seiten aus, die die angemeldete Rolle nicht sehen darf -->
     <nav class="menue">
       <p class="menue-titel">Übersicht</p>
       <a href="dashboard.html">Hallenansicht</a>
@@ -45,6 +50,7 @@
     </nav>
 
     <main class="inhalt">
+      <!-- Überschrift, „+ Neuer Auftrag“ nur für die Arbeitsvorbereitung -->
       <div class="seitenkopf">
         <div>
           <h1>Aufträge</h1>
@@ -53,7 +59,7 @@
         <a class="btn btn-primaer" href="auftrag-anlegen.html">+ Neuer Auftrag</a>
       </div>
 
-      <!-- Filter: links die Suche nach einem bestimmten Teil, rechts der Status. Die Spalte
+      <!-- 1. Filter (auftraege.js, Funktion auftragsFilter): links die Suche nach einem bestimmten Teil, rechts der Status. Die Spalte
            „Aktueller Prozess“ zeigt dann, an welcher Station jedes Teil gerade ist.
            Die Auswahl steht auch in der Adresse, z. B. auftraege.html?status=in_arbeit -->
       <form class="karte" id="auftrag-filter" action="auftraege.html" method="get">
@@ -83,8 +89,11 @@
         </div>
       </form>
 
+      <!-- Meldung, z. B. „Auftrag FA-1007 wurde angelegt“ (auftraege.js) -->
       <div class="hinweis" id="auftraege-meldung" hidden></div>
 
+      <!-- 2. Tabelle der Aufträge. Die Beispielaufträge stehen fest hier im HTML (dieselben wie in 02_testdaten.sql).
+           Neu angelegte Aufträge und die Löschen-Knöpfe fügt auftraege.js hinzu -->
       <section class="karte">
         <div class="tabelle-scroll">
           <table>

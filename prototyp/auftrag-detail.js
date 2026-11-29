@@ -8,7 +8,7 @@
 function auftragDetailSeite(nummer) {
   const inhalt = document.querySelector("main.inhalt");
 
-  // Werker zum Zuordnen (Platzhalter, im Prototyp gibt es keine Benutzerliste)
+  // Werker zum Zuordnen: dieselben Namen wie die Test-Benutzer der Rolle Werker in prototyp.js
   const WERKER = ["Fachkraft Lasern", "Fachkraft Kanten", "Fachkraft Schweißen", "Fachkraft Drehen", "Fachkraft Fräsen",
     "Fachkraft Lackieren", "Fachkraft Versand", "Fachkraft Prüfen", "Fachkraft Sägen", "Fachkraft Montage"];
 

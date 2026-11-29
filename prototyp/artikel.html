@@ -4,6 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Artikel &amp; Arbeitspläne – FA-Digital</title>
+  <!-- style.css = Aussehen aller Seiten. Skripte in dieser Reihenfolge: prototyp.js (Anmeldung und Rollen),
+       daten.js (Beispieldaten), gemeinsam.js (gemeinsame Funktionen), artikel.js (Logik dieser Seite).
+       defer = erst ausführen, wenn die Seite fertig geladen ist -->
   <link rel="stylesheet" href="style.css?v=2026-11-15-3">
   <script src="prototyp.js?v=2026-11-15-3" defer></script>
   <script src="daten.js?v=2026-11-29" defer></script>
@@ -12,6 +15,7 @@
 </head>
 <body>
 
+  <!-- Kopfzeile: Logo und angemeldeter Benutzer (den Namen setzt prototyp.js ein) -->
   <header class="kopf">
     <a class="logo" href="dashboard.html">FA-Digital</a>
     <span class="untertitel">Digitaler Fertigungsauftrag</span>
@@ -22,6 +26,7 @@
   </header>
 
   <div class="rahmen">
+    <!-- Menü links. prototyp.js blendet die Seiten aus, die die angemeldete Rolle nicht sehen darf -->
     <nav class="menue">
       <p class="menue-titel">Übersicht</p>
       <a href="dashboard.html">Hallenansicht</a>
@@ -45,6 +50,7 @@
     </nav>
 
     <main class="inhalt">
+      <!-- Überschrift. „+ Neuer Artikel“ leert das Formular unten -->
       <div class="seitenkopf">
         <div>
           <h1>Artikel &amp; Arbeitspläne</h1>
@@ -53,6 +59,7 @@
         <button type="button" class="btn btn-primaer" id="neuer-artikel">+ Neuer Artikel</button>
       </div>
 
+      <!-- 1. Liste aller Artikel. Die Zeilen füllt artikel.js (listeZeigen) in <tbody id="artikel-liste"> -->
       <section class="karte">
         <h2>Artikel</h2>
         <p class="leise klein">Verkleidungsteile für Zerspanungsmaschinen und Zerspanteile. Der Ablauf zeigt die Stationen in ihrer Reihenfolge.</p>
@@ -79,7 +86,9 @@
         </p>
       </section>
 
-      <!-- Arbeitsschritte zuordnen: Station und Arbeitsplatz wählen. Die Reihenfolge ergibt sich aus dem Fertigungsfluss -->
+      <!-- 2. Formular: Artikel anlegen oder bearbeiten, darunter der Arbeitsplan.
+           Die Arbeitsschritte füllt artikel.js (planZeigen) in <tbody id="plan-zeilen">.
+           Die Reihenfolge ergibt sich aus dem Fertigungsfluss. Speichern: artikel.js, nur im Browser -->
       <form class="karte" id="artikel-formular" action="artikel.html" method="post">
         <h2 id="formular-titel">Artikel bearbeiten</h2>
         <p id="artikel-meldung" class="hinweis" hidden></p>
@@ -128,6 +137,7 @@
 
         <p class="leise klein" style="margin: 0.75rem 0 0;">Die Reihenfolge ergibt sich aus dem Fertigungsfluss: Auslasern → Umformen → Bearbeitung → Zerspanung (erst Drehen, dann Fräsen) → Lackierung → Versand. Ein neuer Schritt rückt automatisch an seine Stelle, die AG-Nummern zählen in Zehnerschritten.</p>
         <p class="leise klein" style="margin: 1rem 0 0.4rem;">Arbeitsschritt hinzufügen:</p>
+        <!-- Ein Knopf je Station („+ Auslasern“ …), erzeugt von artikel.js -->
         <div class="knopfleiste" id="stationen" style="margin: 0;"></div>
 
         <div class="knopfleiste" style="margin-top: 1.25rem;">
@@ -140,7 +150,8 @@
         </p>
       </form>
 
-      <!-- Soll-Zeiten aus Ist-Werten vorschlagen: Der Arbeitsplan wird mit jedem Auftrag genauer.
+      <!-- 3. Soll-Zeiten aus Ist-Werten vorschlagen: Der Arbeitsplan wird mit jedem Auftrag genauer.
+           Im Prototyp feste Beispielzahlen für V-410. In der App rechnet das die Sicht v_sollzeit_vorschlag.
            Ø Rüstzeit  = Mittelwert der Rüstzeiten je Auftrag
            Ø Stückzeit = gesamte Bearbeitungszeit ÷ produzierte Menge (Gut + Ausschuss) -->
       <form id="abgleich" class="karte" action="artikel.html" method="post">

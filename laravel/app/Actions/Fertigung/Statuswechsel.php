@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\DB;
  */
 class Statuswechsel
 {
-    /** Arbeitsvorbereitung: Auftrag freigeben. Danach sehen ihn die Werker im Arbeitsvorrat. */
+    /** Arbeitsvorbereitung: Auftrag freigeben. Danach können die zugeordneten Werker die Arbeitsgänge im Terminal starten. */
     public function freigeben(Benutzer $von, Fertigungsauftrag $auftrag): void
     {
         if ($auftrag->status !== 'angelegt') {

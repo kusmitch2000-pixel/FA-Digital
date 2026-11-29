@@ -71,7 +71,7 @@ class AuftragDetail extends Component
     // Arbeitsvorbereitung: freigeben, stornieren, Auftrag bearbeiten
     // =====================================================================
 
-    /** Knopf „Freigeben“: Ab jetzt sehen die Werker den Auftrag im Arbeitsvorrat */
+    /** Knopf „Freigeben“: Ab jetzt können die zugeordneten Werker die Arbeitsgänge im Terminal starten */
     public function freigeben(): void
     {
         $this->resetErrorBag();
