@@ -24,6 +24,8 @@ docker compose run --rm node run build
 
 Anschließend <http://localhost:8000> öffnen. Der Seeder lädt optionale Entwicklungsdaten. Eine [technische Übergabe für die Weiterentwicklung](docs/entwickler-uebergabe.md) beschreibt Aufbau, Entscheidungen und offene Punkte. Details, Zugangsdaten, sichere Tests und tägliche Befehle stehen in der [Docker-Team-Anleitung](docs/docker-team-guide.md); Hintergründe und Datenmigration in [Docker-Migration](docs/docker-migration.md).
 
+**Überblick für die Abgabe:** [Abgabe-Übersicht (PDF)](doku/Abgabe-Uebersicht_FA-Digital.pdf) mit allen Seiten, Code-Links und dem Aufbau des Codes.
+
 ## Ordner
 
 | Ordner | Inhalt |

@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>FA-Digital – Abgabe-Übersicht</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm 18mm 16mm; }
+  body { font-family: "Segoe UI", Arial, sans-serif; font-size: 10pt; line-height: 1.45; color: #1d2733; margin: 0; }
+  h1 { color: #00305d; font-size: 22pt; margin: 0 0 2pt; }
+  h2 { color: #00305d; font-size: 14pt; margin: 18pt 0 6pt; border-bottom: 1.5pt solid #00305d; padding-bottom: 2pt; }
+  h3 { color: #00305d; font-size: 11pt; margin: 12pt 0 4pt; }
+  p { margin: 0 0 6pt; }
+  a { color: #0b5cad; text-decoration: none; }
+  .unter { color: #55606c; font-size: 11pt; margin-bottom: 10pt; }
+  .kasten { background: #e8eef7; border-left: 4pt solid #00305d; padding: 8pt 10pt; margin: 10pt 0; }
+  .kasten p { margin: 2pt 0; }
+  table { width: 100%; border-collapse: collapse; margin: 4pt 0 10pt; page-break-inside: auto; }
+  tr { page-break-inside: avoid; }
+  th { background: #e8eef7; text-align: left; font-weight: 600; }
+  th, td { border: 0.5pt solid #b9c4d0; padding: 3pt 5pt; vertical-align: top; }
+  td.nr { width: 18pt; text-align: center; color: #00305d; font-weight: 600; }
+  code { font-family: Consolas, monospace; font-size: 9pt; background: #f4f6f9; padding: 0 2pt; }
+  .klein { font-size: 8.5pt; color: #55606c; }
+  .datei { page-break-inside: avoid; margin-bottom: 8pt; }
+  .datei h3 { margin-bottom: 2pt; }
+  .datei p.zweck { margin-bottom: 3pt; }
+  .fluss { font-family: Consolas, monospace; font-size: 9pt; background: #f4f6f9; padding: 6pt 8pt; white-space: pre; margin: 4pt 0 8pt; }
+  .neueSeite { page-break-before: always; }
+  h2, h3, .gruppe { page-break-after: avoid; break-after: avoid; }
+  ol, ul { margin: 2pt 0 6pt 16pt; padding: 0; }
+  li { margin-bottom: 2pt; }
+</style>
+</head>
+<body>
+
+<h1>FA-Digital – Abgabe-Übersicht</h1>
+<p class="unter">Digitaler Fertigungsauftrag mit Zeiterfassung und Nachkalkulation · Projektseminar Softwareentwicklung, HAW Kiel, WiSe 2026/27<br>
+Team: Daniel Maier, Luca Städing, Joss Wrede · Stand: 29.11.2026</p>
+
+<div class="kasten">
+  <p><strong>Website (klickbarer Prototyp):</strong> <a href="https://kusmitch2000-pixel.github.io/FA-Digital/prototyp/index.html">kusmitch2000-pixel.github.io/FA-Digital/prototyp</a></p>
+  <p><strong>Gesamter Code (GitHub):</strong> <a href="https://github.com/kusmitch2000-pixel/FA-Digital">github.com/kusmitch2000-pixel/FA-Digital</a></p>
+  <p><strong>Laravel-App:</strong> läuft lokal mit Docker, Start in 3 Befehlen: <a href="https://github.com/kusmitch2000-pixel/FA-Digital/blob/main/docs/docker-team-guide.md">Docker-Anleitung</a></p>
+  <p class="klein">Alle Datei- und Seitennamen in diesem Dokument sind Links. Ein Klick öffnet die Seite oder den Code auf GitHub.</p>
+</div>
+
+<h2>1. Was ist wo?</h2>
+<p>Das Projekt besteht aus drei Teilen. Alle drei nutzen dieselben Beispieldaten (Artikel, Arbeitsplätze, Aufträge).</p>
+<table>
+  <tr><th style="width:22%">Teil</th><th style="width:22%">Ordner</th><th>Was es ist</th></tr>
+  <tr><td><strong>Website (Prototyp)</strong></td><td><a href="https://github.com/kusmitch2000-pixel/FA-Digital/tree/main/prototyp">prototyp/</a></td><td>HTML-Seiten mit JavaScript, online über GitHub Pages. Ohne Server und Datenbank: Änderungen speichert nur der eigene Browser. Zum Zeigen und Ausprobieren.</td></tr>
+  <tr><td><strong>Datenbank</strong></td><td><a href="https://github.com/kusmitch2000-pixel/FA-Digital/tree/main/datenbank">datenbank/</a></td><td>Unser Datenmodell als SQL für MariaDB: 14 Tabellen, 14 Sichten (Sichten rechnen Soll-/Ist-Zeiten, Kosten und Vorschläge), Testdaten.</td></tr>
+  <tr><td><strong>Laravel-App</strong></td><td><a href="https://github.com/kusmitch2000-pixel/FA-Digital/tree/main/laravel">laravel/</a></td><td>Die eigentliche Anwendung in PHP (Laravel 13, Livewire 4) mit Anmeldung, Rechten je Rolle und echter Datenbank.</td></tr>
+  <tr><td><strong>Dokumente</strong></td><td><a href="https://github.com/kusmitch2000-pixel/FA-Digital/tree/main/doku">doku/</a></td><td><a href="https://github.com/kusmitch2000-pixel/FA-Digital/blob/main/doku/Fachkonzept_FA-Digital.pdf">Fachkonzept</a>, <a href="https://github.com/kusmitch2000-pixel/FA-Digital/blob/main/doku/Datenmodell_FA-Digital.pdf">Datenmodell</a>, <a href="https://github.com/kusmitch2000-pixel/FA-Digital/blob/main/doku/KI-Konzept_Prompt-Protokoll.md">KI-Prompt-Protokoll</a>, Prozessdiagramme</td></tr>
+</table>
+
+<h3>Wer hat welchen Schwerpunkt?</h3>
+<table>
+  <tr><th style="width:22%">Person</th><th>Schwerpunkt</th></tr>
+  <tr><td>Daniel Maier</td><td>Arbeitsvorbereitung: Artikel und Arbeitspläne, Zertifikatsvorlagen, Aufträge anlegen und bearbeiten, Auftragsübersicht, Arbeitsplätze (siehe Kapitel 4)</td></tr>
+  <tr><td>Joss Wrede</td><td>Docker-Umgebung, Werker-Terminal, Messung, Werker-Zuordnung, Meister-Übersicht</td></tr>
+  <tr><td>Luca Städing</td><td>Controlling: Nachkalkulation, Auswertung; Benutzerverwaltung</td></tr>
+</table>
+
+<h2>2. Alle Seiten mit Links</h2>
+<p>Auf der Anmeldeseite einen Test-Benutzer wählen, die E-Mail bestimmt die Rolle (das Passwort wird im Prototyp nicht geprüft). Jede Rolle sieht nur ihre Seiten. Rechte Spalte: dieselbe Seite in der Laravel-App.</p>
+<table>
+  <tr><th style="width:21%">Seite</th><th style="width:15%">Rolle</th><th>Was man dort tut</th><th style="width:25%">Code Website / App</th></tr>
+  <tr><td><a href="https://kusmitch2000-pixel.github.io/FA-Digital/prototyp/index.html">Anmeldung</a></td><td>alle</td><td>Test-Benutzer wählen</td><td><a href="https://github.com/kusmitch2000-pixel/FA-Digital/blob/main/prototyp/index.html">index.html</a>, <a href="https://github.com/kusmitch2000-pixel/FA-Digital/blob/main/prototyp/prototyp.js">prototyp.js</a></td></tr>
+  <tr class="gruppe"><td colspan="4" style="background:#f4f6f9"><strong>Arbeitsvorbereitung</strong> (Anna Becker)</td></tr>
+  <tr><td><a href="https://kusmitch2000-pixel.github.io/FA-Digital/prototyp/artikel.html">Artikel &amp; Arbeitspläne</a></td><td>Arbeitsvorb.</td><td>Artikel anlegen, Arbeitsschritte je Station zuordnen, Soll-Zeiten, Prüfmerkmale, Soll-Zeit-Vorschläge</td><td><a href="https://github.com/kusmitch2000-pixel/FA-Digital/blob/main/prototyp/artikel.js">artikel.js</a> / <a href="https://github.com/kusmitch2000-pixel/FA-Digital/blob/main/laravel/app/Livewire/Arbeitsplaene.php">Arbeitsplaene.php</a></td></tr>
+  <tr><td><a href="https://kusmitch2000-pixel.github.io/FA-Digital/prototyp/zertifikate.html">Zertifikatsvorlagen</a></td><td>Arbeitsvorb. (Meister liest)</td><td>Zertifikate nach DIN und eigene Prüfprotokolle für bestimmte Artikel</td><td><a href="https://github.com/kusmitch2000-pixel/FA-Digital/blob/main/prototyp/zertifikate.js">zertifikate.js</a> / <a href="https://github.com/kusmitch2000-pixel/FA-Digital/blob/main/laravel/app/Livewire/Zertifikatsvorlagen.php">Zertifikatsvorlagen.php</a></td></tr>
+  <tr><td><a href="https://kusmitch2000-pixel.github.io/FA-Digital/prototyp/auftrag-anlegen.html">Auftrag anlegen</a></td><td>Arbeitsvorb.</td><td>Artikel, Menge, Liefertermin, Zertifikate wählen; Vorschau rechnet Soll-Zeit, Soll-Kosten, Prüfpunkte</td><td><a href="https://github.com/kusmitch2000-pixel/FA-Digital/blob/main/prototyp/auftrag-anlegen.js">auftrag-anlegen.js</a> / <a href="https://github.com/kusmitch2000-pixel/FA-Digital/blob/main/laravel/app/Livewire/AuftragAnlegen.php">AuftragAnlegen.php</a></td></tr>
+  <tr><td><a href="https://kusmitch2000-pixel.github.io/FA-Digital/prototyp/auftraege.html">Aufträge</a></td><td>alle außer Werker</td><td>Übersicht mit Suche, Status-Filter und „Aktueller Prozess“ je Teil</td><td><a href="https://github.com/kusmitch2000-pixel/FA-Digital/blob/main/prototyp/auftraege.js">auftraege.js</a> / <a href="https://github.com/kusmitch2000-pixel/FA-Digital/blob/main/laravel/app/Livewire/Auftraege.php">Auftraege.php</a></td></tr>
+  <tr><td><a href="https://kusmitch2000-pixel.github.io/FA-Digital/prototyp/auftrag-detail.html">Auftragsdetail</a></td><td>alle außer Werker</td><td>Freigeben, vor dem Start bearbeiten, Werker zuordnen, Checkliste, Buchungen</td><td><a href="https://github.com/kusmitch2000-pixel/FA-Digital/blob/main/prototyp/auftrag-detail.js">auftrag-detail.js</a> / <a href="https://github.com/kusmitch2000-pixel/FA-Digital/blob/main/laravel/app/Livewire/AuftragDetail.php">AuftragDetail.php</a></td></tr>
+  <tr><td><a href="https://kusmitch2000-pixel.github.io/FA-Digital/prototyp/arbeitsplaetze.html">Arbeitsplätze</a></td><td>Arbeitsvorb., Controlling</td><td>Arbeitsplätze mit Station und Stundensatz anlegen, bearbeiten, löschen</td><td><a href="https://github.com/kusmitch2000-pixel/FA-Digital/blob/main/prototyp/arbeitsplaetze.js">arbeitsplaetze.js</a> / <a href="https://github.com/kusmitch2000-pixel/FA-Digital/blob/main/laravel/app/Livewire/Arbeitsplaetze.php">Arbeitsplaetze.php</a></td></tr>
+  <tr class="gruppe"><td colspan="4" style="background:#f4f6f9"><strong>Werker und Meister</strong> (Fachkraft …, Lena Hoffmann)</td></tr>
+  <tr><td><a href="https://kusmitch2000-pixel.github.io/FA-Digital/prototyp/werker.html">Werker-Terminal</a></td><td>Werker, Meister</td><td>Zugeordnete Arbeitsgänge starten, unterbrechen, beenden, Notizen</td><td><a href="https://github.com/kusmitch2000-pixel/FA-Digital/blob/main/prototyp/werker.html">werker.html</a> / <a href="https://github.com/kusmitch2000-pixel/FA-Digital/blob/main/laravel/app/Livewire/Terminal.php">Terminal.php</a></td></tr>
+  <tr><td><a href="https://kusmitch2000-pixel.github.io/FA-Digital/prototyp/messung.html">Messung</a></td><td>Werker</td><td>Prüfpunkte der Checkliste messen</td><td><a href="https://github.com/kusmitch2000-pixel/FA-Digital/blob/main/prototyp/messung.html">messung.html</a> / <a href="https://github.com/kusmitch2000-pixel/FA-Digital/blob/main/laravel/app/Livewire/Messung.php">Messung.php</a></td></tr>
+  <tr><td><a href="https://kusmitch2000-pixel.github.io/FA-Digital/prototyp/dashboard.html">Hallenansicht</a></td><td>Meister u. a.</td><td>Eine Karte je Arbeitsplatz mit Ampel: wer arbeitet woran</td><td><a href="https://github.com/kusmitch2000-pixel/FA-Digital/blob/main/prototyp/dashboard.html">dashboard.html</a> / <a href="https://github.com/kusmitch2000-pixel/FA-Digital/blob/main/laravel/app/Livewire/Hallenansicht.php">Hallenansicht.php</a></td></tr>
+  <tr class="gruppe"><td colspan="4" style="background:#f4f6f9"><strong>Controlling und Admin</strong> (Tobias Krüger, Sven Petersen)</td></tr>
+  <tr><td><a href="https://kusmitch2000-pixel.github.io/FA-Digital/prototyp/nachkalkulation.html">Nachkalkulation</a></td><td>Controlling, Meister</td><td>Soll-Ist-Vergleich eines Auftrags in Zeit und Euro</td><td><a href="https://github.com/kusmitch2000-pixel/FA-Digital/blob/main/prototyp/nachkalkulation.html">nachkalkulation.html</a> / <a href="https://github.com/kusmitch2000-pixel/FA-Digital/blob/main/laravel/app/Livewire/Nachkalkulation.php">Nachkalkulation.php</a></td></tr>
+  <tr><td><a href="https://kusmitch2000-pixel.github.io/FA-Digital/prototyp/auswertung.html">Auswertung</a></td><td>Controlling, Meister</td><td>Unterbrechungen nach Grund, CSV-Export</td><td><a href="https://github.com/kusmitch2000-pixel/FA-Digital/blob/main/prototyp/auswertung.html">auswertung.html</a> / <a href="https://github.com/kusmitch2000-pixel/FA-Digital/blob/main/laravel/app/Livewire/Auswertung.php">Auswertung.php</a></td></tr>
+  <tr><td><a href="https://kusmitch2000-pixel.github.io/FA-Digital/prototyp/benutzer.html">Benutzer</a></td><td>Admin</td><td>Benutzer und Rollen verwalten</td><td><a href="https://github.com/kusmitch2000-pixel/FA-Digital/blob/main/prototyp/benutzer.html">benutzer.html</a> / <a href="https://github.com/kusmitch2000-pixel/FA-Digital/blob/main/laravel/app/Livewire/Benutzerverwaltung.php">Benutzerverwaltung.php</a></td></tr>
+</table>
+
+<h2 class="neueSeite">3. So funktioniert die App</h2>
+<p>Ein Klick im Browser läuft immer denselben Weg. Beispiel „Auftrag anlegen“:</p>
+<div class="fluss">Browser (Seite)  →  Livewire-Komponente  →  Action (Fachregel)  →  Datenbank
+auftrag-anlegen     AuftragAnlegen.php       AuftragAnlegen.php       Tabellen und Sichten
+.blade.php          prüft die Eingaben       legt Auftrag, Arbeits-    aus datenbank/
+                                             gänge und Checkliste an</div>
+<table>
+  <tr><th style="width:24%">Baustein</th><th style="width:30%">Ordner</th><th>Aufgabe</th></tr>
+  <tr><td>Route</td><td><a href="https://github.com/kusmitch2000-pixel/FA-Digital/blob/main/laravel/routes/web.php">routes/web.php</a></td><td>Welche Adresse öffnet welche Seite, z. B. <code>/auftraege/neu</code></td></tr>
+  <tr><td>Rechte</td><td><a href="https://github.com/kusmitch2000-pixel/FA-Digital/blob/main/laravel/config/fa.php">config/fa.php</a></td><td>Welche Rolle was darf. Daraus entstehen Menü und Sperren. Geprüft wird auf dem Server.</td></tr>
+  <tr><td>Seite (Vorlage)</td><td><a href="https://github.com/kusmitch2000-pixel/FA-Digital/tree/main/laravel/resources/views/livewire">resources/views/livewire/</a></td><td>HTML der Seite (Blade). Kommentare markieren jeden Abschnitt.</td></tr>
+  <tr><td>Livewire-Komponente</td><td><a href="https://github.com/kusmitch2000-pixel/FA-Digital/tree/main/laravel/app/Livewire">app/Livewire/</a></td><td>Logik einer Seite: Formularfelder, Knöpfe, Daten laden</td></tr>
+  <tr><td>Action</td><td><a href="https://github.com/kusmitch2000-pixel/FA-Digital/tree/main/laravel/app/Actions/Fertigung">app/Actions/Fertigung/</a></td><td>Fachliche Abläufe, getrennt von der Oberfläche</td></tr>
+  <tr><td>Model</td><td><a href="https://github.com/kusmitch2000-pixel/FA-Digital/tree/main/laravel/app/Models">app/Models/</a></td><td>Eine PHP-Klasse je Tabelle, z. B. <code>Fertigungsauftrag</code></td></tr>
+  <tr><td>Datenbank</td><td><a href="https://github.com/kusmitch2000-pixel/FA-Digital/tree/main/datenbank">datenbank/</a></td><td>Die Migrationen der App führen genau diese SQL-Skripte aus. Das Datenmodell gibt es nur einmal.</td></tr>
+  <tr><td>Tests</td><td><a href="https://github.com/kusmitch2000-pixel/FA-Digital/tree/main/laravel/tests/Feature">tests/Feature/</a></td><td>60 automatische Tests, alle bestanden (Stand 29.11.2026)</td></tr>
+</table>
+<p><strong>Zwei Grundideen:</strong> (1) <em>Bewusste Kopie:</em> Beim Anlegen eines Auftrags werden Arbeitsplan und Prüfmerkmale kopiert. Spätere Änderungen am Arbeitsplan ändern laufende Aufträge nicht. (2) <em>Sichten rechnen:</em> Soll-Zeit, Ist-Zeit und Kosten rechnet die Datenbank in Sichten, die App zeigt sie nur an.</p>
+<p><strong>Website:</strong> Gleicher Ablauf ohne Server. Jede Seite hat ein gleichnamiges Skript (z. B. <code>artikel.html</code> → <code>artikel.js</code>), dazu <a href="https://github.com/kusmitch2000-pixel/FA-Digital/blob/main/prototyp/daten.js">daten.js</a> (Beispieldaten) und <a href="https://github.com/kusmitch2000-pixel/FA-Digital/blob/main/prototyp/gemeinsam.js">gemeinsam.js</a> (gemeinsame Funktionen). Gespeichert wird im Browser (localStorage).</p>
+
+<h2>4. Code der Arbeitsvorbereitung, Abschnitt für Abschnitt</h2>
+<p>Jede Datei beginnt mit einem Kommentar, was sie macht. Die Abschnitte unten heißen im Code genauso, mit <kbd>Strg</kbd>+<kbd>F</kbd> findet man sie direkt.</p>
+
+<h3 style="font-size:12pt">4.1 Laravel-App</h3>
+
+<div class="datei">
+<h3><a href="https://github.com/kusmitch2000-pixel/FA-Digital/blob/main/laravel/app/Livewire/Arbeitsplaene.php">Livewire/Arbeitsplaene.php</a> – Seite „Artikel &amp; Arbeitspläne“</h3>
+<table>
+  <tr><td class="nr">1</td><td style="width:32%">Start, Artikel auswählen und anlegen</td><td>Ersten Artikel zeigen, Artikel wechseln, neuen Artikel speichern</td></tr>
+  <tr><td class="nr">2</td><td>Arbeitsgänge im Arbeitsplan</td><td>Arbeitsgang hinzufügen; Entfernen gesperrt, wenn er schon in Aufträgen steckt</td></tr>
+  <tr><td class="nr">3</td><td>Soll-Zeiten ändern</td><td>Von Hand mit Pflicht-Begründung oder Vorschlag übernehmen; beides landet in der Historie</td></tr>
+  <tr><td class="nr">4</td><td>Prüfmerkmale</td><td>Messwert (mit Grenzen) oder Sichtprüfung, „immer“ oder nur bei einem Zertifikat</td></tr>
+  <tr><td class="nr"></td><td>Hilfsfunktionen / Anzeige</td><td>Nur Daten des gewählten Artikels laden; <code>render()</code> lädt Arbeitsplan, Vorschläge und Historie</td></tr>
+</table>
+</div>
+
+<div class="datei">
+<h3><a href="https://github.com/kusmitch2000-pixel/FA-Digital/blob/main/laravel/app/Livewire/AuftragAnlegen.php">Livewire/AuftragAnlegen.php</a> – Seite „Auftrag anlegen“</h3>
+<table>
+  <tr><td class="nr"></td><td style="width:32%"><code>mount()</code></td><td>Startwerte: erster Artikel, Liefertermin in zwei Wochen</td></tr>
+  <tr><td class="nr"></td><td><code>updatedArtikelId()</code></td><td>Anderer Artikel: unpassende Zertifikate werden abgewählt</td></tr>
+  <tr><td class="nr"></td><td><code>speichern()</code></td><td>1. Eingaben prüfen · 2. Action aufrufen · 3. zum neuen Auftrag wechseln</td></tr>
+  <tr><td class="nr"></td><td><code>render()</code></td><td>Vorschau: Soll-Zeit = Rüstzeit + Menge × Stückzeit, Soll-Kosten = Stunden × Stundensatz, Prüfpunkte</td></tr>
+</table>
+</div>
+
+<div class="datei">
+<h3><a href="https://github.com/kusmitch2000-pixel/FA-Digital/blob/main/laravel/app/Actions/Fertigung/AuftragAnlegen.php">Actions/Fertigung/AuftragAnlegen.php</a> – Ablauf „Auftrag anlegen“</h3>
+<table>
+  <tr><td class="nr"></td><td style="width:32%">Prüfen</td><td>Gibt es einen Arbeitsplan? Passen die Zertifikate zum Artikel?</td></tr>
+  <tr><td class="nr">1–4</td><td>Transaktion (alles oder nichts)</td><td>1. Auftrag speichern · 2. Zertifikate speichern · 3. Arbeitsgänge aus dem Arbeitsplan kopieren · 4. Checkliste anlegen</td></tr>
+  <tr><td class="nr"></td><td><code>naechsteNummer()</code></td><td>Höchste Auftragsnummer + 1, z. B. FA-1006 → FA-1007</td></tr>
+</table>
+</div>
+
+<div class="datei">
+<h3><a href="https://github.com/kusmitch2000-pixel/FA-Digital/blob/main/laravel/app/Actions/Fertigung/Checkliste.php">Actions/Fertigung/Checkliste.php</a> – Prüfpunkte für den Werker</h3>
+<table>
+  <tr><td class="nr"></td><td style="width:32%"><code>anlegen()</code></td><td>Kopiert alle „immer“-Prüfmerkmale und die der geforderten Zertifikate</td></tr>
+  <tr><td class="nr"></td><td><code>zertifikatsPunkteErneuern()</code></td><td>Nach geänderten Zertifikaten: Zertifikats-Prüfpunkte löschen und neu kopieren</td></tr>
+  <tr><td class="nr"></td><td><code>kopieren()</code></td><td>Ein SQL-Befehl (INSERT … SELECT) liest die Merkmale und schreibt die Prüfpunkte</td></tr>
+</table>
+</div>
+
+<div class="datei">
+<h3><a href="https://github.com/kusmitch2000-pixel/FA-Digital/blob/main/laravel/app/Actions/Fertigung/AuftragAendern.php">Actions/Fertigung/AuftragAendern.php</a> – Auftrag vor dem Start bearbeiten</h3>
+<table>
+  <tr><td class="nr">1–3</td><td style="width:32%">Ablauf</td><td>1. Menge, Liefertermin, Kunde, Bemerkung · 2. Zertifikate abgleichen · 3. Checkliste anpassen</td></tr>
+  <tr><td class="nr"></td><td><code>istAenderbar()</code></td><td>Nur Status angelegt/freigegeben und noch keine Zeitbuchung</td></tr>
+</table>
+</div>
+
+<div class="datei">
+<h3><a href="https://github.com/kusmitch2000-pixel/FA-Digital/blob/main/laravel/app/Actions/Fertigung/ArbeitsgangAendern.php">ArbeitsgangAendern.php</a> und <a href="https://github.com/kusmitch2000-pixel/FA-Digital/blob/main/laravel/app/Actions/Fertigung/SollzeitUebernehmen.php">SollzeitUebernehmen.php</a> – Soll-Zeiten ändern</h3>
+<table>
+  <tr><td class="nr"></td><td style="width:32%">ArbeitsgangAendern</td><td>Begründung prüfen · 1. Rüstzeit geändert? → Historie · 2. Stückzeit geändert? → Historie · 3. Neue Werte speichern</td></tr>
+  <tr><td class="nr"></td><td>SollzeitUebernehmen</td><td>1. Vorschlag aus der Sicht <code>v_sollzeit_vorschlag</code> lesen · 2. neue Zeiten · 3. Begründung „Ø Ist-Rüstzeit aus 2 Aufträgen“ · 4. ArbeitsgangAendern aufrufen</td></tr>
+</table>
+</div>
+
+<div class="datei">
+<h3><a href="https://github.com/kusmitch2000-pixel/FA-Digital/blob/main/laravel/app/Support/Zertifikate.php">Support/Zertifikate.php</a> – Für welche Artikel gilt ein Zertifikat?</h3>
+<table>
+  <tr><td class="nr"></td><td style="width:32%"><code>fuerArtikel()</code></td><td>Zertifikat mit Prüfmerkmalen gilt nur für Artikel mit diesen Merkmalen, ohne Merkmale für alle</td></tr>
+  <tr><td class="nr"></td><td><code>pruefeFuerArtikel()</code></td><td>Server-Prüfung, falls jemand die Anfrage im Browser verändert</td></tr>
+  <tr><td class="nr"></td><td><code>istNorm()</code></td><td>2.1, 2.2, 3.1 nach DIN EN 10204 sind fest</td></tr>
+</table>
+</div>
+
+<div class="datei">
+<h3>Weitere Seiten der Arbeitsvorbereitung</h3>
+<table>
+  <tr><td style="width:32%"><a href="https://github.com/kusmitch2000-pixel/FA-Digital/blob/main/laravel/app/Livewire/Zertifikatsvorlagen.php">Zertifikatsvorlagen.php</a></td><td><code>bearbeiten()</code>, <code>speichern()</code>, <code>loeschen()</code> mit drei Sperren: Norm, in Aufträgen gefordert, hat noch Prüfmerkmale</td></tr>
+  <tr><td><a href="https://github.com/kusmitch2000-pixel/FA-Digital/blob/main/laravel/app/Livewire/Auftraege.php">Auftraege.php</a></td><td><code>render()</code>: 1. Aufträge filtern (Suche, Status) · 2. aktueller Prozess je Auftrag · 3. Status-Knöpfe mit Anzahl</td></tr>
+  <tr><td><a href="https://github.com/kusmitch2000-pixel/FA-Digital/blob/main/laravel/app/Livewire/Arbeitsplaetze.php">Arbeitsplaetze.php</a></td><td><code>bearbeiten()</code> füllt oder leert das Formular, <code>speichern()</code> legt an oder ändert</td></tr>
+  <tr><td><a href="https://github.com/kusmitch2000-pixel/FA-Digital/blob/main/laravel/app/Livewire/AuftragDetail.php">AuftragDetail.php</a></td><td>Abschnitt „Arbeitsvorbereitung“: freigeben, stornieren, bearbeiten. Die übrigen Abschnitte gehören zu Werker und Meister.</td></tr>
+  <tr><td><a href="https://github.com/kusmitch2000-pixel/FA-Digital/blob/main/laravel/app/Actions/Fertigung/Statuswechsel.php">Statuswechsel.php</a></td><td><code>freigeben()</code> und <code>stornieren()</code> (nur vor dem Start)</td></tr>
+</table>
+</div>
+
+<h3 style="font-size:12pt">4.2 Website</h3>
+<table>
+  <tr><th style="width:24%">Datei</th><th>Abschnitte im Code</th></tr>
+  <tr><td><a href="https://github.com/kusmitch2000-pixel/FA-Digital/blob/main/prototyp/daten.js">daten.js</a></td><td>Nur Daten: Stationen · Arbeitsplätze · Artikel mit Arbeitsplan · Zertifikate · Beispielaufträge</td></tr>
+  <tr><td><a href="https://github.com/kusmitch2000-pixel/FA-Digital/blob/main/prototyp/gemeinsam.js">gemeinsam.js</a></td><td>1. Speicher im Browser · 2. Daten lesen · 3. Reihenfolge im Fertigungsfluss · 4. Rechnen wie in den Sichten · 5. Anzeige (Zahlen, Meldungen, Löschknopf)</td></tr>
+  <tr><td><a href="https://github.com/kusmitch2000-pixel/FA-Digital/blob/main/prototyp/artikel.js">artikel.js</a></td><td>Liste aller Artikel · Arbeitsplan im Formular (mit Prüfmerkmalen) · Formular füllen · Klicks und Eingaben (Station hinzufügen, speichern)</td></tr>
+  <tr><td><a href="https://github.com/kusmitch2000-pixel/FA-Digital/blob/main/prototyp/zertifikate.js">zertifikate.js</a></td><td>Liste aller Zertifikate · Formular mit Artikeln und Prüfmerkmalen · Klicks und Eingaben</td></tr>
+  <tr><td><a href="https://github.com/kusmitch2000-pixel/FA-Digital/blob/main/prototyp/auftrag-anlegen.js">auftrag-anlegen.js</a></td><td>Startwerte · Zertifikate passend zum Artikel · Vorschau · Speichern (Kopie des Arbeitsplans)</td></tr>
+  <tr><td><a href="https://github.com/kusmitch2000-pixel/FA-Digital/blob/main/prototyp/auftraege.js">auftraege.js</a></td><td>Beispielaufträge · neue Aufträge einfügen · Auftrag löschen · Filter (1. ein-/ausblenden, 2. Knöpfe, 3. keine Treffer, 4. Anzahl, 5. Adresse)</td></tr>
+  <tr><td><a href="https://github.com/kusmitch2000-pixel/FA-Digital/blob/main/prototyp/arbeitsplaetze.js">arbeitsplaetze.js</a></td><td>Hilfsfunktionen · Liste · Löschen (nur wenn kein Arbeitsplan ihn nutzt) · Formular · Speichern</td></tr>
+  <tr><td><a href="https://github.com/kusmitch2000-pixel/FA-Digital/blob/main/prototyp/auftrag-detail.js">auftrag-detail.js</a></td><td>Auftrag lesen und speichern · Seite aufbauen (Kopf, Hinweise, Bearbeiten, Kopfdaten, Arbeitsgänge, Checkliste) · Klicks · Formular absenden</td></tr>
+</table>
+
+<h2>5. Code der anderen Bereiche</h2>
+<table>
+  <tr><th style="width:24%">Bereich</th><th>Dateien</th></tr>
+  <tr><td>Werker und Meister</td><td>Website: <a href="https://github.com/kusmitch2000-pixel/FA-Digital/blob/main/prototyp/werker.html">werker.html</a>, <a href="https://github.com/kusmitch2000-pixel/FA-Digital/blob/main/prototyp/messung.html">messung.html</a>, <a href="https://github.com/kusmitch2000-pixel/FA-Digital/blob/main/prototyp/dashboard.html">dashboard.html</a> · App: <a href="https://github.com/kusmitch2000-pixel/FA-Digital/blob/main/laravel/app/Livewire/Terminal.php">Terminal.php</a>, <a href="https://github.com/kusmitch2000-pixel/FA-Digital/blob/main/laravel/app/Livewire/Messung.php">Messung.php</a>, <a href="https://github.com/kusmitch2000-pixel/FA-Digital/blob/main/laravel/app/Livewire/MeisterStartseite.php">MeisterStartseite.php</a>, <a href="https://github.com/kusmitch2000-pixel/FA-Digital/blob/main/laravel/app/Livewire/Hallenansicht.php">Hallenansicht.php</a>, <a href="https://github.com/kusmitch2000-pixel/FA-Digital/blob/main/laravel/app/Livewire/Werkszertifikate.php">Werkszertifikate.php</a>, <a href="https://github.com/kusmitch2000-pixel/FA-Digital/blob/main/laravel/app/Actions/Fertigung/Werkstatt.php">Werkstatt.php</a>, <a href="https://github.com/kusmitch2000-pixel/FA-Digital/blob/main/laravel/app/Actions/Fertigung/Buchungskorrektur.php">Buchungskorrektur.php</a> · <a href="https://github.com/kusmitch2000-pixel/FA-Digital/blob/main/docs/werker-terminal.md">Beschreibung Werker-Terminal</a></td></tr>
+  <tr><td>Controlling und Admin</td><td>Website: <a href="https://github.com/kusmitch2000-pixel/FA-Digital/blob/main/prototyp/nachkalkulation.html">nachkalkulation.html</a>, <a href="https://github.com/kusmitch2000-pixel/FA-Digital/blob/main/prototyp/auswertung.html">auswertung.html</a>, <a href="https://github.com/kusmitch2000-pixel/FA-Digital/blob/main/prototyp/benutzer.html">benutzer.html</a> · App: <a href="https://github.com/kusmitch2000-pixel/FA-Digital/blob/main/laravel/app/Livewire/Nachkalkulation.php">Nachkalkulation.php</a>, <a href="https://github.com/kusmitch2000-pixel/FA-Digital/blob/main/laravel/app/Livewire/Auswertung.php">Auswertung.php</a>, <a href="https://github.com/kusmitch2000-pixel/FA-Digital/blob/main/laravel/app/Http/Controllers/CsvExportController.php">CsvExportController.php</a>, <a href="https://github.com/kusmitch2000-pixel/FA-Digital/blob/main/laravel/app/Livewire/Benutzerverwaltung.php">Benutzerverwaltung.php</a></td></tr>
+  <tr><td>Für alle</td><td>Rollen im Prototyp: <a href="https://github.com/kusmitch2000-pixel/FA-Digital/blob/main/prototyp/prototyp.js">prototyp.js</a> · Aussehen: <a href="https://github.com/kusmitch2000-pixel/FA-Digital/blob/main/prototyp/style.css">style.css</a> · Docker: <a href="https://github.com/kusmitch2000-pixel/FA-Digital/blob/main/laravel/compose.yaml">compose.yaml</a></td></tr>
+</table>
+
+<h2>6. KI-Einsatz</h2>
+<p>Den Code haben wir mit der KI Claude erstellt. Die fachlichen Vorgaben kamen vom Team (z. B. Stationen vom Blech bis zum Versand, eigene Zertifikate je Produkt, Soll-Zeit nur mit Begründung ändern). Jede Änderung haben wir getestet, im Browser durchgeklickt und bei fachlichen Fehlern korrigiert. Die Prompts stehen im <a href="https://github.com/kusmitch2000-pixel/FA-Digital/blob/main/doku/KI-Konzept_Prompt-Protokoll.md">Prompt-Protokoll</a>.</p>
+
+</body>
+</html>
