@@ -327,4 +327,7 @@ function zertifikateSeite() {
   bearbeiten(null);
 }
 
-zertifikateSeite();
+// Start, nur wenn die angemeldete Rolle die Seite sehen darf (siehe prototyp.js)
+if (seiteFreigegeben()) {
+  zertifikateSeite();
+}

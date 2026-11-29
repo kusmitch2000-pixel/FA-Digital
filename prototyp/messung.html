@@ -4,11 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Messung – FA-Digital</title>
+  <!-- style.css = Aussehen aller Seiten. prototyp.js = Anmeldung und Rollen (blendet fremde Menüpunkte und Knöpfe aus).
+       Diese Seite zeigt feste Beispieldaten und braucht kein eigenes Skript -->
   <link rel="stylesheet" href="style.css?v=2026-11-15-3">
-  <script src="prototyp.js?v=2026-11-15-3" defer></script>
+  <script src="prototyp.js?v=2026-11-29-3" defer></script>
 </head>
 <body>
 
+  <!-- Kopfzeile: Logo und angemeldeter Benutzer (den Namen setzt prototyp.js ein) -->
   <header class="kopf">
     <a class="logo" href="dashboard.html">FA-Digital</a>
     <span class="untertitel">Digitaler Fertigungsauftrag</span>
@@ -19,6 +22,7 @@
   </header>
 
   <div class="rahmen">
+    <!-- Menü links. prototyp.js blendet die Seiten aus, die die angemeldete Rolle nicht sehen darf -->
     <nav class="menue">
       <p class="menue-titel">Übersicht</p>
       <a href="dashboard.html">Hallenansicht</a>
@@ -41,9 +45,11 @@
       <a href="benutzer.html">Benutzer</a>
     </nav>
 
+    <!-- Inhalt: Messwerte für das Werkszertifikat eintragen (feste Beispieldaten, in der App Messung.php) -->
     <main class="inhalt">
       <p class="klein"><a href="werker.html">← Zurück zum Werker-Terminal</a></p>
 
+      <!-- Überschrift mit Status „Messen“ -->
       <div class="seitenkopf">
         <div>
           <h1>Messung für das Werkszertifikat <span class="badge angelegt">Messen</span></h1>
@@ -95,6 +101,7 @@
     </main>
   </div>
 
+  <!-- Fußzeile -->
   <footer class="fuss">
     Prototyp ohne Datenbank · Projektseminar Softwareentwicklung · WiSe 2026/27
   </footer>

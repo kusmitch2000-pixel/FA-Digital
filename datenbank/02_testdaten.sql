@@ -182,7 +182,10 @@ WHERE pm.zertifikatsart_id IS NULL
                                WHERE az.fertigungsauftrag_id = ag.fertigungsauftrag_id)
 ORDER BY ag.id, pm.reihenfolge;
 
--- Zeitbuchungen und Unterbrechungen je Arbeitsgang
+-- Zeitbuchungen und Unterbrechungen je Arbeitsgang. Jeder Block hat denselben Aufbau:
+--   1. ID des Arbeitsgangs in @ag merken
+--   2. Buchungen (Rüsten, Bearbeiten) und Unterbrechungen mit Grund, Zeiten relativ zu @jetzt
+--   3. Arbeitsgang mit Gutmenge und Ausschuss fertig melden (nur bei erledigten Arbeitsgängen)
 
 -- FA-0998 · AG 10
 SET @ag = (SELECT ag.id FROM arbeitsgang ag JOIN fertigungsauftrag fa ON fa.id = ag.fertigungsauftrag_id WHERE fa.auftragsnummer = 'FA-0998' AND ag.ag_nummer = 10);

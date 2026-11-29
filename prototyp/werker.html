@@ -4,11 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Werker-Terminal – FA-Digital</title>
+  <!-- style.css = Aussehen aller Seiten. prototyp.js = Anmeldung und Rollen (blendet fremde Menüpunkte und Knöpfe aus).
+       Diese Seite zeigt feste Beispieldaten und braucht kein eigenes Skript -->
   <link rel="stylesheet" href="style.css?v=2026-11-15-3">
-  <script src="prototyp.js?v=2026-11-15-3" defer></script>
+  <script src="prototyp.js?v=2026-11-29-3" defer></script>
 </head>
 <body>
 
+  <!-- Kopfzeile: Logo und angemeldeter Benutzer (den Namen setzt prototyp.js ein) -->
   <header class="kopf">
     <a class="logo" href="dashboard.html">FA-Digital</a>
     <span class="untertitel">Digitaler Fertigungsauftrag</span>
@@ -19,6 +22,7 @@
   </header>
 
   <div class="rahmen">
+    <!-- Menü links. prototyp.js blendet die Seiten aus, die die angemeldete Rolle nicht sehen darf -->
     <nav class="menue">
       <p class="menue-titel">Übersicht</p>
       <a href="dashboard.html">Hallenansicht</a>
@@ -41,7 +45,9 @@
       <a href="benutzer.html">Benutzer</a>
     </nav>
 
+    <!-- Inhalt: das Terminal an der Maschine (feste Beispieldaten, in der App Terminal.php) -->
     <main class="inhalt">
+      <!-- Überschrift. Meister und Admin können den Arbeitsplatz wechseln -->
       <div class="seitenkopf">
         <div>
           <h1>Werker-Terminal</h1>
@@ -63,7 +69,7 @@
         </form>
       </div>
 
-      <!-- Laufender Arbeitsgang mit großen Buttons für die Bedienung an der Maschine -->
+      <!-- 1. Laufender Arbeitsgang mit großen Buttons für die Bedienung an der Maschine -->
       <section class="karte terminal-aktiv">
         <div class="spalten-gleich">
           <div>
@@ -121,7 +127,7 @@
         </form>
       </section>
 
-      <!-- Notizen: sieht auch die Meisterin im Auftragsdetail -->
+      <!-- 2. Notizen: sieht auch die Meisterin im Auftragsdetail -->
       <section class="karte">
         <h2>Notizen zum Arbeitsgang</h2>
         <form action="werker.html" method="post">
@@ -135,6 +141,7 @@
           Drehmeißel gewechselt, die Schneide war ausgebrochen. Deshalb hat das Rüsten länger gedauert.</p>
       </section>
 
+      <!-- 3. Arbeitsvorrat: Werker sehen ihre zugeordneten Arbeitsgänge, Meister den Vorrat des Arbeitsplatzes (data-rolle) -->
       <section class="karte">
         <h2><span data-rolle="werker">Meine zugeordneten Arbeitsgänge</span><span data-nicht-rolle="werker">Arbeitsvorrat an der CNC-Drehmaschine</span></h2>
         <div class="tabelle-scroll">
@@ -207,6 +214,7 @@
     </main>
   </div>
 
+  <!-- Fußzeile -->
   <footer class="fuss">
     Prototyp ohne Datenbank · Projektseminar Softwareentwicklung · WiSe 2026/27
   </footer>

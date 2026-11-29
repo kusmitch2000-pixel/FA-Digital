@@ -4,11 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Hallenansicht – FA-Digital</title>
+  <!-- style.css = Aussehen aller Seiten. prototyp.js = Anmeldung und Rollen (blendet fremde Menüpunkte und Knöpfe aus).
+       Diese Seite zeigt feste Beispieldaten und braucht kein eigenes Skript -->
   <link rel="stylesheet" href="style.css?v=2026-11-15-3">
-  <script src="prototyp.js?v=2026-11-15-3" defer></script>
+  <script src="prototyp.js?v=2026-11-29-3" defer></script>
 </head>
 <body>
 
+  <!-- Kopfzeile: Logo und angemeldeter Benutzer (den Namen setzt prototyp.js ein) -->
   <header class="kopf">
     <a class="logo" href="dashboard.html">FA-Digital</a>
     <span class="untertitel">Digitaler Fertigungsauftrag</span>
@@ -19,6 +22,7 @@
   </header>
 
   <div class="rahmen">
+    <!-- Menü links. prototyp.js blendet die Seiten aus, die die angemeldete Rolle nicht sehen darf -->
     <nav class="menue">
       <p class="menue-titel">Übersicht</p>
       <a href="dashboard.html" class="aktiv">Hallenansicht</a>
@@ -41,7 +45,9 @@
       <a href="benutzer.html">Benutzer</a>
     </nav>
 
+    <!-- Inhalt: Hallenansicht für die Meisterin (feste Beispieldaten, in der App Hallenansicht.php und die Sicht v_hallenansicht) -->
     <main class="inhalt">
+      <!-- Überschrift -->
       <div class="seitenkopf">
         <div>
           <h1>Hallenansicht</h1>
@@ -50,7 +56,7 @@
         <a class="btn btn-primaer" href="auftrag-anlegen.html">+ Neuer Auftrag</a>
       </div>
 
-      <!-- Kurzüberblick statt großer Kennzahl-Kacheln -->
+      <!-- 1. Kurzüberblick statt großer Kennzahl-Kacheln -->
       <p class="kurzinfo">
         <span><strong>Arbeitsplätze:</strong> 2 belegt · 1 unterbrochen · 4 frei</span>
         <span><strong>Aufträge:</strong> <a href="auftraege.html">1 angelegt · 1 freigegeben · 4 in Arbeit · 1 fertig</a></span>
@@ -62,7 +68,7 @@
         <p>Abkantpresse: steht seit 09:08 wegen Maschinenstörung. Betroffen ist FA-1000, dessen Liefertermin (25.09.) schon überschritten ist.</p>
       </div>
 
-      <!-- Eine Karte pro Arbeitsplatz. Randfarbe = Ampel für die verbrauchte Soll-Zeit -->
+      <!-- 2. Eine Karte pro Arbeitsplatz. Randfarbe = Ampel für die verbrauchte Soll-Zeit -->
       <section class="halle">
         <article class="platz gruen">
           <div class="platz-kopf">
@@ -137,6 +143,7 @@
         <span><span class="ampel rot"></span>Soll-Zeit überschritten</span>
       </p>
 
+      <!-- 3. Letzte Buchungen aus allen Werker-Terminals (in der App die Sicht v_letzte_buchungen) -->
       <section class="karte" style="margin-top: 1.5rem;">
         <h2>Letzte Buchungen</h2>
         <div class="tabelle-scroll">
@@ -214,6 +221,7 @@
     </main>
   </div>
 
+  <!-- Fußzeile -->
   <footer class="fuss">
     Prototyp ohne Datenbank · Projektseminar Softwareentwicklung · WiSe 2026/27
   </footer>

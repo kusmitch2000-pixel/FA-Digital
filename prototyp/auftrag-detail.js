@@ -358,8 +358,8 @@ function auftragDetailSeite(nummer) {
   zeigen();
 }
 
-// Nur mit ?nr= in der Adresse, sonst bleibt der feste Beispielauftrag FA-1002 stehen
+// Nur mit ?nr= in der Adresse und wenn die Rolle die Seite sehen darf. Sonst bleibt der feste Beispielauftrag FA-1002 stehen
 const auftragsNummer = new URLSearchParams(window.location.search).get("nr");
-if (auftragsNummer) {
+if (auftragsNummer && seiteFreigegeben()) {
   auftragDetailSeite(auftragsNummer);
 }

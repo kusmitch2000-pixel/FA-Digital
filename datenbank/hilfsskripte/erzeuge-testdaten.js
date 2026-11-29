@@ -256,7 +256,10 @@ const ablaeufe = [
   ["FA-1000", 20, "kanten", 85, [["R", 48], ["B", 15], ["U", "Maschinenstörung", 22]], "unterbrochen"],
 ];
 
-sql("-- Zeitbuchungen und Unterbrechungen je Arbeitsgang");
+sql("-- Zeitbuchungen und Unterbrechungen je Arbeitsgang. Jeder Block hat denselben Aufbau:");
+sql("--   1. ID des Arbeitsgangs in @ag merken");
+sql("--   2. Buchungen (Rüsten, Bearbeiten) und Unterbrechungen mit Grund, Zeiten relativ zu @jetzt");
+sql("--   3. Arbeitsgang mit Gutmenge und Ausschuss fertig melden (nur bei erledigten Arbeitsgängen)");
 for (const [nr, ag, werker, start, abschnitte, abschluss] of ablaeufe) {
   sql(`\n-- ${nr} · AG ${ag}`);
   sql(`SET @ag = (SELECT ag.id FROM arbeitsgang ag JOIN fertigungsauftrag fa ON fa.id = ag.fertigungsauftrag_id WHERE fa.auftragsnummer = ${text(nr)} AND ag.ag_nummer = ${ag});`);

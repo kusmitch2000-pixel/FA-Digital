@@ -60,6 +60,7 @@ SELECT arbeitsplatz_nummer, arbeitsplatz, zustand, auftragsnummer, ag_nummer, we
 FROM v_hallenansicht
 ORDER BY arbeitsplatz_nummer;
 
+-- Die letzten 10 Buchungen der letzten 24 Stunden
 SELECT zeitpunkt, mitarbeiter, arbeitsplatz, auftragsnummer, ag_nummer, buchung
 FROM v_letzte_buchungen
 WHERE zeitpunkt >= NOW() - INTERVAL 1 DAY
@@ -81,6 +82,7 @@ ORDER BY liefertermin;
 -- AF 9: Daten für das Werkszertifikat von FA-1001
 SELECT * FROM v_zertifikat_status WHERE auftragsnummer = 'FA-1001';
 
+-- Die Messwerte, die im Werkszertifikat stehen
 SELECT ag_nummer, arbeitsgang, pruefpunkt, sollwert, untere_grenze, obere_grenze, einheit, istwert, ergebnis, geprueft_von, geprueft_am
 FROM v_checkliste
 WHERE auftragsnummer = 'FA-1001'
@@ -93,6 +95,7 @@ FROM v_nachkalkulation_arbeitsgang
 WHERE auftragsnummer = 'FA-1001'
 ORDER BY ag_nummer;
 
+-- Summe des ganzen Auftrags mit Kosten je Gutstück
 SELECT auftragsnummer, artikel, soll_zeit_min, ist_zeit_min, soll_kosten, ist_kosten, abweichung_prozent, ampel,
        gutmenge, ausschuss, soll_kosten_je_stueck, ist_kosten_je_gutstueck
 FROM v_nachkalkulation_auftrag
@@ -105,6 +108,7 @@ FROM v_nachkalkulation_auftrag
 WHERE status IN ('fertig', 'nachkalkuliert') AND abgeschlossen_am >= NOW() - INTERVAL 30 DAY
 ORDER BY abgeschlossen_am;
 
+-- Zeitabweichung je Arbeitsplatz über alle abgeschlossenen Aufträge
 SELECT * FROM v_zeitabweichung_arbeitsplatz ORDER BY arbeitsplatz_nummer;
 
 -- Unterbrechungen nach Grund im Zeitraum, ungeplante zuerst, mit Anteil

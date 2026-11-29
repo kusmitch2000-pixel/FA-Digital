@@ -245,9 +245,133 @@ function pruefpunkteFuer(artikelnummer, plan, geforderteKuerzel) {
   });
 }
 
+// Auf Stellen runden, z. B. runden(256.6666, 2) → 256.67
+function runden(wert, stellen) {
+  const faktor = Math.pow(10, stellen);
+  return Math.round(wert * faktor) / faktor;
+}
+
+// Abweichung in Prozent: (Ist − Soll) ÷ Soll × 100, auf eine Stelle gerundet
+function abweichungProzent(soll, ist) {
+  if (soll === 0) {
+    return 0;
+  }
+  return runden((ist - soll) / soll * 100, 1);
+}
+
+// Ampel wie in den Sichten: bis 5 % über Soll grün, bis 10 % gelb, darüber rot
+function ampel(soll, ist) {
+  if (ist <= soll * 1.05) {
+    return "gruen";
+  }
+  if (ist <= soll * 1.10) {
+    return "gelb";
+  }
+  return "rot";
+}
+
+// Text zur Ampel
+const BEWERTUNG = { gruen: "im Plan", gelb: "leicht über Plan", rot: "deutlich über Plan" };
+
+// Nachkalkulation eines abgeschlossenen Auftrags (Daten aus ABGESCHLOSSENE_AUFTRAEGE in daten.js).
+// Rechnet wie die Sichten v_nachkalkulation_arbeitsgang und v_nachkalkulation_auftrag:
+//   Zeit   = Rüsten + Bearbeiten (Minuten)
+//   Kosten = Zeit in Stunden × Stundensatz, je Arbeitsgang auf Cent gerundet
+//   Summe  = aus den ungerundeten Kosten, erst am Ende gerundet
+//   Kosten je Stück: Soll = Soll-Kosten ÷ bestellte Menge, Ist = Ist-Kosten ÷ Gutstücke
+function nachkalkulation(auftrag) {
+  let sollZeit = 0;
+  let istZeit = 0;
+  let sollKostenGenau = 0;
+  let istKostenGenau = 0;
+
+  // 1. Je Arbeitsgang
+  const zeilen = auftrag.arbeitsgaenge.map((ag) => {
+    const soll = ag.sollRuesten + ag.sollBearbeiten;
+    const ist = ag.istRuesten + ag.istBearbeiten;
+
+    // Für die Summen mitzählen
+    sollZeit += soll;
+    istZeit += ist;
+    sollKostenGenau += soll / 60 * ag.satz;
+    istKostenGenau += ist / 60 * ag.satz;
+
+    return {
+      ag: ag,
+      sollZeit: soll,
+      istZeit: ist,
+      sollKosten: runden(soll / 60 * ag.satz, 2),
+      istKosten: runden(ist / 60 * ag.satz, 2),
+      abweichung: abweichungProzent(soll, ist),
+      ampel: ampel(soll, ist),
+    };
+  });
+
+  // 2. Summen des Auftrags. Die Ampel richtet sich hier nach den Kosten.
+  const sollKosten = runden(sollKostenGenau, 2);
+  const istKosten = runden(istKostenGenau, 2);
+
+  // 3. Kosten je Stück
+  const sollJeStueck = runden(sollKosten / auftrag.menge, 2);
+  const istJeGutstueck = runden(istKosten / auftrag.gut, 2);
+
+  return {
+    zeilen: zeilen,
+    sollZeit: sollZeit,
+    istZeit: istZeit,
+    zeitAbweichung: abweichungProzent(sollZeit, istZeit),
+    sollKosten: sollKosten,
+    istKosten: istKosten,
+    kostenAbweichung: abweichungProzent(sollKosten, istKosten),
+    ampel: ampel(sollKosten, istKosten),
+    sollJeStueck: sollJeStueck,
+    istJeGutstueck: istJeGutstueck,
+    stueckAbweichung: abweichungProzent(sollJeStueck, istJeGutstueck),
+    stueckAmpel: ampel(sollJeStueck, istJeGutstueck),
+  };
+}
+
 // ---------------------------------------------------------------------
 // 5. Anzeige: Zahlen, Texte, Meldungen, Knöpfe
 // ---------------------------------------------------------------------
+
+// Betrag in Euro, z. B. euro(755) → "755,00 €"
+function euro(wert) {
+  return zahl(wert, 2) + " €";
+}
+
+// Zahl mit Vorzeichen für Abweichungen, z. B. mitVorzeichen(5.9, 1, " %") → "+5,9 %",
+// mitVorzeichen(-0.66, 2, " €") → "−0,66 €", bei 0 → "±0,0 %"
+function mitVorzeichen(wert, stellen, einheit) {
+  const gerundet = runden(wert, stellen);
+  let zeichen = "±";
+  if (gerundet > 0) {
+    zeichen = "+";
+  } else if (gerundet < 0) {
+    zeichen = "−";
+  }
+  return zeichen + zahl(Math.abs(gerundet), stellen) + einheit;
+}
+
+// CSS-Klasse für Abweichungen: über Plan rot, sonst grün
+function abweichungsKlasse(wert) {
+  return wert > 0 ? "ueber" : "unter";
+}
+
+// Datei im Browser speichern, z. B. eine CSV-Datei. Es gibt keinen Server, deshalb entsteht die Datei direkt hier.
+// zeilen: Liste von Zeilen, jede Zeile eine Liste von Werten. Trennzeichen Semikolon, damit Excel die Spalten erkennt.
+function csvHerunterladen(dateiname, zeilen) {
+  // Jeden Wert in Anführungszeichen, Anführungszeichen im Wert verdoppeln
+  const csv = zeilen.map((zeile) => zeile.map((wert) => '"' + String(wert).replace(/"/g, '""') + '"').join(";")).join("\r\n");
+
+  // ﻿ am Anfang sagt Excel, dass die Datei UTF-8 ist (sonst werden Umlaute falsch angezeigt)
+  const datei = new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" });
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(datei);
+  link.download = dateiname;
+  link.click();
+  URL.revokeObjectURL(link.href);
+}
 
 // Zahl im deutschen Format, z. B. zahl(1234.5, 2) → "1.234,50"
 function zahl(wert, stellen) {
@@ -268,7 +392,7 @@ function datumText(iso) {
   if (isNaN(datum)) {
     return iso.split("-").reverse().join(".");
   }
-  let ergebnis = datum.toLocaleDateString("de-DE");
+  let ergebnis = datum.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" });
   if (iso.length > 10) {   // mit Uhrzeit
     ergebnis += ", " + datum.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
   }

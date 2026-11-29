@@ -27,6 +27,7 @@ const BENUTZER = {
   "katrin.wagner@fa-digital.de": { name: "Katrin Wagner", rolle: "werker", gesperrt: true },
 };
 
+// Anzeigenamen der Rollen
 const ROLLEN = {
   werker: "Werker",
   meister: "Meister",
@@ -79,6 +80,9 @@ const STARTSEITE = {
   admin: "dashboard.html",
 };
 
+// ---------- Angemeldeter Benutzer und Rechte ----------
+
+// Unter diesem Schlüssel merkt sich der Browser die E-Mail des angemeldeten Test-Benutzers
 const SPEICHER = "fa-digital-benutzer";
 
 // Ohne Anmeldung (z. B. über einen direkten Link) gilt wie bisher der Admin
@@ -94,6 +98,7 @@ function angemeldeteEmail() {
   return "sven.petersen@fa-digital.de";
 }
 
+// Benutzer merken (Anmelden) oder vergessen (Abmelden, email = null)
 function merken(email) {
   try {
     if (email) {
@@ -106,6 +111,7 @@ function merken(email) {
   }
 }
 
+// Hat die Rolle dieses Recht? z. B. darf("meister", "buchung.korrigieren") → true
 function darf(rolle, recht) {
   return (RECHTE[recht] || []).includes(rolle);
 }
@@ -116,12 +122,20 @@ function seiteVon(adresse) {
   return pfad.split("/").pop() || "index.html";
 }
 
+// Darf die Rolle diese Seite sehen? Seiten ohne Eintrag in SEITEN (z. B. index.html) darf jeder sehen
 function darfSeite(rolle, seite) {
   return !SEITEN[seite] || darf(rolle, SEITEN[seite]);
 }
 
+// Darf die angemeldete Rolle die aktuelle Seite sehen? Die Seiten-Skripte (artikel.js …) starten nur dann.
+// Sonst hat seiteEinrichten() den Inhalt schon durch „Kein Zugriff“ ersetzt.
+function seiteFreigegeben() {
+  return darfSeite(BENUTZER[angemeldeteEmail()].rolle, seiteVon(window.location.href));
+}
+
 // ---------- Anmeldeseite ----------
 
+// E-Mail prüfen, Benutzer merken und zur Startseite seiner Rolle wechseln
 function anmelden(formular) {
   const email = formular.email.value.trim().toLowerCase();
   const benutzer = BENUTZER[email];
@@ -139,6 +153,7 @@ function anmelden(formular) {
   window.location.href = STARTSEITE[benutzer.rolle];
 }
 
+// Knöpfe der Test-Benutzer: ein Klick trägt die E-Mail ein und meldet an
 function anmeldeseiteEinrichten() {
   const formular = document.getElementById("anmeldung");
 
@@ -152,6 +167,7 @@ function anmeldeseiteEinrichten() {
 
 // ---------- Alle anderen Seiten ----------
 
+// Läuft auf jeder Seite außer der Anmeldung: Kopf, Menü und Inhalt an die Rolle anpassen
 function seiteEinrichten() {
   const email = angemeldeteEmail();
   const benutzer = BENUTZER[email];
@@ -230,8 +246,16 @@ function seiteEinrichten() {
     }
   });
 
-  // Verweise auf fremde Seiten: Knöpfe ausblenden, Textlinks zu normalem Text machen
-  inhalt.querySelectorAll("a[href]").forEach(function (link) {
+  fremdeLinksEntfernen(inhalt);
+}
+
+// Verweise auf Seiten, die die angemeldete Rolle nicht sehen darf: Knöpfe ausblenden, Textlinks
+// zu normalem Text machen. Seiten-Skripte rufen das auch für Inhalte auf, die sie selbst erzeugen.
+function fremdeLinksEntfernen(bereich) {
+  const rolle = BENUTZER[angemeldeteEmail()].rolle;
+
+  bereich.querySelectorAll("a[href]").forEach(function (link) {
+    // Links nach außen (z. B. https:) und erlaubte Seiten bleiben
     if (/^[a-z]+:/i.test(link.getAttribute("href")) || darfSeite(rolle, seiteVon(link.href))) {
       return;
     }
@@ -246,6 +270,7 @@ function seiteEinrichten() {
 
 // ---------- Start ----------
 
+// Formulare abfangen: Anmeldung verarbeiten, andere POST-Formulare auf die Zielseite umleiten
 document.addEventListener("submit", function (ereignis) {
   const formular = ereignis.target;
 
@@ -263,6 +288,7 @@ document.addEventListener("submit", function (ereignis) {
   }
 });
 
+// Anmeldeseite oder normale Seite?
 if (document.getElementById("anmeldung")) {
   anmeldeseiteEinrichten();
 } else {

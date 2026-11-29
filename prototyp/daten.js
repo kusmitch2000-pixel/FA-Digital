@@ -5,8 +5,8 @@
 // Hier stehen nur Daten, keine Funktionen. Was der Besucher ändert, speichert
 // gemeinsam.js im Browser (localStorage). Die Beispieldaten hier bleiben unverändert.
 //
-// Eingebunden von: artikel.html, zertifikate.html, auftrag-anlegen.html,
-// auftraege.html, arbeitsplaetze.html und auftrag-detail.html
+// Eingebunden von allen Seiten mit eigenem Skript: artikel, zertifikate, auftrag-anlegen,
+// auftraege, arbeitsplaetze, auftrag-detail, nachkalkulation, auswertung und benutzer
 
 // ----- Stationen -----
 // Reihenfolge des Fertigungsflusses: vom Blech bis zum Versand.
@@ -163,4 +163,75 @@ const BEISPIEL_AUFTRAEGE = [
   { nummer: "FA-1004", artikel: "F-310", zertifikate: ["3.1"] },
   { nummer: "FA-1005", artikel: "V-420", zertifikate: [], loeschbar: true },
   { nummer: "FA-1006", artikel: "W-200", zertifikate: ["2.2"], loeschbar: true },
+];
+
+// ----- Abgeschlossene Aufträge mit Soll- und Ist-Zeiten -----
+// Grundlage für nachkalkulation.html und auswertung.html. Dieselben Zahlen wie in der Datenbank
+// (Sicht v_nachkalkulation_arbeitsgang). Gespeichert sind nur Minuten und Stundensatz.
+// Kosten, Abweichungen und Ampeln rechnet gemeinsam.js (Funktion nachkalkulation).
+//   menge = bestellt, gut / ausschuss = Ergebnis der Fertigung
+//   je Arbeitsgang: Soll und Ist für Rüsten und Bearbeiten in Minuten, Stundensatz zum Zeitpunkt des Auftrags
+//   ergebnis = Text der Karte „Ergebnis“ auf nachkalkulation.html
+const ABGESCHLOSSENE_AUFTRAEGE = [
+  {
+    nummer: "FA-0998", artikel: "V-410", artikelName: "Seitenverkleidung Fräszentrum",
+    menge: 60, gut: 60, ausschuss: 0, abschluss: "2026-09-18", status: "nachkalkuliert",
+    arbeitsgaenge: [
+      { ag: 10, name: "Auslasern", platz: "AP-10", platzName: "Laserschneidanlage", satz: 110, sollRuesten: 15, sollBearbeiten: 150, istRuesten: 15, istBearbeiten: 140 },
+      { ag: 20, name: "Kanten", platz: "AP-20", platzName: "Abkantpresse", satz: 75, sollRuesten: 20, sollBearbeiten: 180, istRuesten: 26, istBearbeiten: 195 },
+      { ag: 30, name: "Lackieren", platz: "AP-60", platzName: "Lackieranlage", satz: 70, sollRuesten: 25, sollBearbeiten: 240, istRuesten: 24, istBearbeiten: 250 },
+      { ag: 40, name: "Verpacken und versenden", platz: "AP-70", platzName: "Versandplatz", satz: 40, sollRuesten: 10, sollBearbeiten: 30, istRuesten: 10, istBearbeiten: 28 },
+    ],
+    ergebnis: "<p>Der Auftrag lag mit <strong>+1,9 %</strong> im Plan, alle 60 Teile waren gut. Auffällig ist das <strong>Kanten</strong> mit 221 statt 200 min (+10,5 %): Das Rüsten dauerte 26 statt 20 min (+30 %), das Bearbeiten 195 statt 180 min (+8,3 %).</p>"
+      + "<p>Das Auslasern (−6,1 %) und der Versand (−5,0 %) waren schneller als geplant und haben die Mehrzeit beim Kanten fast ausgeglichen.</p>"
+      + "<p>Zusammen mit FA-1001 (Rüsten 32 min) ergibt sich beim Kanten im Schnitt 29 statt 20 min. Das ist die Grundlage für den Vorschlag im Arbeitsplan: <a href=\"artikel.html#abgleich\">Vorschlag ansehen</a>.</p>",
+  },
+  {
+    nummer: "FA-0999", artikel: "F-310", artikelName: "Flansch DN80",
+    menge: 20, gut: 19, ausschuss: 1, abschluss: "2026-09-23", status: "nachkalkuliert",
+    arbeitsgaenge: [
+      { ag: 10, name: "Ronde auslasern", platz: "AP-10", platzName: "Laserschneidanlage", satz: 110, sollRuesten: 10, sollBearbeiten: 40, istRuesten: 9, istBearbeiten: 38 },
+      { ag: 20, name: "Drehen", platz: "AP-40", platzName: "CNC-Drehmaschine", satz: 85, sollRuesten: 25, sollBearbeiten: 60, istRuesten: 27, istBearbeiten: 65 },
+      { ag: 30, name: "Lochkreis fräsen", platz: "AP-50", platzName: "CNC-Fräsmaschine", satz: 95, sollRuesten: 40, sollBearbeiten: 100, istRuesten: 40, istBearbeiten: 100 },
+      { ag: 40, name: "Verpacken und versenden", platz: "AP-70", platzName: "Versandplatz", satz: 40, sollRuesten: 10, sollBearbeiten: 10, istRuesten: 10, istBearbeiten: 9 },
+    ],
+    ergebnis: "<p>Der Auftrag lief mit <strong>+0,8 %</strong> im Plan. Nur das <strong>Drehen</strong> lag mit 92 statt 85 min (+8,2 %) darüber: Rüsten 27 statt 25 min, Bearbeiten 65 statt 60 min. Das Fräsen traf die Planzeit genau.</p>"
+      + "<p>Ein Ausschussteil verteilt die Kosten auf nur 19 Gutstücke. Deshalb steigen die Kosten pro Stück mit +6,2 % stärker als die Gesamtkosten.</p>"
+      + "<p class=\"leise klein\">Keine Anpassung am Arbeitsplan von F-310 nötig. Nachkalkulation abgeschlossen.</p>",
+  },
+  {
+    nummer: "FA-1001", artikel: "V-410", artikelName: "Seitenverkleidung Fräszentrum",
+    menge: 50, gut: 48, ausschuss: 2, abschluss: "2026-09-28", status: "fertig",
+    arbeitsgaenge: [
+      { ag: 10, name: "Auslasern", platz: "AP-10", platzName: "Laserschneidanlage", satz: 110, sollRuesten: 15, sollBearbeiten: 125, istRuesten: 14, istBearbeiten: 126 },
+      { ag: 20, name: "Kanten", platz: "AP-20", platzName: "Abkantpresse", satz: 75, sollRuesten: 20, sollBearbeiten: 150, istRuesten: 32, istBearbeiten: 150 },
+      { ag: 30, name: "Lackieren", platz: "AP-60", platzName: "Lackieranlage", satz: 70, sollRuesten: 25, sollBearbeiten: 200, istRuesten: 26, istBearbeiten: 225 },
+      { ag: 40, name: "Verpacken und versenden", platz: "AP-70", platzName: "Versandplatz", satz: 40, sollRuesten: 10, sollBearbeiten: 25, istRuesten: 9, istBearbeiten: 25 },
+    ],
+    ergebnis: "<p>Die Mehrkosten entstehen beim <strong>Lackieren</strong> und beim <strong>Kanten</strong>: Das Lackieren hat in der Bearbeitung 25 min länger gedauert als geplant (+12,5 %), beim Kanten hat das Rüsten 12 min länger gedauert (+60 %).</p>"
+      + "<p>Durch 2 Ausschussteile verteilen sich die Kosten auf nur 48 Gutstücke. Deshalb steigen die Kosten pro Stück stärker als die Gesamtkosten.</p>"
+      + "<p>Die Rüstzeit beim Kanten liegt auch im Schnitt aller V-410-Aufträge über Plan. Der Arbeitsplan schlägt deshalb 29 statt 20 min vor: <a href=\"artikel.html#abgleich\">Vorschlag ansehen</a>.</p>"
+      + "<p class=\"leise klein\">AG 20 war einmal 12 min unterbrochen (Werkzeug fehlt). Diese Zeit steckt nicht in der Ist-Zeit, sie erscheint in der <a href=\"auswertung.html\">Auswertung der Unterbrechungen</a>. Eine Buchung an AG 20 hat Lena Hoffmann nachgetragen (Stempeln vergessen).</p>",
+  },
+];
+
+// ----- Benutzer -----
+// Für benutzer.html, dieselben wie in datenbank/02_testdaten.sql.
+// Die Anmeldung selbst nutzt die Liste BENUTZER in prototyp.js.
+const BEISPIEL_BENUTZER = [
+  { vorname: "Sven", nachname: "Petersen", persnr: 1000, email: "sven.petersen@fa-digital.de", rolle: "admin", status: "aktiv" },
+  { vorname: "Anna", nachname: "Becker", persnr: 1001, email: "anna.becker@fa-digital.de", rolle: "arbeitsvorbereitung", status: "aktiv" },
+  { vorname: "Lena", nachname: "Hoffmann", persnr: 1002, email: "lena.hoffmann@fa-digital.de", rolle: "meister", status: "aktiv" },
+  { vorname: "Tobias", nachname: "Krüger", persnr: 1010, email: "tobias.krueger@fa-digital.de", rolle: "controlling", status: "aktiv" },
+  { vorname: "Katrin", nachname: "Wagner", persnr: 1044, email: "katrin.wagner@fa-digital.de", rolle: "werker", status: "inaktiv" },
+  { vorname: "Fachkraft", nachname: "Lasern", persnr: 2001, email: "lasern@fa-digital.de", rolle: "werker", status: "aktiv" },
+  { vorname: "Fachkraft", nachname: "Kanten", persnr: 2002, email: "kanten@fa-digital.de", rolle: "werker", status: "aktiv" },
+  { vorname: "Fachkraft", nachname: "Schweißen", persnr: 2003, email: "schweissen@fa-digital.de", rolle: "werker", status: "aktiv" },
+  { vorname: "Fachkraft", nachname: "Drehen", persnr: 2004, email: "drehen@fa-digital.de", rolle: "werker", status: "aktiv" },
+  { vorname: "Fachkraft", nachname: "Fräsen", persnr: 2005, email: "fraesen@fa-digital.de", rolle: "werker", status: "aktiv" },
+  { vorname: "Fachkraft", nachname: "Lackieren", persnr: 2006, email: "lackieren@fa-digital.de", rolle: "werker", status: "aktiv" },
+  { vorname: "Fachkraft", nachname: "Versand", persnr: 2007, email: "versand@fa-digital.de", rolle: "werker", status: "aktiv" },
+  { vorname: "Fachkraft", nachname: "Prüfen", persnr: 2008, email: "pruefen@fa-digital.de", rolle: "werker", status: "aktiv" },
+  { vorname: "Fachkraft", nachname: "Sägen", persnr: 2009, email: "saegen@fa-digital.de", rolle: "werker", status: "aktiv" },
+  { vorname: "Fachkraft", nachname: "Montage", persnr: 2010, email: "montage@fa-digital.de", rolle: "werker", status: "aktiv" },
 ];

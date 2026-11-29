@@ -195,4 +195,7 @@ function auftragAnlegenSeite() {
   vorschau();
 }
 
-auftragAnlegenSeite();
+// Start, nur wenn die angemeldete Rolle die Seite sehen darf (siehe prototyp.js)
+if (seiteFreigegeben()) {
+  auftragAnlegenSeite();
+}
