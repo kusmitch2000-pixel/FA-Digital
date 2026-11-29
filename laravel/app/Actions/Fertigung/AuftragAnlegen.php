@@ -5,28 +5,44 @@ namespace App\Actions\Fertigung;
 use App\Models\ArbeitsplanPosition;
 use App\Models\Benutzer;
 use App\Models\Fertigungsauftrag;
+use App\Support\Zertifikate;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Fertigungsauftrag anlegen, mit den Werkszertifikaten, die der Kunde fordert.
- * Arbeitsgänge und Checklisten entstehen als Kopie aus Arbeitsplan und Prüfmerkmalen,
- * genau wie Ablauf 1 in datenbank/05_beispielablaeufe.sql.
+ * Fachlicher Ablauf „Fertigungsauftrag anlegen“ (Anwendungsfall 4).
+ *
+ * Aufgerufen von der Seite „Auftrag anlegen“ (App\Livewire\AuftragAnlegen).
+ * Entspricht Ablauf 1 in datenbank/05_beispielablaeufe.sql.
+ *
+ * Was beim Anlegen passiert:
+ * 1. Auftrag mit der nächsten freien Nummer speichern, z. B. FA-1007
+ * 2. Die Zertifikate speichern, die der Kunde fordert
+ * 3. Arbeitsgänge aus dem Arbeitsplan des Artikels kopieren (mit Soll-Zeiten und Stundensatz)
+ * 4. Checkliste für den Werker aus den Prüfmerkmalen kopieren
  */
 class AuftragAnlegen
 {
     /**
+     * @param  Benutzer  $von  wer den Auftrag anlegt (steht später im Auftrag)
      * @param  array{artikel_id: int, menge: int, liefertermin: string, kunde: ?string, bemerkung: ?string}  $daten
-     * @param  list<int>  $zertifikatsarten  IDs aus zertifikatsart
+     * @param  list<int>  $zertifikatsarten  IDs der Zertifikate, die der Kunde fordert
+     * @param  bool  $freigeben  true = sofort freigeben, die Werker können gleich anfangen
      */
     public function __invoke(Benutzer $von, array $daten, array $zertifikatsarten = [], bool $freigeben = false): Fertigungsauftrag
     {
+        // Prüfen: Ohne Arbeitsplan gäbe es keine Arbeitsgänge
         if (! ArbeitsplanPosition::where('artikel_id', $daten['artikel_id'])->exists()) {
             Fachfehler::melden('Für diesen Artikel gibt es noch keinen Arbeitsplan.', 'artikelId');
         }
 
-        return DB::transaction(function () use ($von, $daten, $zertifikatsarten, $freigeben) {
-            $jetzt = now();
+        // Prüfen: Nur Zertifikate, die für diesen Artikel gelten
+        Zertifikate::pruefeFuerArtikel($daten['artikel_id'], $zertifikatsarten);
 
+        // Transaktion: Entweder wird alles gespeichert oder gar nichts.
+        // Geht mittendrin etwas schief, bleibt kein halber Auftrag in der Datenbank.
+        return DB::transaction(function () use ($von, $daten, $zertifikatsarten, $freigeben) {
+
+            // 1. Auftrag speichern
             $auftrag = Fertigungsauftrag::create([
                 'auftragsnummer' => $this->naechsteNummer(),
                 'artikel_id' => $daten['artikel_id'],
@@ -37,14 +53,16 @@ class AuftragAnlegen
                 'status' => $freigeben ? 'freigegeben' : 'angelegt',
                 'angelegt_von' => $von->id,
                 'freigegeben_von' => $freigeben ? $von->id : null,
-                'freigegeben_am' => $freigeben ? $jetzt : null,
+                'freigegeben_am' => $freigeben ? now() : null,
             ]);
 
+            // 2. Geforderte Zertifikate speichern (Tabelle auftrag_zertifikat)
             foreach (array_unique($zertifikatsarten) as $zertifikatsartId) {
                 $auftrag->zertifikate()->create(['zertifikatsart_id' => $zertifikatsartId]);
             }
 
-            // Arbeitsgänge: Soll-Zeiten und Stundensatz werden kopiert und bleiben so für diesen Auftrag fest
+            // 3. Arbeitsgänge = Kopie des Arbeitsplans. Soll-Zeiten und Stundensatz bleiben für
+            //    diesen Auftrag fest, auch wenn sich der Arbeitsplan später ändert.
             DB::insert('
                 INSERT INTO arbeitsgang (fertigungsauftrag_id, arbeitsplan_position_id, ag_nummer, bezeichnung, arbeitsplatz_id,
                                          soll_ruestzeit_min, soll_stueckzeit_min, stundensatz)
@@ -53,29 +71,26 @@ class AuftragAnlegen
                 JOIN arbeitsplatz ap ON ap.id = pos.arbeitsplatz_id
                 WHERE pos.artikel_id = ?', [$auftrag->id, $auftrag->artikel_id]);
 
-            // Checklisten: alle Prüfmerkmale ohne Zertifikatsart plus die für die geforderten Zertifikate
-            DB::insert('
-                INSERT INTO pruefpunkt (arbeitsgang_id, pruefmerkmal_id, reihenfolge, bezeichnung, art, sollwert, untere_grenze, obere_grenze, einheit)
-                SELECT ag.id, pm.id, pm.reihenfolge, pm.bezeichnung, pm.art, pm.sollwert, pm.untere_grenze, pm.obere_grenze, pm.einheit
-                FROM arbeitsgang ag
-                JOIN pruefmerkmal pm ON pm.arbeitsplan_position_id = ag.arbeitsplan_position_id
-                WHERE ag.fertigungsauftrag_id = ?
-                  AND (pm.zertifikatsart_id IS NULL
-                       OR pm.zertifikatsart_id IN (SELECT zertifikatsart_id FROM auftrag_zertifikat WHERE fertigungsauftrag_id = ?))',
-                [$auftrag->id, $auftrag->id]);
+            // 4. Checkliste für den Werker
+            Checkliste::anlegen($auftrag);
 
             return $auftrag;
         });
     }
 
-    /** Nächste freie Nummer, z. B. FA-1007 */
+    /**
+     * Nächste freie Auftragsnummer: höchste vorhandene Nummer + 1, z. B. FA-1006 → FA-1007.
+     * lockForUpdate sperrt die Zeilen kurz, damit zwei gleichzeitige Anlagen nicht dieselbe Nummer bekommen.
+     */
     private function naechsteNummer(): string
     {
+        // SUBSTRING(auftragsnummer, 4) schneidet „FA-“ ab, aus „FA-1006“ wird 1006
         $hoechste = DB::table('fertigungsauftrag')
             ->lockForUpdate()
             ->selectRaw('MAX(CAST(SUBSTRING(auftragsnummer, 4) AS UNSIGNED)) AS nummer')
             ->value('nummer');
 
+        // %04d = mindestens vierstellig, z. B. FA-1007
         return sprintf('FA-%04d', ((int) $hoechste) + 1);
     }
 }

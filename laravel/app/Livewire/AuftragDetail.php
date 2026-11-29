@@ -67,6 +67,11 @@ class AuftragDetail extends Component
         $this->nachtragBeginnen();
     }
 
+    // =====================================================================
+    // Arbeitsvorbereitung: freigeben, stornieren, Auftrag bearbeiten
+    // =====================================================================
+
+    /** Knopf „Freigeben“: Ab jetzt sehen die Werker den Auftrag im Arbeitsvorrat */
     public function freigeben(): void
     {
         $this->resetErrorBag();
@@ -75,6 +80,7 @@ class AuftragDetail extends Component
         session()->flash('status', "Auftrag {$this->auftrag->auftragsnummer} ist freigegeben und erscheint im Arbeitsvorrat.");
     }
 
+    /** Knopf „Stornieren“: nur, solange noch niemand am Auftrag gearbeitet hat (prüft Statuswechsel) */
     public function stornieren(): void
     {
         $this->resetErrorBag();
@@ -83,9 +89,12 @@ class AuftragDetail extends Component
         session()->flash('status', "Auftrag {$this->auftrag->auftragsnummer} ist storniert.");
     }
 
+    /** Knopf „Bearbeiten“: Formular mit den aktuellen Werten des Auftrags füllen */
     public function bearbeitenBeginnen(): void
     {
         $this->resetErrorBag();
+
+        // Nur die Arbeitsvorbereitung, und nur vor dem Start
         $this->pruefeRecht('auftrag.anlegen');
         AuftragAendern::pruefeAenderbar($this->auftrag);
 
@@ -94,19 +103,28 @@ class AuftragDetail extends Component
         $this->liefertermin = $this->auftrag->liefertermin->toDateString();
         $this->kunde = $this->auftrag->kunde ?? '';
         $this->bemerkung = $this->auftrag->bemerkung ?? '';
-        $this->zertifikate = $this->auftrag->zertifikate()->pluck('zertifikatsart_id')->map(fn ($id) => (string) $id)->all();
+
+        // Angekreuzte Zertifikate. Checkboxen arbeiten mit Text, deshalb (string).
+        $this->zertifikate = [];
+        foreach ($this->auftrag->zertifikate as $zertifikat) {
+            $this->zertifikate[] = (string) $zertifikat->zertifikatsart_id;
+        }
     }
 
+    /** Knopf „Abbrechen“: Formular schließen, nichts speichern */
     public function bearbeitenAbbrechen(): void
     {
         $this->resetErrorBag();
         $this->bearbeiten = false;
     }
 
+    /** Knopf „Änderungen speichern“ */
     public function aenderungSpeichern(): void
     {
         $this->resetErrorBag();
         $this->pruefeRecht('auftrag.anlegen');
+
+        // 1. Eingaben prüfen, dieselben Regeln wie beim Anlegen
         $daten = $this->validate([
             'menge' => ['required', 'integer', 'min:1', 'max:100000'],
             'liefertermin' => ['required', 'date', 'after_or_equal:today'],
@@ -116,6 +134,7 @@ class AuftragDetail extends Component
             'zertifikate.*' => ['integer', 'exists:zertifikatsart,id'],
         ]);
 
+        // 2. Ändern. Die Action prüft, ob der Auftrag noch nicht gestartet ist und die Zertifikate passen.
         app(AuftragAendern::class)($this->auftrag, [
             'menge' => (int) $daten['menge'],
             'liefertermin' => $daten['liefertermin'],
@@ -123,6 +142,7 @@ class AuftragDetail extends Component
             'bemerkung' => $daten['bemerkung'],
         ], array_values(array_map('intval', $daten['zertifikate'])));
 
+        // 3. Formular schließen, Meldung zeigen
         $this->bearbeiten = false;
         session()->flash('status', "Auftrag {$this->auftrag->auftragsnummer} geändert. Soll-Zeiten und Checkliste sind angepasst.");
     }

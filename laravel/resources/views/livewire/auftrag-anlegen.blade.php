@@ -1,4 +1,6 @@
+{{-- Seite „Auftrag anlegen“. Die Logik dazu steht in app/Livewire/AuftragAnlegen.php. --}}
 <div>
+    {{-- Überschrift --}}
     <div class="seitenkopf">
         <div>
             <h1>Neuer Fertigungsauftrag</h1>
@@ -6,9 +8,12 @@
         </div>
     </div>
 
+    {{-- Fehler aus einer Fachregel, z. B. „Für diesen Artikel gibt es noch keinen Arbeitsplan“ --}}
     @error('aktion')<div class="hinweis fehler" role="alert">{{ $message }}</div>@enderror
 
+    {{-- Ein Formular für die ganze Seite. Absenden ruft speichern() auf. --}}
     <form wire:submit="speichern">
+        {{-- 1. Auftragsdaten. wire:model.live beim Artikel und bei der Menge rechnet die Vorschau sofort neu. --}}
         <section class="karte">
             <h2>Auftragsdaten</h2>
             <div class="formular-raster">
@@ -45,7 +50,7 @@
             </div>
         </section>
 
-        {{-- Rückmeldung vom 01.10.2026: Prüfzertifikate schon bei der Auftragserstellung angeben --}}
+        {{-- 2. Zertifikate, die der Kunde fordert (Rückmeldung vom 01.10.2026). Angeboten werden nur die, die für den Artikel gelten. --}}
         <section class="karte">
             <h2>Zertifikate, die der Kunde fordert</h2>
             <p class="leise klein">Angeboten werden nur Zertifikate, die für diesen Artikel gelten. Je Zertifikat bekommt der Werker zusätzliche Prüfpunkte in seiner Checkliste.</p>
@@ -60,6 +65,7 @@
             @error('zertifikate.*')<small class="ueber">{{ $message }}</small>@enderror
         </section>
 
+        {{-- 3. Vorschau: so sieht der Auftrag nach dem Speichern aus. Gerechnet wird in render(). --}}
         <section class="karte">
             <h2>Vorschau: Arbeitsgänge, Soll-Kosten und Checkliste</h2>
             <div class="tabelle-scroll">
@@ -93,6 +99,7 @@
                             <tr><td colspan="9">Bitte einen Artikel wählen.</td></tr>
                         @endforelse
                     </tbody>
+                    {{-- Summenzeile --}}
                     @if ($vorschau->isNotEmpty())
                         <tfoot>
                             <tr>
@@ -109,6 +116,7 @@
             </div>
         </section>
 
+        {{-- „Speichern“ legt den Auftrag an, „Speichern und freigeben“ gibt ihn zusätzlich gleich frei --}}
         <div class="knopfleiste">
             <button type="submit" class="btn btn-sekundaer" wire:loading.attr="disabled">Speichern</button>
             <button type="button" wire:click="speichern(true)" class="btn btn-primaer" wire:loading.attr="disabled">Speichern und freigeben</button>

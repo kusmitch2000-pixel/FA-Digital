@@ -1,4 +1,10 @@
+{{--
+    Seite „Artikel & Arbeitspläne“. Die Logik dazu steht in app/Livewire/Arbeitsplaene.php.
+    Blade-Kurzübersicht: {{ $wert }} gibt einen Wert aus, @if/@foreach steuern die Anzeige,
+    wire:click="methode" ruft beim Klick die PHP-Methode auf, wire:model verbindet ein Feld mit einer Eigenschaft.
+--}}
 <div>
+    {{-- Überschrift --}}
     <div class="seitenkopf">
         <div>
             <h1>Artikel &amp; Arbeitspläne</h1>
@@ -6,9 +12,11 @@
         </div>
     </div>
 
+    {{-- Fehlermeldung (rot) oder Rückmeldung nach dem Speichern --}}
     @error('aktion')<div class="hinweis fehler" role="alert">{{ $message }}</div>@enderror
     @if ($meldung !== '')<div class="hinweis" role="status">{{ $meldung }}</div>@endif
 
+    {{-- 1. Liste aller Artikel. „Ansehen“ wählt einen Artikel aus. --}}
     <section class="karte">
         <h2>Artikel</h2>
         <div class="tabelle-scroll">
@@ -28,6 +36,7 @@
                             <td class="zahl">{{ minuten($eintrag->positionen->sum('ruestzeit_min')) }}</td>
                             <td class="zahl">{{ minuten($eintrag->positionen->sum('stueckzeit_min')) }}</td>
                             <td>
+                                {{-- Hat der Artikel offene Soll-Zeit-Vorschläge? --}}
                                 @if ($anzahl = $offeneVorschlaege->get($eintrag->artikelnummer))
                                     <span class="badge unterbrochen">{{ $anzahl }} {{ $anzahl === 1 ? 'Vorschlag' : 'Vorschläge' }}</span>
                                 @else
@@ -42,7 +51,9 @@
         </div>
     </section>
 
+    {{-- Alles Weitere nur, wenn ein Artikel gewählt ist --}}
     @if ($gewaehlt)
+        {{-- 2. Arbeitsplan des gewählten Artikels: eine Zeile je Arbeitsgang --}}
         <section class="karte">
             <h2>Arbeitsplan {{ $gewaehlt->artikelnummer }} {{ $gewaehlt->bezeichnung }}</h2>
             <div class="tabelle-scroll">
@@ -58,6 +69,7 @@
                                 <td>{{ $position->arbeitsplatz->bezeichnung }}</td>
                                 <td class="zahl">{{ minuten($position->ruestzeit_min) }}</td>
                                 <td class="zahl">{{ minuten($position->stueckzeit_min) }}</td>
+                                {{-- Prüfmerkmale: bei Messwerten mit Toleranz, bei Zertifikats-Merkmalen mit Kürzel --}}
                                 <td class="klein">
                                     @forelse ($position->pruefmerkmale as $merkmal)
                                         {{ $merkmal->bezeichnung }}
@@ -69,6 +81,7 @@
                                     @endforelse
                                     <button type="button" wire:click="merkmaleOeffnen({{ $position->id }})" class="btn btn-klein btn-sekundaer">Prüfmerkmale pflegen</button>
                                 </td>
+                                {{-- Soll-Zeiten bearbeiten oder Arbeitsgang entfernen --}}
                                 <td>
                                     <div class="knopfleiste ohne-abstand">
                                         <button wire:click="bearbeitenBeginnen({{ $position->id }})" class="btn btn-klein btn-sekundaer">Bearbeiten</button>
@@ -76,12 +89,13 @@
                                     </div>
                                 </td>
                             </tr>
-                            {{-- Prüfmerkmale pflegen: Vorlage der Checkliste für neue Aufträge --}}
+                            {{-- 4. Aufgeklappt unter dem Arbeitsgang: Prüfmerkmale pflegen (Vorlage der Checkliste für neue Aufträge) --}}
                             @if ($merkmalPosition === $position->id)
                                 <tr wire:key="merkmale-{{ $position->id }}" class="hervorgehoben">
                                     <td colspan="7">
                                         <p class="klein ohne-abstand"><strong>Prüfmerkmale von AG {{ $position->ag_nummer }} {{ $position->bezeichnung }}</strong>
                                             · Änderungen gelten für neue Aufträge, bestehende behalten ihre Checkliste.</p>
+                                        {{-- Vorhandene Prüfmerkmale mit „Bearbeiten“ und „Löschen“ --}}
                                         @if ($position->pruefmerkmale->isNotEmpty())
                                             <table>
                                                 <thead><tr><th>Prüfmerkmal</th><th>Art</th><th>Soll / Toleranz</th><th>Zertifikat</th><th></th></tr></thead>
@@ -103,6 +117,7 @@
                                                 </tbody>
                                             </table>
                                         @endif
+                                        {{-- Formular: neues Prüfmerkmal oder das gerade bearbeitete --}}
                                         <form wire:submit="merkmalSpeichern">
                                             <h3>{{ $merkmalId ? 'Prüfmerkmal bearbeiten' : 'Neues Prüfmerkmal' }}</h3>
                                             <div class="formular-raster">
@@ -118,6 +133,7 @@
                                                         <option value="sichtpruefung">Sichtprüfung (i. O. / n. i. O.)</option>
                                                     </select>
                                                 </div>
+                                                {{-- Sollwert, Grenzen und Einheit nur beim Messwert. wire:model.live blendet sie sofort ein oder aus. --}}
                                                 @if ($merkmalArt === 'messwert')
                                                     <div class="feld">
                                                         <label for="merkmal-soll">Sollwert</label>
@@ -160,7 +176,7 @@
                                     </td>
                                 </tr>
                             @endif
-                            {{-- Soll-Zeiten von Hand ändern: nur mit Begründung, landet in der Historie --}}
+                            {{-- 3. Aufgeklappt unter dem Arbeitsgang: Soll-Zeiten von Hand ändern, nur mit Begründung, landet in der Historie --}}
                             @if ($bearbeitetId === $position->id)
                                 <tr wire:key="bearbeiten-{{ $position->id }}" class="hervorgehoben">
                                     <td colspan="7">
@@ -201,7 +217,7 @@
             <p class="leise klein">Prüfmerkmale mit Kürzel prüft der Werker nur, wenn der Kunde dieses Zertifikat fordert. Damit gilt das Zertifikat auch nur für Artikel mit solchen Prüfmerkmalen (siehe <a href="{{ route('zertifikatsvorlagen') }}">Zertifikatsvorlagen</a>). Geänderte Soll-Zeiten stehen mit Begründung unten unter „Bisherige Änderungen“.</p>
         </section>
 
-        {{-- Rückmeldung vom 01.10.2026: Abweichungen in die neue Kalkulation übernehmen --}}
+        {{-- 3. Soll-Zeit-Vorschläge aus den Ist-Zeiten (Rückmeldung vom 01.10.2026). Die Zahlen rechnet die Sicht v_sollzeit_vorschlag. --}}
         <section class="karte">
             <h2>Soll-Zeiten mit Ist-Werten abgleichen: {{ $gewaehlt->artikelnummer }}</h2>
             <p class="leise klein">Ø Ist aus abgeschlossenen Aufträgen. Ein Vorschlag erscheint ab mehr als 10 % Abweichung. Laufende Aufträge behalten ihre Soll-Zeit.</p>
@@ -222,6 +238,7 @@
                                 <td class="zahl"><span @class(['ueber' => $vorschlag->vorschlag_ruestzeit_min !== null])>{{ zahl($vorschlag->ist_ruestzeit_min, 1) }} min</span> <span class="leise klein">({{ prozent($vorschlag->abweichung_ruesten_prozent) }})</span></td>
                                 <td class="zahl">{{ zahl($vorschlag->soll_stueckzeit_min, 2) }} min</td>
                                 <td class="zahl"><span @class(['ueber' => $vorschlag->vorschlag_stueckzeit_min !== null])>{{ zahl($vorschlag->ist_stueckzeit_min, 2) }} min</span> <span class="leise klein">({{ prozent($vorschlag->abweichung_stueck_prozent) }})</span></td>
+                                {{-- Ein Knopf je Zeit, die mehr als 10 % abweicht --}}
                                 <td>
                                     <div class="knopfleiste ohne-abstand">
                                         @if ($vorschlag->vorschlag_ruestzeit_min !== null)
@@ -243,18 +260,18 @@
                 </table>
             </div>
 
-            @php($aenderungen = $gewaehlt->positionen->flatMap(fn ($p) => $p->aenderungen->map(fn ($a) => [$p, $a]))->sortByDesc(fn ($paar) => $paar[1]->geaendert_am))
-            @if ($aenderungen->isNotEmpty())
+            {{-- Historie: alle geänderten Soll-Zeiten dieses Artikels mit Begründung (Tabelle arbeitsplan_aenderung) --}}
+            @if ($historie->isNotEmpty())
                 <h3>Bisherige Änderungen</h3>
                 <div class="tabelle-scroll">
                     <table>
                         <thead><tr><th>Datum</th><th>AG</th><th>Feld</th><th class="zahl">Alt</th><th class="zahl">Neu</th><th>Begründung</th><th>Von</th></tr></thead>
                         <tbody>
-                            @foreach ($aenderungen as [$position, $aenderung])
+                            @foreach ($historie as $aenderung)
                                 <tr>
                                     <td>{{ zeitpunkt($aenderung->geaendert_am) }}</td>
-                                    <td>{{ $position->ag_nummer }} {{ $position->bezeichnung }}</td>
-                                    <td>{{ $aenderung->feld === 'ruestzeit' ? 'Rüstzeit' : 'Stückzeit' }}</td>
+                                    <td>{{ $aenderung->position->ag_nummer }} {{ $aenderung->position->bezeichnung }}</td>
+                                    <td>{{ $aenderung->feldText() }}</td>
                                     <td class="zahl">{{ zahl($aenderung->alter_wert, 2) }} min</td>
                                     <td class="zahl">{{ zahl($aenderung->neuer_wert, 2) }} min</td>
                                     <td class="klein">{{ $aenderung->begruendung }}</td>
@@ -267,6 +284,7 @@
             @endif
         </section>
 
+        {{-- Unten nebeneinander: neuen Arbeitsgang hinzufügen (2.) und neuen Artikel anlegen (1.) --}}
         <div class="spalten-gleich">
             <form wire:submit="positionHinzufuegen" class="karte">
                 <h2>Arbeitsgang hinzufügen</h2>

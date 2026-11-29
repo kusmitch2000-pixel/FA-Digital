@@ -80,4 +80,13 @@ class Fertigungsauftrag extends Model
     {
         return $this->belongsTo(Benutzer::class, 'angelegt_von');
     }
+
+    /**
+     * Hat schon jemand an dem Auftrag gearbeitet? Ja, sobald es für einen seiner
+     * Arbeitsgänge eine Zeitbuchung gibt. Danach lässt er sich nicht mehr ändern oder stornieren.
+     */
+    public function istBegonnen(): bool
+    {
+        return Zeitbuchung::whereIn('arbeitsgang_id', $this->arbeitsgaenge()->select('id'))->exists();
+    }
 }

@@ -1,4 +1,6 @@
+{{-- Seite „Arbeitsplätze“. Die Logik dazu steht in app/Livewire/Arbeitsplaetze.php. --}}
 <div>
+    {{-- Überschrift, „+ Neuer Arbeitsplatz“ leert das Formular unten --}}
     <div class="seitenkopf">
         <div>
             <h1>Arbeitsplätze</h1>
@@ -7,6 +9,7 @@
         <button wire:click="bearbeiten(null)" class="btn btn-primaer">+ Neuer Arbeitsplatz</button>
     </div>
 
+    {{-- Liste aller Arbeitsplätze. Der gerade bearbeitete ist hervorgehoben. --}}
     <section class="karte">
         <div class="tabelle-scroll">
             <table>
@@ -29,6 +32,7 @@
         </div>
     </section>
 
+    {{-- Formular: neuer Arbeitsplatz oder der gerade bearbeitete. Absenden ruft speichern() auf. --}}
     <form wire:submit="speichern" class="karte">
         <h2>{{ $ausgewaehlt ? 'Arbeitsplatz '.$nummer.' bearbeiten' : 'Neuer Arbeitsplatz' }}</h2>
         <div class="formular-raster">

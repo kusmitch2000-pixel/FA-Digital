@@ -1,4 +1,6 @@
+{{-- Seite „Aufträge“. Die Logik dazu steht in app/Livewire/Auftraege.php. --}}
 <div>
+    {{-- Überschrift, „+ Neuer Auftrag“ nur für Rollen mit dem Recht auftrag.anlegen --}}
     <div class="seitenkopf">
         <div>
             <h1>Aufträge</h1>
@@ -18,14 +20,15 @@
         <div class="feld">
             <span class="feld-titel">Status</span>
             <div class="knopfleiste status-knoepfe" role="group" aria-label="Status">
-                @foreach (['' => ['Alle', $gesamt], 'offen' => ['Offen', $offen]] + collect(['angelegt', 'freigegeben', 'in_arbeit', 'messen', 'fertig', 'storniert'])
-                    ->mapWithKeys(fn ($wert) => [$wert => [status_text($wert), $anzahl->get($wert, 0)]])->all() as $wert => [$name, $zahl])
+                {{-- Ein Knopf je Status. Klick setzt $status, der gewählte Knopf ist hervorgehoben. --}}
+                @foreach ($knoepfe as $wert => [$name, $zahl])
                     <button type="button" wire:click="$set('status', '{{ $wert }}')" aria-pressed="{{ $status === $wert ? 'true' : 'false' }}"
                         @class(['btn', 'btn-klein', 'btn-primaer' => $status === $wert, 'btn-sekundaer' => $status !== $wert])>{{ $name }} <span class="anzahl">{{ $zahl }}</span></button>
                 @endforeach
             </div>
         </div>
     </div>
+    {{-- Wie viele Aufträge der Filter zeigt --}}
     <p class="knopfleiste" role="status">
         <span class="leise klein">{{ $gefiltert ? $auftraege->count().' von '.$gesamt.' Aufträgen' : 'Alle '.$gesamt.' Aufträge' }}</span>
         @if ($gefiltert)
@@ -33,6 +36,7 @@
         @endif
     </p>
 
+    {{-- Tabelle: eine Zeile je Auftrag --}}
     <section class="karte">
         <div class="tabelle-scroll">
             <table>
@@ -51,6 +55,7 @@
                             <td class="zahl">{{ $auftrag->menge }}</td>
                             <td>{{ datum($auftrag->liefertermin) }} @if ($auftrag->verzug)<span class="badge verzug">Verzug</span>@endif</td>
                             <td><span class="badge {{ status_klasse($auftrag->status) }}">{{ status_text($auftrag->status) }}</span></td>
+                            {{-- Aktueller Prozess: Arbeitsplatz und Zustand des ersten offenen Arbeitsgangs, darunter ein Fortschrittsbalken --}}
                             <td class="prozess">
                                 @php($ag = $aktuell->get($auftrag->fertigungsauftrag_id))
                                 @if ($auftrag->status === 'storniert')
@@ -69,6 +74,7 @@
                                     @else
                                         <strong>abgeschlossen</strong> <span class="badge erledigt">alle erledigt</span>
                                     @endif
+                                    {{-- Balkenbreite = erledigte ÷ alle Arbeitsgänge in Prozent --}}
                                     <div class="balken"><span @class(['voll' => $auftrag->ag_erledigt == $auftrag->ag_gesamt]) style="width: {{ $auftrag->ag_gesamt ? round(100 * $auftrag->ag_erledigt / $auftrag->ag_gesamt) : 0 }}%;"></span></div>
                                     <small class="leise">{{ $auftrag->ag_erledigt }} von {{ $auftrag->ag_gesamt }} AG erledigt</small>
                                 @endif

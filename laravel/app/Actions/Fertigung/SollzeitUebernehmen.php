@@ -8,44 +8,46 @@ use App\Models\Benutzer;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Übernahme von Abweichungen in die neue Kalkulation (Rückmeldung vom 01.10.2026).
- * Die Sicht v_sollzeit_vorschlag liefert einen Vorschlag, sobald die Ist-Zeiten abgeschlossener Aufträge
- * mehr als 10 % von der Soll-Zeit abweichen. Laufende Aufträge behalten ihre Soll-Zeit,
- * neue Aufträge rechnen mit dem neuen Wert. Alter und neuer Wert landen in arbeitsplan_aenderung.
+ * Fachlicher Ablauf „Soll-Zeit-Vorschlag übernehmen“ (Anwendungsfall 2, Rückmeldung vom 01.10.2026).
+ *
+ * Die Sicht v_sollzeit_vorschlag vergleicht die Soll-Zeit mit der Ø Ist-Zeit aus abgeschlossenen
+ * Aufträgen. Weicht sie mehr als 10 % ab, schlägt die Sicht einen neuen Wert vor.
+ * Übernimmt die Arbeitsvorbereitung den Vorschlag, läuft dieselbe Änderung wie beim Bearbeiten
+ * von Hand (ArbeitsgangAendern), nur mit automatischer Begründung.
  */
 class SollzeitUebernehmen
 {
+    /** @param  'ruestzeit'|'stueckzeit'|string  $feld  welche Zeit übernommen wird */
     public function __invoke(Benutzer $von, int $positionId, string $feld): ArbeitsplanAenderung
     {
         if (! in_array($feld, ['ruestzeit', 'stueckzeit'], true)) {
             Fachfehler::melden('Unbekanntes Feld.');
         }
 
+        // 1. Vorschlag aus der Sicht lesen
         $vorschlag = DB::table('v_sollzeit_vorschlag')->where('arbeitsplan_position_id', $positionId)->first();
-        $neuerWert = $feld === 'ruestzeit' ? $vorschlag?->vorschlag_ruestzeit_min : $vorschlag?->vorschlag_stueckzeit_min;
-
-        if ($neuerWert === null) {
+        if ($vorschlag === null) {
             Fachfehler::melden('Für diesen Arbeitsgang gibt es keinen Vorschlag mehr.');
         }
 
-        return DB::transaction(function () use ($von, $positionId, $feld, $vorschlag, $neuerWert) {
-            $position = ArbeitsplanPosition::lockForUpdate()->findOrFail($positionId);
-            $spalte = $feld === 'ruestzeit' ? 'ruestzeit_min' : 'stueckzeit_min';
+        $vorgeschlagen = $feld === 'ruestzeit' ? $vorschlag->vorschlag_ruestzeit_min : $vorschlag->vorschlag_stueckzeit_min;
+        if ($vorgeschlagen === null) {
+            Fachfehler::melden('Für diesen Arbeitsgang gibt es keinen Vorschlag mehr.');
+        }
 
-            $aenderung = ArbeitsplanAenderung::create([
-                'arbeitsplan_position_id' => $position->id,
-                'feld' => $feld,
-                'alter_wert' => $position->{$spalte},
-                'neuer_wert' => $neuerWert,
-                'begruendung' => 'Ø Ist-'.($feld === 'ruestzeit' ? 'Rüstzeit' : 'Stückzeit').' aus '.$vorschlag->anzahl_auftraege
-                    .' abgeschlossenen '.($vorschlag->anzahl_auftraege == 1 ? 'Auftrag' : 'Aufträgen'),
-                'geaendert_von' => $von->id,
-                'geaendert_am' => now(),
-            ]);
+        // 2. Neue Zeiten: die vorgeschlagene übernehmen, die andere bleibt, wie sie ist
+        $position = ArbeitsplanPosition::findOrFail($positionId);
+        $ruestzeit = $feld === 'ruestzeit' ? (float) $vorgeschlagen : (float) $position->ruestzeit_min;
+        $stueckzeit = $feld === 'stueckzeit' ? (float) $vorgeschlagen : (float) $position->stueckzeit_min;
 
-            $position->update([$spalte => $neuerWert]);
+        // 3. Begründung für die Historie, z. B. „Ø Ist-Rüstzeit aus 2 abgeschlossenen Aufträgen“
+        $zeit = $feld === 'ruestzeit' ? 'Rüstzeit' : 'Stückzeit';
+        $auftraege = $vorschlag->anzahl_auftraege == 1 ? 'Auftrag' : 'Aufträgen';
+        $begruendung = "Ø Ist-{$zeit} aus {$vorschlag->anzahl_auftraege} abgeschlossenen {$auftraege}";
 
-            return $aenderung;
-        });
+        // 4. Ändern wie von Hand. Es ändert sich genau eine Zeit, also gibt es genau einen Eintrag.
+        $aenderungen = app(ArbeitsgangAendern::class)($von, $positionId, $ruestzeit, $stueckzeit, $begruendung);
+
+        return $aenderungen[0];
     }
 }

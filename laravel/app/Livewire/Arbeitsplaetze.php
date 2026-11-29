@@ -8,14 +8,22 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Validation\Rule;
 use Livewire\Component;
 
-/** Arbeitsplätze und Stundensätze. Neue Aufträge übernehmen den Stundensatz beim Anlegen. */
+/**
+ * Seite „Arbeitsplätze“ (Anwendungsfall 3): Arbeitsplätze mit Kostenstelle und Stundensatz anlegen und ändern.
+ * Die Anzeige steht in resources/views/livewire/arbeitsplaetze.blade.php.
+ *
+ * Neue Aufträge kopieren den Stundensatz beim Anlegen. Ein geänderter Satz gilt deshalb nur für neue Aufträge.
+ */
 class Arbeitsplaetze extends Component
 {
     use BrauchtRecht;
 
     protected string $recht = 'arbeitsplaetze';
 
+    /** Arbeitsplatz im Formular: null = neuer Arbeitsplatz, sonst seine ID */
     public ?int $ausgewaehlt = null;
+
+    // ----- Formularfelder -----
 
     public string $nummer = '';
 
@@ -27,22 +35,42 @@ class Arbeitsplaetze extends Component
 
     public bool $aktiv = true;
 
+    /**
+     * Knöpfe „Bearbeiten“ (mit ID) und „+ Neuer Arbeitsplatz“ (mit null):
+     * Formular mit den Werten des Arbeitsplatzes füllen oder leeren
+     */
     public function bearbeiten(?int $id): void
     {
-        $platz = $id ? Arbeitsplatz::findOrFail($id) : null;
-
         $this->resetValidation();
-        $this->ausgewaehlt = $platz?->id;
-        $this->nummer = $platz->nummer ?? '';
-        $this->bezeichnung = $platz->bezeichnung ?? '';
-        $this->kostenstelle = $platz->kostenstelle ?? '';
-        $this->stundensatz = $platz ? (float) $platz->stundensatz : null;
-        $this->aktiv = $platz->aktiv ?? true;
+
+        if ($id === null) {
+            // Neuer Arbeitsplatz: leeres Formular
+            $this->ausgewaehlt = null;
+            $this->nummer = '';
+            $this->bezeichnung = '';
+            $this->kostenstelle = '';
+            $this->stundensatz = null;
+            $this->aktiv = true;
+
+            return;
+        }
+
+        // Vorhandener Arbeitsplatz: Werte ins Formular
+        $platz = Arbeitsplatz::findOrFail($id);
+        $this->ausgewaehlt = $platz->id;
+        $this->nummer = $platz->nummer;
+        $this->bezeichnung = $platz->bezeichnung;
+        $this->kostenstelle = $platz->kostenstelle;
+        $this->stundensatz = (float) $platz->stundensatz;
+        $this->aktiv = $platz->aktiv;
     }
 
+    /** Knopf „Speichern“ */
     public function speichern(): void
     {
         $this->resetErrorBag();
+
+        // Eingaben prüfen. Die Nummer darf es nur einmal geben (ignore = außer beim Arbeitsplatz selbst).
         $daten = $this->validate([
             'nummer' => ['required', 'string', 'max:10', Rule::unique('arbeitsplatz', 'nummer')->ignore($this->ausgewaehlt)],
             'bezeichnung' => ['required', 'string', 'max:80'],
@@ -51,6 +79,7 @@ class Arbeitsplaetze extends Component
             'aktiv' => ['boolean'],
         ]);
 
+        // updateOrCreate: Gibt es den Arbeitsplatz, wird er geändert, sonst neu angelegt
         $platz = Arbeitsplatz::updateOrCreate(['id' => $this->ausgewaehlt], $daten);
         $this->ausgewaehlt = $platz->id;
 

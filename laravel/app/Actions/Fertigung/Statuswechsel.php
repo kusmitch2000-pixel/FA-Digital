@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\DB;
  */
 class Statuswechsel
 {
+    /** Arbeitsvorbereitung: Auftrag freigeben. Danach sehen ihn die Werker im Arbeitsvorrat. */
     public function freigeben(Benutzer $von, Fertigungsauftrag $auftrag): void
     {
         if ($auftrag->status !== 'angelegt') {
@@ -24,14 +25,12 @@ class Statuswechsel
         $auftrag->update(['status' => 'freigegeben', 'freigegeben_von' => $von->id, 'freigegeben_am' => now()]);
     }
 
+    /** Arbeitsvorbereitung: Auftrag stornieren. Geht nur, solange noch niemand daran gearbeitet hat. */
     public function stornieren(Fertigungsauftrag $auftrag): void
     {
-        $begonnen = DB::table('zeitbuchung')
-            ->join('arbeitsgang', 'arbeitsgang.id', '=', 'zeitbuchung.arbeitsgang_id')
-            ->where('arbeitsgang.fertigungsauftrag_id', $auftrag->id)
-            ->exists();
+        $nochOffen = in_array($auftrag->status, ['angelegt', 'freigegeben'], true);
 
-        if (! in_array($auftrag->status, ['angelegt', 'freigegeben'], true) || $begonnen) {
+        if (! $nochOffen || $auftrag->istBegonnen()) {
             Fachfehler::melden('Stornieren geht nur, solange noch niemand an dem Auftrag gearbeitet hat.');
         }
 

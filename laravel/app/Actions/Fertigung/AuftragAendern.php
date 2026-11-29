@@ -7,28 +7,32 @@ use App\Support\Zertifikate;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Auftrag ändern, solange noch niemand daran gearbeitet hat (Status angelegt oder freigegeben,
- * keine Zeitbuchung). Menge, Liefertermin, Kunde, Bemerkung und die geforderten Zertifikate lassen
- * sich ändern. Die Soll-Zeiten rechnen die Sichten mit der neuen Menge, die Checkliste wird an die
- * Zertifikate angepasst: Prüfpunkte weggefallener Zertifikate entfallen, neue kommen dazu.
+ * Fachlicher Ablauf „Auftrag bearbeiten“.
+ *
+ * Aufgerufen vom Auftragsdetail (App\Livewire\AuftragDetail), Knopf „Bearbeiten“.
+ * Ändern geht nur, solange noch niemand an dem Auftrag gearbeitet hat.
+ *
+ * Änderbar sind Menge, Liefertermin, Kunde, Bemerkung und die geforderten Zertifikate.
+ * - Die Soll-Zeiten muss niemand neu rechnen: Die Sichten rechnen immer mit der aktuellen Menge.
+ * - Die Checkliste passt sich an: Prüfpunkte weggefallener Zertifikate entfallen, neue kommen dazu.
  */
 class AuftragAendern
 {
     /**
      * @param  array{menge: int, liefertermin: string, kunde: ?string, bemerkung: ?string}  $daten
-     * @param  list<int>  $zertifikatsarten  IDs aus zertifikatsart
+     * @param  list<int>  $zertifikatsarten  IDs der Zertifikate, die der Kunde jetzt fordert
      */
     public function __invoke(Fertigungsauftrag $auftrag, array $daten, array $zertifikatsarten): void
     {
+        // Prüfen: Auftrag noch nicht gestartet, Zertifikate passen zum Artikel
         self::pruefeAenderbar($auftrag);
-
-        $erlaubt = Zertifikate::fuerArtikel($auftrag->artikel_id)->pluck('id')->all();
         $zertifikatsarten = array_values(array_unique($zertifikatsarten));
-        if (array_diff($zertifikatsarten, $erlaubt) !== []) {
-            Fachfehler::melden('Mindestens ein Zertifikat gilt nicht für diesen Artikel.', 'zertifikate');
-        }
+        Zertifikate::pruefeFuerArtikel($auftrag->artikel_id, $zertifikatsarten);
 
+        // Transaktion: alles oder nichts
         DB::transaction(function () use ($auftrag, $daten, $zertifikatsarten) {
+
+            // 1. Kopfdaten ändern
             $auftrag->update([
                 'menge' => $daten['menge'],
                 'liefertermin' => $daten['liefertermin'],
@@ -36,42 +40,31 @@ class AuftragAendern
                 'bemerkung' => $daten['bemerkung'] ?: null,
             ]);
 
-            // Zertifikate abgleichen. Noch nichts ist gestartet, also sind alle nur „gefordert“.
+            // 2. Zertifikate: nicht mehr geforderte löschen …
             $auftrag->zertifikate()->whereNotIn('zertifikatsart_id', $zertifikatsarten)->delete();
-            $vorhanden = $auftrag->zertifikate()->pluck('zertifikatsart_id')->all();
-            foreach (array_diff($zertifikatsarten, $vorhanden) as $zertifikatsartId) {
-                $auftrag->zertifikate()->create(['zertifikatsart_id' => $zertifikatsartId]);
+
+            // … und neu geforderte hinzufügen
+            $schonDa = $auftrag->zertifikate()->pluck('zertifikatsart_id')->all();
+            foreach ($zertifikatsarten as $zertifikatsartId) {
+                if (! in_array($zertifikatsartId, $schonDa)) {
+                    $auftrag->zertifikate()->create(['zertifikatsart_id' => $zertifikatsartId]);
+                }
             }
 
-            // Checkliste: Prüfpunkte, die nur zu einem Zertifikat gehören, neu aufbauen
-            DB::table('pruefpunkt')
-                ->join('arbeitsgang', 'arbeitsgang.id', '=', 'pruefpunkt.arbeitsgang_id')
-                ->join('pruefmerkmal', 'pruefmerkmal.id', '=', 'pruefpunkt.pruefmerkmal_id')
-                ->where('arbeitsgang.fertigungsauftrag_id', $auftrag->id)
-                ->whereNotNull('pruefmerkmal.zertifikatsart_id')
-                ->delete();
-
-            DB::insert('
-                INSERT INTO pruefpunkt (arbeitsgang_id, pruefmerkmal_id, reihenfolge, bezeichnung, art, sollwert, untere_grenze, obere_grenze, einheit)
-                SELECT ag.id, pm.id, pm.reihenfolge, pm.bezeichnung, pm.art, pm.sollwert, pm.untere_grenze, pm.obere_grenze, pm.einheit
-                FROM arbeitsgang ag
-                JOIN pruefmerkmal pm ON pm.arbeitsplan_position_id = ag.arbeitsplan_position_id
-                WHERE ag.fertigungsauftrag_id = ?
-                  AND pm.zertifikatsart_id IN (SELECT zertifikatsart_id FROM auftrag_zertifikat WHERE fertigungsauftrag_id = ?)',
-                [$auftrag->id, $auftrag->id]);
+            // 3. Checkliste an die Zertifikate anpassen
+            Checkliste::zertifikatsPunkteErneuern($auftrag);
         });
     }
 
-    /** Ändern geht nur, solange noch niemand an dem Auftrag gearbeitet hat */
+    /** Ändern geht nur, solange der Auftrag angelegt oder freigegeben ist und niemand daran gearbeitet hat */
     public static function istAenderbar(Fertigungsauftrag $auftrag): bool
     {
-        return in_array($auftrag->status, ['angelegt', 'freigegeben'], true)
-            && ! DB::table('zeitbuchung')
-                ->join('arbeitsgang', 'arbeitsgang.id', '=', 'zeitbuchung.arbeitsgang_id')
-                ->where('arbeitsgang.fertigungsauftrag_id', $auftrag->id)
-                ->exists();
+        $nochOffen = in_array($auftrag->status, ['angelegt', 'freigegeben'], true);
+
+        return $nochOffen && ! $auftrag->istBegonnen();
     }
 
+    /** Wie istAenderbar, meldet aber einen Fehler, statt false zurückzugeben */
     public static function pruefeAenderbar(Fertigungsauftrag $auftrag): void
     {
         if (! self::istAenderbar($auftrag)) {

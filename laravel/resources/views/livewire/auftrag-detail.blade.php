@@ -1,6 +1,8 @@
+{{-- Seite „Auftragsdetail“. Die Logik dazu steht in app/Livewire/AuftragDetail.php. --}}
 <div>
     <p class="klein"><a href="{{ route('auftraege') }}">← Zurück zu den Aufträgen</a></p>
 
+    {{-- Kopf: Auftragsnummer, Status und die Knöpfe, die die angemeldete Rolle nutzen darf --}}
     <div class="seitenkopf">
         <div>
             <h1>Auftrag {{ $auftrag->auftragsnummer }} <span class="badge {{ status_klasse($auftrag->status) }}">{{ status_text($auftrag->status) }}</span></h1>
@@ -24,7 +26,7 @@
 
     @error('aktion')<div class="hinweis fehler" role="alert">{{ $message }}</div>@enderror
 
-    {{-- Auftrag ändern, solange noch niemand daran gearbeitet hat --}}
+    {{-- Arbeitsvorbereitung: Auftrag bearbeiten, solange noch niemand daran gearbeitet hat (nach Klick auf „Bearbeiten“) --}}
     @if ($bearbeiten)
         <form wire:submit="aenderungSpeichern" class="karte">
             <h2>Auftrag bearbeiten</h2>
@@ -67,6 +69,7 @@
         </form>
     @endif
 
+    {{-- Kopfdaten und geforderte Zertifikate nebeneinander --}}
     <div class="spalten-gleich">
         <section class="karte">
             <h2>Kopfdaten</h2>
@@ -94,6 +97,7 @@
         </section>
     </div>
 
+    {{-- Arbeitsgänge mit Soll und Ist. Die Zeiten und Kosten rechnet die Sicht v_nachkalkulation_arbeitsgang. --}}
     <section class="karte">
         <h2>Arbeitsgänge</h2>
         <div class="tabelle-scroll">
@@ -170,6 +174,7 @@
         </section>
     @endif
 
+    {{-- Checkliste: die beim Anlegen kopierten Prüfpunkte und was der Werker gemessen hat (Sicht v_checkliste) --}}
     @if ($checkliste->isNotEmpty())
         <section class="karte">
             <h2>Checkliste</h2>
