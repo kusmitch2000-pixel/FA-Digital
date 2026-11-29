@@ -249,7 +249,7 @@ function seiteEinrichten() {
 document.addEventListener("submit", function (ereignis) {
   const formular = ereignis.target;
 
-  // Formulare mit eigener Verarbeitung (stammdaten.js) nicht umleiten
+  // Formulare mit eigener Verarbeitung (artikel.js, auftrag-anlegen.js …) nicht umleiten
   if (ereignis.defaultPrevented) {
     return;
   }
