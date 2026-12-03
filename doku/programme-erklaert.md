@@ -165,6 +165,30 @@ So lässt sich die Verbindung prüfen:
 - `docker compose exec app php artisan db:show` zeigt die verbundene Datenbank mit ihren Tabellen.
 - In der App einen Auftrag anlegen, abmelden und als Meisterin anmelden: Der Auftrag ist da, weil beide Rollen dieselbe Datenbank lesen.
 
+### Ist die Laravel-App ein Teil von Docker?
+
+Nein. Die Laravel-App ist euer Code, geschrieben in PHP, im Ordner `laravel/`. Docker ist nur das Werkzeug, das die Programme bereitstellt, mit denen dieser Code läuft. Von den drei Bausteinen gehört die App zu **PHP**: PHP führt sie aus.
+
+```
+Docker
+├── Container app:   Webserver Apache + PHP 8.4  ──führt aus──▶  eure Laravel-App (Ordner laravel/)
+├── Container db:    MariaDB 11.8 mit der Datenbank fa_digital (Daten im Volume db-data)
+└── Container node:  nur bei Bedarf, für die Seiten derzeit nicht gebraucht
+```
+
+| Baustein | Container | Woher er kommt |
+|---|---|---|
+| Webserver Apache | `app` | fertiges Programm aus dem Docker-Image `php:8.4-apache-bookworm` |
+| PHP 8.4 | `app` | aus demselben Image, dazu die Erweiterung `pdo_mysql`, mit der PHP die Datenbank erreicht |
+| Laravel-App | läuft in `app` | euer Code im Ordner `laravel/`, in den Container eingebunden. Änderungen sind sofort sichtbar |
+| MariaDB | `db` | fertiges Programm aus dem Image `mariadb:11.8`. Tabellen und Sichten kommen aus euren Skripten in `datenbank/` |
+
+Im Restaurant-Bild: Docker stellt die Räume. Im Container `app` stehen der Kellner Apache und der Koch PHP. Die Laravel-App ist das Rezeptbuch, nach dem der Koch arbeitet. Der Container `db` ist das Lager mit MariaDB.
+
+Laut `compose.yaml` bindet Docker den Ordner `laravel/` in den Container `app` ein, und den Ordner `datenbank/` nur lesend, damit Laravel die SQL-Skripte ausführen kann. Apache zeigt auf `laravel/public/`, den Eingang der App, und ist auf dem eigenen Rechner unter `localhost:8000` erreichbar.
+
+**Satz für die Präsentation:** „Unsere Laravel-App ist PHP-Code. Docker startet zwei Container: `app` mit dem Webserver Apache und PHP, das unsere App ausführt, und `db` mit der Datenbank MariaDB.“
+
 ## 3. Werkzeuge drumherum
 
 | Programm | Was es ist und wofür wir es nutzen | Wo im Projekt |
