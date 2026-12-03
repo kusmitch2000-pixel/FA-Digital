@@ -102,6 +102,43 @@ Weitere Befunde im Code (Stand `main` vom 29.11.2026):
 
 Mit localhost hat das nichts zu tun. Entscheidend ist, wo gerechnet wird. Liefe die App online auf einem Server, bräuchte sie genauso keine eigenen JS-Dateien. Öffnet man den Prototyp über localhost, braucht er weiterhin seine.
 
+### Wer holt die Daten, wer rechnet?
+
+```
+Prototyp:  JavaScript ──liest──▶ daten.js und Speicher im Browser        keine Datenbank
+App:       Livewire-JS ──Klick──▶ PHP ──SQL──▶ MariaDB (rechnet in den 14 Sichten)
+```
+
+| | Prototyp | App |
+|---|---|---|
+| Woher kommen die Daten? | `daten.js` und der Speicher im Browser | Datenbank `fa_digital` |
+| Wer spricht mit der Datenbank? | niemand, es gibt keine | nur PHP |
+| Wer rechnet? | JavaScript in `gemeinsam.js` | die Datenbank in ihren Sichten, PHP an einzelnen Stellen |
+
+**JavaScript spricht nie mit der Datenbank.** Im Prototyp gibt es keine. In der App schickt das JavaScript von Livewire nur Klicks an den Server, und erst PHP fragt die Datenbank. Das muss so sein: Könnte der Browser die Datenbank direkt erreichen, stünde ihr Passwort im Browser, und niemand könnte vorher die Rechte prüfen.
+
+**Die Datenbank rechnet, aber nur in der App.** Die 14 Sichten rechnen bei jeder Abfrage neu: Soll- und Ist-Zeiten, Kosten, Ampeln, Hallenansicht, Nachkalkulation, Auswertung und Soll-Zeit-Vorschläge. `Nachkalkulation.php` sagt selbst: „Alle Zahlen kommen aus den Sichten `v_nachkalkulation_arbeitsgang` und `v_nachkalkulation_auftrag`.“ PHP rechnet nur an einzelnen Stellen, zum Beispiel die Vorschau beim Anlegen eines Auftrags in `AuftragAnlegen.php`.
+
+**Im Prototyp rechnet JavaScript dieselben Formeln nach.** Weil er keine Datenbank hat, bildet `gemeinsam.js` die Sichten in JavaScript nach. Der Abschnitt heißt dort „Rechnen wie in den Sichten der Datenbank“, mit `vorkalkulation`, `nachkalkulation` und `ampel`. Die Formeln stehen also zweimal im Projekt: in SQL für die App und in JavaScript für den Prototyp. Deshalb zeigt der Prototyp für FA-1001 dieselben Zahlen wie das Nachschlage-PDF: 755,00 € Soll-Kosten und 799,67 € Ist-Kosten.
+
+**Woher JavaScript im Prototyp seine Daten holt:**
+
+1. **`daten.js`:** die Beispieldaten, also Arbeitsplätze, Artikel mit Arbeitsplan, Zertifikate, Aufträge und Benutzer. Dieselben wie in `02_testdaten.sql`. Die Datei enthält nur Daten und ändert sich nie.
+2. **Speicher im Browser (localStorage):** alles, was jemand in diesem Browser angelegt oder geändert hat, zum Beispiel neue Aufträge, gelöschte Aufträge, die laufende Auftragsnummer, Artikel, Zertifikate und Arbeitsplätze.
+3. **Das HTML selbst:** Auf manchen Seiten stehen Beispielzeilen fest im HTML, etwa in der Auftragsliste. Das Skript liest sie aus und ergänzt sie.
+
+So entscheidet `gemeinsam.js`, welche Quelle gilt:
+
+```
+function alleArtikel() {
+  return lesen(SPEICHER_ARTIKEL, null) || kopie(ARTIKEL_BEISPIEL);
+}
+```
+
+Zuerst schaut das Skript im Speicher des Browsers nach. Steht dort nichts, nimmt es eine Kopie der Beispieldaten aus `daten.js`. Änderungen speichert `schreiben(...)`. Der Knopf „Beispieldaten zurücksetzen“ leert den Speicher, danach gelten wieder die Beispieldaten.
+
+**Satz für die Präsentation:** „JavaScript spricht nie direkt mit der Datenbank. Im Prototyp holt es die Daten aus `daten.js` und dem Speicher des Browsers und rechnet nach denselben Formeln wie die Sichten. In der App fragt PHP die Datenbank, und die rechnet in ihren 14 Sichten.“
+
 ## 3. Werkzeuge drumherum
 
 | Programm | Was es ist und wofür wir es nutzen | Wo im Projekt |
