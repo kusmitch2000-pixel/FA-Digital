@@ -50,6 +50,33 @@ GitHub Pages ist nur ein einfacher Webserver für fertige Dateien. Dahinter gibt
 
 „Der Webserver nimmt die Anfrage aus dem Browser an, PHP führt unsere App aus und baut die Seite, und MariaDB speichert die Daten. Docker startet alle drei auf unserem Rechner.“
 
+## Frontend und Backend
+
+- **Frontend** ist alles, was im Browser läuft und was man sieht und bedient: HTML, CSS und JavaScript.
+- **Backend** ist alles, was auf dem Server läuft und was man nicht sieht: Rechte prüfen, Abläufe ausführen, rechnen und speichern. Bei uns sind das PHP mit Laravel, die Datenbank MariaDB und der Webserver Apache.
+
+Im Restaurant-Bild ist das Frontend der Gastraum mit Tisch und Speisekarte, das Backend sind Küche und Lager. Die Grenze ist die Anfrage vom Browser an den Server. Das Nachschlage-PDF (Seite 18) nennt drei Schichten: Der Browser ist das Frontend, die Laravel-App und MariaDB bilden das Backend.
+
+| | Frontend | Backend |
+|---|---|---|
+| Wo es läuft | im Browser | auf dem Server, bei uns in Docker |
+| Aufgabe | zeigen und bedienen | prüfen, rechnen, speichern |
+| Sprachen | HTML, CSS, JavaScript | PHP, SQL |
+| im Prototyp | alles: `prototyp/*.html`, `style.css`, die JS-Dateien | gibt es nicht |
+| in der App | Blade-Vorlagen in `resources/views/`, `public/css/production.css`, das JavaScript von Livewire | Livewire-Komponenten in `app/Livewire/`, Actions in `app/Actions/`, `routes/web.php`, `config/fa.php`, MariaDB mit Tabellen und Sichten, Apache |
+
+- **Der Prototyp ist ein reines Frontend.** Seine JS-Dateien übernehmen zwar Aufgaben eines Backends, also Daten, Rechnen und Speichern, laufen aber im Browser.
+- **Die App hat beides.** Livewire verbindet beides: Die Blade-Vorlage beschreibt das Frontend, die gleichnamige PHP-Klasse gehört zum Backend, und das JavaScript von Livewire überträgt die Klicks dazwischen.
+- **Arbeitsteilung im Team:** Ihr habt nicht nach Frontend und Backend aufgeteilt, sondern nach Fachbereichen. Zu jeder Seite gehören eine Blade-Vorlage (Frontend) und eine Livewire-Komponente (Backend) im selben Bereich (Nachschlage-PDF, Seite 19).
+
+Beispiel „Rüsten starten“ im Werker-Terminal:
+
+1. **Frontend:** Der Knopf steht in `terminal.blade.php`. Das JavaScript von Livewire schickt den Klick an den Server.
+2. **Backend:** `Terminal.php` ruft `starten()` auf. Die Action `Werkstatt` schreibt die Zeitbuchung in MariaDB.
+3. **Frontend:** Der Browser zeigt danach die Seite des laufenden Arbeitsgangs.
+
+**Satz für die Präsentation:** „Das Frontend ist alles, was im Browser läuft: HTML, CSS und JavaScript. Das Backend läuft auf dem Server: PHP mit Laravel prüft Rechte und Abläufe, MariaDB speichert und rechnet. Unser Prototyp ist ein reines Frontend, die App hat beides.“
+
 ## 1. Im Browser: Prototyp und Oberfläche
 
 | Programm | Was es ist und wofür wir es nutzen | Wo im Projekt |
@@ -90,7 +117,7 @@ Terminal.php:        public function starten(int $arbeitsgangId, string $taetigk
 1. Der Werker klickt „Rüsten starten“.
 2. Das JavaScript von Livewire schickt den Klick an den Server.
 3. PHP führt dort die Methode `starten` aus und schreibt die Zeitbuchung in die Datenbank.
-4. Livewire schickt das neue HTML für den geänderten Teil zurück und tauscht ihn auf der Seite aus.
+4. Livewire bringt die Antwort zurück in den Browser. Nach „Rüsten starten“ öffnet sich die Seite des laufenden Arbeitsgangs (`redirectRoute('terminal.aktiv')`). Bei anderen Klicks, etwa beim Wechsel zwischen Rüsten und Bearbeiten (`wechseln`), tauscht Livewire nur den geänderten Teil der Seite aus.
 
 Gerechnet und gespeichert wird also in PHP. Das JavaScript überträgt nur Klicks und neue Inhalte.
 
