@@ -13,6 +13,68 @@ Die HTML-Datei ist die Seite selbst: Überschriften, Tabellen, Formulare, Knöpf
 
 Das kann HTML allein nicht.
 
+## Definitionen, wie die Dateien bei FA-Digital aussehen
+
+### HTML-Datei
+
+> Eine HTML-Datei beschreibt den Aufbau einer Seite: Kopfzeile, Menü, Überschriften, Tabellen, Formulare und Knöpfe. Der Browser liest sie und zeigt sie an. Sie rechnet nichts und merkt sich nichts.
+
+Bei uns sind es 13 Dateien in `prototyp/`, zum Beispiel `auftraege.html`. Darin steht:
+
+- **im Kopf (`<head>`):** der Titel, `style.css` für das Aussehen und die Skripte, die der Browser laden soll
+- **im Inhalt (`<body>`):** Kopfzeile, Menü links und der eigentliche Inhalt der Seite
+- **feste Beispieldaten** oder **leere Stellen mit einer `id`**, die ein Skript füllt, zum Beispiel `<tbody id="auftrags-liste">`
+- **Markierungen für Rollen** wie `data-rolle="werker"`, die `prototyp.js` auswertet
+- **Kommentare** `<!-- … -->`, die erklären, welcher Teil was macht
+
+### JS-Datei
+
+> Eine JS-Datei enthält JavaScript, ein Programm, das im Browser läuft. Es füllt das Gerüst der HTML-Datei mit Daten, rechnet, reagiert auf Klicks und speichert im Browser.
+
+Bei uns sind es 12 Dateien in `prototyp/`, von vier Arten:
+
+| Datei | Aufgabe |
+|---|---|
+| `prototyp.js` | Anmeldung und Rollen: wer angemeldet ist und welche Seiten und Knöpfe diese Rolle sehen darf (`seiteFreigegeben()`) |
+| `daten.js` | nur Daten: die Testdaten, dieselben wie in `02_testdaten.sql`. Der Ersatz für die Datenbank |
+| `gemeinsam.js` | Werkzeuge für alle Seiten: speichern (`lesen`, `schreiben`) und rechnen (`vorkalkulation`, `nachkalkulation`, `ampel`) |
+| 9 Seiten-Skripte | je Seite eines mit demselben Namen, zum Beispiel `auftraege.js` zu `auftraege.html` |
+
+Jedes Seiten-Skript hat oben einen Kopfkommentar, darunter Abschnitte mit Trennlinien und ganz unten `if (seiteFreigegeben()) { … }`.
+
+### Wie beide zusammenarbeiten, am Beispiel Aufträge
+
+```
+auftraege.html, im Kopf:
+  <script src="prototyp.js?v=2026-11-29-3" defer></script>
+  <script src="daten.js?v=2026-11-29-3" defer></script>
+  <script src="gemeinsam.js?v=2026-11-29-3" defer></script>
+  <script src="auftraege.js?v=2026-11-29-3" defer></script>
+
+auftraege.html, im Inhalt:
+  <tbody id="auftrags-liste"> … </tbody>
+
+auftraege.js:
+  const tabelle = document.getElementById("auftrags-liste");   // findet die Stelle im HTML
+  …
+  if (seiteFreigegeben()) {                                     // nur, wenn die Rolle die Seite sehen darf
+    auftraegeSeite();
+  }
+```
+
+1. Der Browser liest die HTML-Datei und baut daraus die Seite.
+2. `defer` heißt: Erst danach laufen die vier Skripte, in der angegebenen Reihenfolge.
+3. Das Seiten-Skript findet die leeren Stellen über ihre `id` und füllt sie.
+4. `?v=2026-11-29-3` ist eine Versionsnummer. Sie sorgt dafür, dass der Browser nach einer Änderung die neue Datei lädt statt einer alten aus seinem Zwischenspeicher.
+
+### In der App
+
+Die App hat keine `.html`-Dateien, sondern Blade-Vorlagen (`*.blade.php`). Das ist HTML mit Platzhaltern, die PHP auf dem Server füllt. Eigene JS-Dateien hat sie nicht, im Browser läuft nur das JavaScript von Livewire.
+
+### Merksatz
+
+„Die HTML-Datei ist das Gerüst der Seite. Die JS-Datei ist das Programm, das dieses Gerüst im Browser mit Daten füllt, rechnet und auf Klicks reagiert. Für das Aussehen sorgt `style.css`.“
+
 ## Test: jede Seite mit und ohne JavaScript
 
 Alle 13 Seiten wurden im Browser einmal mit und einmal ohne JavaScript geladen (`hilfsskripte/seiten-mit-und-ohne-js.js`).
