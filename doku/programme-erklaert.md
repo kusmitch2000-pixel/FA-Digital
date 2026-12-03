@@ -16,6 +16,40 @@ Laravel-App          Browser ──▶ Apache ──▶ PHP mit Laravel und Live
 
 Das Restaurant-Bild aus dem Nachschlage-PDF: Der Browser ist der Gast, Apache der Kellner, PHP mit Laravel der Koch und die Datenbank das Lager. Beim Prototyp gibt es keinen Koch und kein Lager: GitHub Pages liefert nur fertige Dateien, den Rest macht JavaScript im Browser.
 
+## Die drei Grundbausteine der App: Webserver, PHP, Datenbank
+
+Jede Web-Anwendung mit Datenbank braucht diese drei Programme. Jedes hat genau eine Aufgabe.
+
+| Baustein | Was er macht | Im Restaurant | Bei FA-Digital |
+|---|---|---|---|
+| Webserver | Wartet ständig auf Anfragen aus dem Browser, zum Beispiel „Gib mir die Seite /halle“, und schickt die fertige Seite zurück. Rechnen kann er selbst nichts: Fertige Dateien wie Bilder oder CSS gibt er direkt heraus, alles andere reicht er an PHP weiter | Kellner | Apache im Container `app`. Er lauscht dort auf Port 80, Docker leitet `localhost:8000` dorthin |
+| PHP | Programmiersprache, die auf dem Server läuft, nicht im Browser. In PHP ist die App geschrieben. Sie prüft Anmeldung und Rechte, holt Daten aus der Datenbank und baut daraus die HTML-Seite. Der Browser sieht nie PHP-Code, nur das Ergebnis | Koch | PHP 8.4 mit Laravel und Livewire, ebenfalls im Container `app`. Der Code liegt in `laravel/app/` |
+| Datenbank MariaDB | Speichert alle Daten dauerhaft in Tabellen und rechnet in Sichten. PHP stellt ihr Fragen in SQL. Die Daten bleiben, auch wenn Webserver und PHP neu starten. MariaDB ist eine freie Abspaltung von MySQL und funktioniert fast gleich | Lager | MariaDB 11.8 im Container `db`, Datenbank `fa_digital`, Daten im Volume `db-data`. PHP erreicht sie unter dem Namen `db` (`DB_HOST=db` in `.env`) |
+
+Drei Programme, aber zwei Container: Webserver und PHP stecken zusammen in `app`, die Datenbank läuft allein in `db`. Der dritte Container `node` baut nur bei Bedarf CSS und JavaScript.
+
+### Beispiel: Die Meisterin öffnet die Hallenansicht
+
+1. **Browser:** ruft `http://localhost:8000/halle` auf. Docker leitet die Anfrage an den Container `app`.
+2. **Webserver:** Apache nimmt sie an und gibt sie an PHP weiter.
+3. **PHP:** Laravel findet die Seite `/halle` und prüft mit `config/fa.php`, ob die angemeldete Rolle sie sehen darf.
+4. **PHP fragt die Datenbank:** `Hallenansicht.php` holt die Zeilen der Sicht `v_hallenansicht`, sortiert nach Arbeitsplatz. Dazu kommen der Arbeitsvorrat, die Aufträge in der Werkstatt und die letzten Buchungen.
+5. **Datenbank:** MariaDB rechnet die Sicht aus: Soll- und Ist-Zeit je Arbeitsplatz und die Ampel. Sie gibt die Zeilen an PHP zurück.
+6. **PHP:** füllt mit den Zeilen die Blade-Vorlage `hallenansicht.blade.php` und erhält eine fertige HTML-Seite.
+7. **Webserver:** Apache schickt die Seite an den Browser, der sie anzeigt.
+
+### XAMPP heißt genau danach
+
+A steht für Apache, M für MariaDB (früher MySQL) und P für PHP. XAMPP bündelt dieselben drei Bausteine. Docker liefert sie bei FA-Digital auch, nur bei allen im Team in derselben Version.
+
+### Warum der Prototyp keinen davon braucht
+
+GitHub Pages ist nur ein einfacher Webserver für fertige Dateien. Dahinter gibt es kein PHP und keine Datenbank. Deshalb rechnet im Prototyp JavaScript im Browser, und gespeichert wird im localStorage.
+
+### Der Satz für die Präsentation
+
+„Der Webserver nimmt die Anfrage aus dem Browser an, PHP führt unsere App aus und baut die Seite, und MariaDB speichert die Daten. Docker startet alle drei auf unserem Rechner.“
+
 ## 1. Im Browser: Prototyp und Oberfläche
 
 | Programm | Was es ist und wofür wir es nutzen | Wo im Projekt |
