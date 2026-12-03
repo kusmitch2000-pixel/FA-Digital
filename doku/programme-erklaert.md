@@ -189,6 +189,24 @@ Laut `compose.yaml` bindet Docker den Ordner `laravel/` in den Container `app` e
 
 **Satz für die Präsentation:** „Unsere Laravel-App ist PHP-Code. Docker startet zwei Container: `app` mit dem Webserver Apache und PHP, das unsere App ausführt, und `db` mit der Datenbank MariaDB.“
 
+### Wie wichtig sind die JS-Dateien für Docker?
+
+Fast gar nicht. Docker ist die Arbeitsumgebung der App, und die App braucht keine eigenen JS-Dateien.
+
+| JavaScript | Wo es liegt | Wichtig für Docker und die App? |
+|---|---|---|
+| die 12 Dateien des Prototyps | `prototyp/` | nein. Der Ordner liegt außerhalb von `laravel/`, Docker bindet ihn nicht ein und kopiert ihn nicht ins Image. Die Dateien gelangen nie in einen Container |
+| `resources/js/app.js` | `laravel/` | nein, die Datei ist leer |
+| `resources/js/passkeys.js` | `laravel/` | nein, keine Seite lädt sie |
+| `vite.config.js` | `laravel/` | nur für den Container `node`, der für die Seiten derzeit nicht gebraucht wird |
+| das JavaScript von Livewire | im Paket `livewire/livewire`, das Composer installiert | ja, es überträgt die Klicks. Es kommt automatisch mit dem Paket, ihr pflegt es nicht selbst |
+
+Auch beim Start läuft kein JavaScript: `docker/entrypoint.sh` legt nur Ordner an und startet Apache.
+
+Die JS-Dateien des Prototyps sind dafür umso wichtiger für die Website auf GitHub Pages. Ohne sie bleiben die meisten Seiten leere Gerüste (siehe `prototyp-html-und-skripte.md`). Die beiden Teile haben also getrennte Arbeitsumgebungen: Der Prototyp braucht nur einen Browser, die App braucht Docker.
+
+**Satz für die Präsentation:** „Für Docker spielen unsere JS-Dateien keine Rolle. Sie gehören zum Prototyp, der ohne Docker im Browser läuft. In der App läuft nur das JavaScript von Livewire, und das kommt mit dem Paket.“
+
 ## 3. Werkzeuge drumherum
 
 | Programm | Was es ist und wofür wir es nutzen | Wo im Projekt |
