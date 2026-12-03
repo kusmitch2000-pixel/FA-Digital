@@ -207,6 +207,27 @@ Die JS-Dateien des Prototyps sind dafür umso wichtiger für die Website auf Git
 
 **Satz für die Präsentation:** „Für Docker spielen unsere JS-Dateien keine Rolle. Sie gehören zum Prototyp, der ohne Docker im Browser läuft. In der App läuft nur das JavaScript von Livewire, und das kommt mit dem Paket.“
 
+### Wofür brauchen wir die JS-Dateien dann überhaupt?
+
+Für die Website, also den Prototyp. Sie läuft nicht über localhost, sondern online über GitHub Pages und offline aus dem Abgabeordner. Über localhost läuft nur die App.
+
+| | Website (Prototyp) | App |
+|---|---|---|
+| Wo sie läuft | online über GitHub Pages, offline aus dem Abgabeordner | nur auf `localhost:8000`, wenn Docker läuft |
+| Eigene JS-Dateien | 12, ohne sie bleiben die meisten Seiten leer | keine |
+| Wer sie sehen kann | jeder mit dem Link, der Professor im Abgabeordner | nur, wer vor diesem Rechner sitzt |
+
+Dafür braucht ihr den Prototyp und damit die JS-Dateien:
+
+1. **Abgabe:** Im Abgabeordner liegt als `01_Website` der Prototyp, nicht die App (Nachschlage-PDF, Seite 13). Wer die Abgabe öffnet, sieht also den Prototyp, und der funktioniert nur mit seinen JS-Dateien. Elf der zwölf Anwendungsfälle lassen sich darin zeigen (Seite 23).
+2. **Ohne Installation:** Jeder kann online durchklicken, ohne Docker und ohne Datenbank.
+3. **Feedback:** Die Startseite führt zum Prototyp und zu „Feedback geben“ auf GitHub.
+4. **Reserve:** Startet Docker auf dem Vorführrechner nicht, zeigt der Prototyp trotzdem die Abläufe.
+
+Der Prototyp war außerdem zuerst da. Er entstand am 28.09. mit dem Fachkonzept, um die Abläufe zu zeigen, die App erst ab dem 11.10.
+
+**Satz für die Präsentation:** „Unsere JS-Dateien gehören zum Prototyp. Er läuft online und im Abgabeordner ohne Installation, deshalb kann jeder die Abläufe durchklicken. Die App läuft in Docker auf localhost und braucht keine eigenen JS-Dateien.“
+
 ## 3. Werkzeuge drumherum
 
 | Programm | Was es ist und wofür wir es nutzen | Wo im Projekt |
