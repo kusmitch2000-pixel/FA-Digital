@@ -139,6 +139,32 @@ Zuerst schaut das Skript im Speicher des Browsers nach. Steht dort nichts, nimmt
 
 **Satz für die Präsentation:** „JavaScript spricht nie direkt mit der Datenbank. Im Prototyp holt es die Daten aus `daten.js` und dem Speicher des Browsers und rechnet nach denselben Formeln wie die Sichten. In der App fragt PHP die Datenbank, und die rechnet in ihren 14 Sichten.“
 
+### Ist die Datenbank auf localhost verbunden?
+
+Ja. Unter `http://localhost:8000` läuft die Laravel-App, und genau dort ist die Datenbank verbunden. Ohne Datenbank gibt es nur den Prototyp auf GitHub Pages.
+
+| Adresse | Was läuft dort | Datenbank |
+|---|---|---|
+| `https://kusmitch2000-pixel.github.io/FA-Digital/` | Prototyp | keine |
+| `http://localhost:8000` | Laravel-App in Docker | MariaDB `fa_digital`, verbunden über PHP |
+
+Die Verbindung läuft zwischen den Containern, nicht über den Browser: PHP im Container `app` spricht mit MariaDB im Container `db`. Eingestellt ist sie in `laravel/.env`:
+
+```
+DB_CONNECTION=mysql
+DB_HOST=db
+DB_PORT=3306
+DB_DATABASE=fa_digital
+```
+
+Docker startet `app` erst, wenn `db` bereit ist (`depends_on` mit `condition: service_healthy` in `compose.yaml`).
+
+So lässt sich die Verbindung prüfen:
+
+- `docker compose ps` zeigt, ob `app` und `db` laufen.
+- `docker compose exec app php artisan db:show` zeigt die verbundene Datenbank mit ihren Tabellen.
+- In der App einen Auftrag anlegen, abmelden und als Meisterin anmelden: Der Auftrag ist da, weil beide Rollen dieselbe Datenbank lesen.
+
 ## 3. Werkzeuge drumherum
 
 | Programm | Was es ist und wofür wir es nutzen | Wo im Projekt |
