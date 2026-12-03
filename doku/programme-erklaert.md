@@ -73,8 +73,34 @@ GitHub Pages ist nur ein einfacher Webserver für fertige Dateien. Dahinter gibt
 | Artisan | Kommandozeilen-Werkzeug von Laravel, zum Beispiel `php artisan migrate` (Datenbank aufbauen) oder `db:seed` (Testdaten laden) | `laravel/artisan` |
 | Composer | Lädt die PHP-Pakete, die die App braucht, zum Beispiel Laravel und Livewire | `composer.json`, Befehl `composer install` |
 | MariaDB 11.8 | Datenbank `fa_digital` mit 14 Tabellen und 14 Sichten. Sie speichert alles dauerhaft. Man spricht mit ihr in SQL | `datenbank/*.sql`, Container `db` |
-| Node 22 mit Vite und Tailwind | Werkzeuge, die CSS und JavaScript der App-Oberfläche bauen. Laufen nur bei Bedarf, nicht dauerhaft | `package.json`, `resources/css/app.css`, Container `node` |
+| Node 22 mit Vite und Tailwind | Aus der Laravel-Vorlage übernommen. Sie bauen `resources/css/app.css` und `resources/js/app.js` nach `public/build/`. Die Seiten von FA-Digital laden diese Dateien aber nicht (siehe „JavaScript in der App“), deshalb wird Node für die Vorführung derzeit nicht gebraucht | `package.json`, Container `node` (nur bei Bedarf) |
 | PHPUnit | Führt die automatischen Tests aus, in einer eigenen Testdatenbank `fa_digital_test` | `laravel/tests/` |
+
+### JavaScript in der App
+
+Für die App schreibt ihr keine eigenen JS-Dateien. Das einzige JavaScript auf ihren Seiten ist das von Livewire. Es kommt über Composer mit dem Livewire-Paket und wird mit `@livewireScripts` in `resources/views/layouts/production.blade.php` geladen.
+
+Statt JavaScript steht in der Blade-Vorlage ein `wire:`-Attribut. Beispiel aus dem Werker-Terminal:
+
+```
+terminal.blade.php:  <button wire:click="starten({{ $zeile->arbeitsgang_id }}, 'ruesten')">Rüsten starten</button>
+Terminal.php:        public function starten(int $arbeitsgangId, string $taetigkeit): void
+```
+
+1. Der Werker klickt „Rüsten starten“.
+2. Das JavaScript von Livewire schickt den Klick an den Server.
+3. PHP führt dort die Methode `starten` aus und schreibt die Zeitbuchung in die Datenbank.
+4. Livewire schickt das neue HTML für den geänderten Teil zurück und tauscht ihn auf der Seite aus.
+
+Gerechnet und gespeichert wird also in PHP. Das JavaScript überträgt nur Klicks und neue Inhalte.
+
+Weitere Befunde im Code (Stand `main` vom 29.11.2026):
+
+- Das Aussehen kommt aus `public/css/production.css`. Die Datei wird direkt geladen und muss nicht gebaut werden.
+- `resources/js/app.js` ist leer, und `passkeys.js` wird von keiner Seite geladen. Beides stammt aus der Laravel-Vorlage.
+- Keine Blade-Vorlage bindet die gebauten Dateien von Vite ein (`@vite`). Der Tipp im Nachschlage-PDF „Seite ohne Gestaltung: `docker compose run --rm node run build`“ ändert an den Seiten deshalb nichts.
+
+Mit localhost hat das nichts zu tun. Entscheidend ist, wo gerechnet wird. Liefe die App online auf einem Server, bräuchte sie genauso keine eigenen JS-Dateien. Öffnet man den Prototyp über localhost, braucht er weiterhin seine.
 
 ## 3. Werkzeuge drumherum
 
@@ -109,5 +135,5 @@ Beispiel: Die Arbeitsvorbereitung legt einen Auftrag an.
 
 - „Der Prototyp besteht nur aus HTML, CSS und JavaScript. Er läuft online über GitHub Pages und speichert im Browser.“
 - „Die App ist PHP mit Laravel und Livewire. Sie läuft in Docker auf localhost:8000 und speichert in unserer MariaDB-Datenbank `fa_digital`.“
-- „Docker liefert PHP mit Apache, MariaDB und Node als fertige Pakete. So hat jeder im Team dieselbe Umgebung.“
+- „Docker liefert PHP mit Apache und MariaDB als fertige Pakete. So hat jeder im Team dieselbe Umgebung.“
 - „Über Git und GitHub teilen wir den Code, nicht die Daten. Jeder hat seine eigene lokale Datenbank.“
