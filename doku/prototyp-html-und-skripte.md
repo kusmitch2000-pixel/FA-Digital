@@ -13,6 +13,28 @@ Die HTML-Datei ist die Seite selbst: Überschriften, Tabellen, Formulare, Knöpf
 
 Das kann HTML allein nicht.
 
+## Warum der Prototyp JavaScript braucht: Ersatz für PHP und Datenbank
+
+GitHub Pages liefert nur fertige Dateien aus: HTML, CSS und JavaScript. Dahinter gibt es kein PHP und keine Datenbank. Alles, was in der App PHP und MariaDB erledigen, muss im Prototyp deshalb der Browser selbst machen. Die einzige Programmiersprache, die ein Browser ausführt, ist JavaScript.
+
+| Aufgabe | In der App | Im Prototyp |
+|---|---|---|
+| Anmeldung und Rechte | PHP: Fortify prüft das Passwort, `config/fa.php` die Rechte, auf dem Server | `prototyp.js` merkt sich den Test-Benutzer und blendet fremde Seiten und Knöpfe aus |
+| Formulare annehmen | PHP auf dem Server | `prototyp.js` fängt das Absenden ab, weil GitHub Pages keine Formulare annimmt (Fehler 405) |
+| Daten bereitstellen | MariaDB, Tabellen | `daten.js` |
+| Daten speichern | MariaDB | Speicher im Browser über `lesen` und `schreiben` in `gemeinsam.js` |
+| Rechnen | MariaDB, 14 Sichten, an einzelnen Stellen PHP | `gemeinsam.js`: `vorkalkulation`, `nachkalkulation`, `ampel` |
+| Seite füllen, auf Klicks reagieren | PHP mit Blade und Livewire | die Seiten-Skripte, zum Beispiel `auftraege.js` |
+
+Die JS-Dateien sind im Prototyp also der Ersatz für PHP und die Datenbank. `prototyp.js` sagt das selbst: „Nur für den Prototyp. Mit PHP bzw. Laravel (Ordner laravel/) fällt die Datei weg.“
+
+Zwei Unterschiede bleiben:
+
+- **Kein echter Schutz:** Der Prototyp prüft kein Passwort, und die Rechte sind nur ausgeblendet. Im Kopf von `prototyp.js` steht: „Das ist nur Darstellung, kein Schutz. Die echte Prüfung macht die Laravel-App.“
+- **Nur ein Browser:** Was jemand speichert, bleibt in seinem Browser. Andere sehen es nicht.
+
+**Satz für die Präsentation:** „Der Prototyp hat weder PHP noch eine Datenbank, weil GitHub Pages nur fertige Dateien ausliefert. Deshalb übernehmen die JS-Dateien deren Aufgaben im Browser: Sie prüfen die Rolle, liefern die Daten, rechnen und speichern.“
+
 ## Definitionen, wie die Dateien bei FA-Digital aussehen
 
 ### HTML-Datei
