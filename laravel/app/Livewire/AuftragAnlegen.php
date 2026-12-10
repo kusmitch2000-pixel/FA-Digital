@@ -5,6 +5,7 @@ namespace App\Livewire;
 use App\Actions\Fertigung\AuftragAnlegen as AuftragAnlegenAktion;
 use App\Livewire\Concerns\BrauchtRecht;
 use App\Models\Artikel;
+use App\Support\OrderHeaderRules;
 use App\Support\Zertifikate;
 use Illuminate\Contracts\View\View;
 use Illuminate\Validation\Rule;
@@ -74,12 +75,7 @@ class AuftragAnlegen extends Component
         //    after_or_equal:today = Liefertermin nicht in der Vergangenheit
         $this->validate([
             'artikelId' => ['required', 'integer', Rule::exists('artikel', 'id')->where('aktiv', 1)],
-            'menge' => ['required', 'integer', 'min:1', 'max:100000'],
-            'liefertermin' => ['required', 'date', 'after_or_equal:today'],
-            'kunde' => ['nullable', 'string', 'max:100'],
-            'bemerkung' => ['nullable', 'string', 'max:255'],
-            'zertifikate' => ['array'],
-            'zertifikate.*' => ['integer', 'exists:zertifikatsart,id'],
+            ...OrderHeaderRules::validationRules(),
         ]);
 
         // 2. Auftrag anlegen (Arbeitsgänge, Zertifikate und Checkliste macht die Action)

@@ -14,6 +14,18 @@ abstract class TestCase extends BaseTestCase
 {
     protected bool $seed = true;
 
+    /** RefreshDatabase kann Tabellen ersetzen. Vor dem Laravel-Testaufbau das tatsächliche Ziel prüfen. */
+    protected function setUpTraits()
+    {
+        $connection = $this->app->make('db')->connection();
+        if (! $this->app->environment('testing') || $connection->getDatabaseName() !== 'fa_digital_test'
+            || $connection->selectOne('SELECT DATABASE() AS name', [], false)->name !== 'fa_digital_test') {
+            throw new \RuntimeException('Test abgebrochen: eigene MariaDB-Datenbank fa_digital_test erforderlich.');
+        }
+
+        return parent::setUpTraits();
+    }
+
     /** Test-Benutzer aus datenbank/02_testdaten.sql, z. B. 1002 = Lena Hoffmann (Meister) */
     protected function benutzer(string $personalnummer): Benutzer
     {

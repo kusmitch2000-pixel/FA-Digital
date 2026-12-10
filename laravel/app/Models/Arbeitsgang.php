@@ -44,6 +44,17 @@ class Arbeitsgang extends Model
         'fertig_gemeldet_von', 'fertig_gemeldet_am', 'bemerkung',
     ];
 
+    /** Eine laufende Buchung, Pause oder zu Ende zu führende Messung bindet diesen Werker an den Arbeitsgang. */
+    public function hasPendingWorkFor(int $workerId): bool
+    {
+        if ($this->status === 'messen' && $this->fertig_gemeldet_von === $workerId) {
+            return true;
+        }
+
+        return $this->zeitbuchungen()->where('benutzer_id', $workerId)->where('gueltig', true)->whereNull('ende')->exists()
+            || $this->unterbrechungen()->where('benutzer_id', $workerId)->whereNull('ende')->exists();
+    }
+
     protected function casts(): array
     {
         return ['fertig_gemeldet_am' => 'datetime'];

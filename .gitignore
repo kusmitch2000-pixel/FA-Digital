@@ -11,3 +11,8 @@ desktop.ini
 
 # Word-Sperrdateien bei geoeffneten Dokumenten
 ~$*
+
+# Lokale Prüfwerkzeuge und private Sicherungskopien
+__pycache__/
+.venv*/
+backups/

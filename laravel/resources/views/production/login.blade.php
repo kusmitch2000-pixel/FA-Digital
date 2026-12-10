@@ -16,13 +16,13 @@
         @csrf
         <div class="feld">
             <label for="email">E-Mail</label>
-            <input id="email" type="email" name="email" value="{{ old('email') }}" autocomplete="username" required autofocus>
-            @error('email')<small class="ueber">{{ $message }}</small>@enderror
+            <input id="email" @error('email') aria-invalid="true" aria-describedby="email-error" @enderror type="email" name="email" value="{{ old('email') }}" autocomplete="username" required autofocus>
+            @error('email')<small id="email-error" role="alert" class="ueber">{{ $message }}</small>@enderror
         </div>
         <div class="feld">
             <label for="password">Passwort</label>
-            <input id="password" type="password" name="password" autocomplete="current-password" required>
-            @error('password')<small class="ueber">{{ $message }}</small>@enderror
+            <input id="password" @error('password') aria-invalid="true" aria-describedby="password-error" @enderror type="password" name="password" autocomplete="current-password" required>
+            @error('password')<small id="password-error" role="alert" class="ueber">{{ $message }}</small>@enderror
         </div>
         <button class="btn btn-primaer btn-breit" type="submit">Anmelden</button>
     </form>

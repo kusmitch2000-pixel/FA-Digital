@@ -1,8 +1,10 @@
+name: fa-master-v3
+
 services:
   app:
     build: .
     ports:
-      - "127.0.0.1:${APP_PORT:-8000}:80"
+      - "127.0.0.1:${APP_PORT:-18330}:80"
     depends_on:
       db:
         condition: service_healthy
@@ -15,7 +17,7 @@ services:
     image: mariadb:11.8
     environment:
       MARIADB_RANDOM_ROOT_PASSWORD: "1"
-      MARIADB_DATABASE: ${DB_DATABASE:-fa_digital}
+      MARIADB_DATABASE: ${DB_DATABASE:-fa_digital_v3}
       MARIADB_USER: ${DB_USERNAME:-fa_digital}
       MARIADB_PASSWORD: ${DB_PASSWORD:-local-demo-password}
       TZ: Europe/Berlin

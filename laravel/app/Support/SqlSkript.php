@@ -94,6 +94,8 @@ class SqlSkript
 
             // Blockkommentar
             if ($zeichen === '/' && $naechstes === '*') {
+                // Ein Kommentar trennt SQL-Token wie ein Leerzeichen.
+                $aktuell .= ' ';
                 $ende = strpos($skript, '*/', $i + 2);
                 $i = $ende === false ? $laenge : $ende + 1;
 

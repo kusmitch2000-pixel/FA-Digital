@@ -225,7 +225,13 @@
                             <td>{{ $buchung->benutzer->name }}</td>
                             <td>{{ status_text($buchung->taetigkeit) }}</td>
                             <td>{{ zeitpunkt($buchung->beginn) }}</td>
-                            <td>{!! $buchung->ende ? e(zeitpunkt($buchung->ende)) : '<span class="badge laeuft">läuft</span>' !!}</td>
+                            <td>
+                                @if ($buchung->ende)
+                                    {{ zeitpunkt($buchung->ende) }}
+                                @else
+                                    <span class="badge laeuft">läuft</span>
+                                @endif
+                            </td>
                             <td class="zahl">{{ $buchung->ende ? minuten(floor($buchung->beginn->diffInMinutes($buchung->ende))) : '–' }}</td>
                             <td>
                                 {{ ['terminal' => 'Terminal', 'nachtrag' => 'Nachtrag', 'korrektur' => 'Korrektur'][$buchung->quelle] }}

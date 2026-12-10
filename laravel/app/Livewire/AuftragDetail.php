@@ -10,6 +10,7 @@ use App\Models\Benutzer;
 use App\Models\Fertigungsauftrag;
 use App\Models\Unterbrechung;
 use App\Models\Zeitbuchung;
+use App\Support\OrderHeaderRules;
 use App\Support\Zertifikate;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\DB;
@@ -125,14 +126,7 @@ class AuftragDetail extends Component
         $this->pruefeRecht('auftrag.anlegen');
 
         // 1. Eingaben prüfen, dieselben Regeln wie beim Anlegen
-        $daten = $this->validate([
-            'menge' => ['required', 'integer', 'min:1', 'max:100000'],
-            'liefertermin' => ['required', 'date', 'after_or_equal:today'],
-            'kunde' => ['nullable', 'string', 'max:100'],
-            'bemerkung' => ['nullable', 'string', 'max:255'],
-            'zertifikate' => ['array'],
-            'zertifikate.*' => ['integer', 'exists:zertifikatsart,id'],
-        ]);
+        $daten = $this->validate(OrderHeaderRules::validationRules());
 
         // 2. Ändern. Die Action prüft, ob der Auftrag noch nicht gestartet ist und die Zertifikate passen.
         app(AuftragAendern::class)($this->auftrag, [
@@ -172,8 +166,7 @@ class AuftragDetail extends Component
     {
         $this->pruefeRecht('auftrag.zuordnen');
         $arbeitsgang = $this->auftrag->arbeitsgaenge()->whereKey($arbeitsgangId)->firstOrFail();
-        if (($arbeitsgang->status === 'messen' && $arbeitsgang->fertig_gemeldet_von === $benutzerId) || DB::table('zeitbuchung')->where('arbeitsgang_id', $arbeitsgang->id)->where('benutzer_id', $benutzerId)->where('gueltig', true)->whereNull('ende')->exists()
-            || DB::table('unterbrechung')->where('arbeitsgang_id', $arbeitsgang->id)->where('benutzer_id', $benutzerId)->whereNull('ende')->exists()) {
+        if ($arbeitsgang->hasPendingWorkFor($benutzerId)) {
             $this->addError('aktion', 'Eine laufende oder unterbrochene Arbeit kann nicht entzogen werden.');
 
             return;

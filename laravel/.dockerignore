@@ -10,3 +10,10 @@ public/build
 public/hot
 storage/logs/*
 storage/app/.docker-app-key
+storage/framework/
+storage/app/
+bootstrap/cache/*.php
+.phpunit.result.cache
+verified.xml
+existing.xml
+qa-results.xml

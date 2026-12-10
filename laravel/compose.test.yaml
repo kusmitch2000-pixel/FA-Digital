@@ -1,0 +1,31 @@
+name: fa-master-v3-tests
+
+services:
+  app:
+    environment:
+      APP_ENV: testing
+      APP_URL: http://localhost:18332
+      DB_CONNECTION: mysql
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_DATABASE: fa_digital_test
+      DB_URL: ""
+      SESSION_COOKIE: fa_digital_v3_test_session
+    ports: !override
+      - "127.0.0.1:18332:80"
+    volumes:
+      - test-storage:/var/www/html/storage
+      - test-bootstrap:/var/www/html/bootstrap/cache
+      - test-build:/var/www/html/public/build
+  db:
+    environment:
+      MARIADB_DATABASE: fa_digital_test
+
+  node:
+    volumes:
+      - test-build:/app/public/build
+
+volumes:
+  test-storage:
+  test-bootstrap:
+  test-build:
