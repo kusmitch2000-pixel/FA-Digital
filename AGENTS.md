@@ -1,0 +1,8 @@
+# FA-Digital · Weiterentwicklung
+
+- Arbeite ausschließlich in dieser unabhängigen Fassung. Quellstand, Vergleichsprojekt und bestehende Datenbanken sind geschützt. Lokale Schlüssel, Dumps, Logs und private Gesprächsexporte bleiben außerhalb der Versionsverwaltung.
+- Beachte [Coding Standards](docs/developer/CODING_STANDARDS.md). Neue interne Symbole englisch, Benutzeroberfläche und erklärende Kommentare deutsch. Prüfe dynamische Bindings vor jeder Umbenennung. Zusätzliche Abhängigkeiten benötigen einen konkreten Zweck.
+- Folge dem [Codebase Guide](docs/developer/CODEBASE_GUIDE.md). Regeln, die mehrere Oberflächen betreffen, gehören in die bestehenden Actions oder Support-Klassen. Rechte bei Routen und schreibenden Aktionen prüfen. Fachliche Änderungen nicht stillschweigend mit einer Umstrukturierung verbinden.
+- Für Datenbanktests ausschließlich den separaten Compose-Stack aus der [Testanleitung](docs/quality/TEST_REPORT.md) nutzen. Zuerst gezielte Fälle, danach Gesamtsuite, Pint, PHPStan und bei UI-Änderungen den Browserlauf ausführen. Echte Daten nur nach ausdrücklicher Freigabe importieren oder löschen.
+- Neue oder geänderte Schnittstellen, Fachregeln, Konfigurationen und Architekturentscheidungen in DV-Konzept, Funktionsreferenz, Matrix und Traceability nachführen. Ausgangsfehler, beabsichtigte Änderung und verifizierte Wirkung festhalten. Belege nur ohne vertrauliche Daten speichern.
+- Die [Bewertungsmatrix](docs/quality/ASSESSMENT_MATRIX.md) ist die maßgebliche Zuordnung zu C01–C12. Keine Rollenbeiträge, Prüfresultate, Abschlussvorträge oder Einreichungen erfinden. Eine Veröffentlichung braucht die Freigabe des Teams.
