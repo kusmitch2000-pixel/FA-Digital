@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nachkalkulation – FA-Digital</title>
+  <!-- style.css = Aussehen aller Seiten. Skripte in dieser Reihenfolge: prototyp.js (Anmeldung und Rollen),
+       daten.js (Beispieldaten), gemeinsam.js (gemeinsame Funktionen), nachkalkulation.js (Logik dieser Seite).
+       defer = erst ausführen, wenn die Seite fertig geladen ist -->
+  <link rel="stylesheet" href="style.css?v=2026-11-15-3">
+  <script src="prototyp.js?v=2026-11-29-3" defer></script>
+  <script src="daten.js?v=2026-11-29-3" defer></script>
+  <script src="gemeinsam.js?v=2026-11-29-3" defer></script>
+  <script src="nachkalkulation.js?v=2026-11-29-3" defer></script>
+</head>
+<body>
+
+  <!-- Kopfzeile: Logo und angemeldeter Benutzer (den Namen setzt prototyp.js ein) -->
+  <header class="kopf">
+    <a class="logo" href="dashboard.html">FA-Digital</a>
+    <span class="untertitel">Digitaler Fertigungsauftrag</span>
+    <div class="benutzer">
+      Sven Petersen · Admin
+      <a href="index.html">Abmelden</a>
+    </div>
+  </header>
+
+  <div class="rahmen">
+    <!-- Menü links. prototyp.js blendet die Seiten aus, die die angemeldete Rolle nicht sehen darf -->
+    <nav class="menue">
+      <p class="menue-titel">Übersicht</p>
+      <a href="dashboard.html">Hallenansicht</a>
+      <a href="auftraege.html">Aufträge</a>
+
+      <p class="menue-titel">Arbeitsvorbereitung</p>
+      <a href="auftrag-anlegen.html">Auftrag anlegen</a>
+      <a href="artikel.html">Artikel &amp; Arbeitspläne</a>
+      <a href="zertifikate.html">Zertifikatsvorlagen</a>
+      <a href="arbeitsplaetze.html">Arbeitsplätze</a>
+
+      <p class="menue-titel">Werkstatt</p>
+      <a href="werker.html">Werker-Terminal</a>
+
+      <p class="menue-titel">Controlling</p>
+      <a href="nachkalkulation.html" class="aktiv">Nachkalkulation</a>
+      <a href="auswertung.html">Auswertung</a>
+
+      <p class="menue-titel">Verwaltung</p>
+      <a href="benutzer.html">Benutzer</a>
+    </nav>
+
+    <!-- Inhalt. Die Zahlen setzt nachkalkulation.js ein (Daten aus daten.js, Rechnung in gemeinsam.js) -->
+    <main class="inhalt">
+      <!-- Überschrift mit Status und Auswahl des Auftrags -->
+      <div class="seitenkopf">
+        <div>
+          <h1 id="titel">Nachkalkulation</h1>
+          <p class="leise" id="untertitel"></p>
+        </div>
+        <form id="auftrag-form" action="nachkalkulation.html" method="get" class="knopfleiste">
+          <label for="auftrag" class="leise" style="margin: 0; align-self: center;">Auftrag</label>
+          <select id="auftrag" name="auftrag" style="width: auto;"></select>
+          <button type="submit" class="btn btn-sekundaer">Anzeigen</button>
+        </form>
+      </div>
+
+      <!-- 1. Vier Kacheln: Soll-Kosten, Ist-Kosten, Ist-Zeit, Kosten pro Gutstück -->
+      <section class="kacheln">
+        <div class="kachel">
+          <span class="text">Soll-Kosten</span>
+          <span class="zahl" id="kachel-soll"></span>
+          <span class="text" id="kachel-soll-zeit"></span>
+        </div>
+        <div class="kachel" id="kachel-ist">
+          <span class="text">Ist-Kosten</span>
+          <span class="zahl" id="kachel-ist-wert"></span>
+          <span class="text" id="kachel-ist-abw"></span>
+        </div>
+        <div class="kachel">
+          <span class="text">Ist-Zeit</span>
+          <span class="zahl" id="kachel-zeit-wert"></span>
+          <span class="text" id="kachel-zeit-abw"></span>
+        </div>
+        <div class="kachel" id="kachel-stueck">
+          <span class="text">Kosten pro Gutstück</span>
+          <span class="zahl" id="kachel-stueck-wert"></span>
+          <span class="text" id="kachel-stueck-abw"></span>
+        </div>
+      </section>
+
+      <!-- 2. Soll-Ist-Vergleich je Arbeitsgang. Ampel: bis +5 % grün, bis +10 % gelb, darüber rot -->
+      <section class="karte">
+        <h2>Soll-Ist-Vergleich je Arbeitsgang</h2>
+        <div class="tabelle-scroll">
+          <table id="ag-tabelle">
+            <thead>
+              <tr>
+                <th>AG</th>
+                <th>Arbeitsplatz</th>
+                <th class="zahl">Satz</th>
+                <th class="zahl">Soll-Zeit</th>
+                <th class="zahl">Ist-Zeit</th>
+                <th class="zahl">Abw. Zeit</th>
+                <th class="zahl">Soll-Kosten</th>
+                <th class="zahl">Ist-Kosten</th>
+                <th class="zahl">Abw. Kosten</th>
+                <th>Bewertung</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+            <tfoot></tfoot>
+          </table>
+        </div>
+        <p class="leise klein" style="margin: 0.75rem 0 0;">
+          Kosten = Zeit × Stundensatz des Arbeitsplatzes. Kosten pro Gutstück: Soll = Soll-Kosten ÷ bestellte Menge, Ist = Ist-Kosten ÷ Gutstücke.
+          Die Summen werden aus ungerundeten Werten gebildet, deshalb sind Rundungsdifferenzen von ±0,01 € möglich.
+        </p>
+      </section>
+
+      <div class="spalten-gleich">
+        <!-- 3. Rüsten und Bearbeiten getrennt: zeigt, wo die Mehrzeit entstanden ist -->
+        <section class="karte">
+          <h2>Rüsten und Bearbeiten getrennt</h2>
+          <div class="tabelle-scroll">
+            <table id="zeiten-tabelle">
+              <thead>
+                <tr>
+                  <th>AG</th>
+                  <th class="zahl">Rüsten Soll / Ist</th>
+                  <th class="zahl">Bearbeiten Soll / Ist</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 4. Ergebnis: kurze Bewertung des Auftrags in Worten (Text aus daten.js) -->
+        <section class="karte" id="ergebnis"></section>
+      </div>
+
+      <!-- 5. Knöpfe. „Abschließen“ nur für Controlling und Admin (data-recht). Ohne Server bedient sie nachkalkulation.js -->
+      <div class="knopfleiste">
+        <button type="button" id="btn-abschliessen" class="btn btn-primaer" data-recht="nachkalkulation.abschliessen">Nachkalkulation abschließen</button>
+        <button type="button" id="btn-export" class="btn btn-sekundaer">Als CSV exportieren</button>
+      </div>
+    </main>
+  </div>
+
+  <!-- Fußzeile -->
+  <footer class="fuss">
+    Prototyp ohne Datenbank · Projektseminar Softwareentwicklung · WiSe 2026/27
+  </footer>
+
+</body>
+</html>

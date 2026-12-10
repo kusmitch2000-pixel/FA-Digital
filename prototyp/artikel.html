@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Artikel &amp; Arbeitspläne – FA-Digital</title>
+  <!-- style.css = Aussehen aller Seiten. Skripte in dieser Reihenfolge: prototyp.js (Anmeldung und Rollen),
+       daten.js (Beispieldaten), gemeinsam.js (gemeinsame Funktionen), artikel.js (Logik dieser Seite).
+       defer = erst ausführen, wenn die Seite fertig geladen ist -->
+  <link rel="stylesheet" href="style.css?v=2026-11-15-3">
+  <script src="prototyp.js?v=2026-11-29-3" defer></script>
+  <script src="daten.js?v=2026-11-29-3" defer></script>
+  <script src="gemeinsam.js?v=2026-11-29-3" defer></script>
+  <script src="artikel.js?v=2026-11-29-3" defer></script>
+</head>
+<body>
+
+  <!-- Kopfzeile: Logo und angemeldeter Benutzer (den Namen setzt prototyp.js ein) -->
+  <header class="kopf">
+    <a class="logo" href="dashboard.html">FA-Digital</a>
+    <span class="untertitel">Digitaler Fertigungsauftrag</span>
+    <div class="benutzer">
+      Sven Petersen · Admin
+      <a href="index.html">Abmelden</a>
+    </div>
+  </header>
+
+  <div class="rahmen">
+    <!-- Menü links. prototyp.js blendet die Seiten aus, die die angemeldete Rolle nicht sehen darf -->
+    <nav class="menue">
+      <p class="menue-titel">Übersicht</p>
+      <a href="dashboard.html">Hallenansicht</a>
+      <a href="auftraege.html">Aufträge</a>
+
+      <p class="menue-titel">Arbeitsvorbereitung</p>
+      <a href="auftrag-anlegen.html">Auftrag anlegen</a>
+      <a href="artikel.html" class="aktiv">Artikel &amp; Arbeitspläne</a>
+      <a href="zertifikate.html">Zertifikatsvorlagen</a>
+      <a href="arbeitsplaetze.html">Arbeitsplätze</a>
+
+      <p class="menue-titel">Werkstatt</p>
+      <a href="werker.html">Werker-Terminal</a>
+
+      <p class="menue-titel">Controlling</p>
+      <a href="nachkalkulation.html">Nachkalkulation</a>
+      <a href="auswertung.html">Auswertung</a>
+
+      <p class="menue-titel">Verwaltung</p>
+      <a href="benutzer.html">Benutzer</a>
+    </nav>
+
+    <main class="inhalt">
+      <!-- Überschrift. „+ Neuer Artikel“ leert das Formular unten -->
+      <div class="seitenkopf">
+        <div>
+          <h1>Artikel &amp; Arbeitspläne</h1>
+          <p class="leise">Der Arbeitsplan legt fest, welche Stationen ein Artikel vom Rohteil bis zum Versand durchläuft und wie lange jeder Schritt dauern soll.</p>
+        </div>
+        <button type="button" class="btn btn-primaer" id="neuer-artikel">+ Neuer Artikel</button>
+      </div>
+
+      <!-- 1. Liste aller Artikel. Die Zeilen füllt artikel.js (listeZeigen) in <tbody id="artikel-liste"> -->
+      <section class="karte">
+        <h2>Artikel</h2>
+        <p class="leise klein">Verkleidungsteile für Zerspanungsmaschinen und Zerspanteile. Der Ablauf zeigt die Stationen in ihrer Reihenfolge.</p>
+        <p id="artikel-liste-meldung" class="hinweis" hidden></p>
+        <div class="tabelle-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Artikel-Nr.</th>
+                <th>Bezeichnung</th>
+                <th>Rohteil</th>
+                <th>Ablauf der Stationen</th>
+                <th class="zahl">Rüstzeit gesamt</th>
+                <th class="zahl">Stückzeit gesamt</th>
+                <th>Status</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="artikel-liste"></tbody>
+          </table>
+        </div>
+        <p class="leise klein" style="margin: 0.75rem 0 0;">
+          Löschen geht nur, wenn kein Auftrag den Artikel verwendet. Sonst zeigt der gesperrte Knopf die Aufträge an. Solche Artikel lassen sich über „Bearbeiten“ auf inaktiv setzen, dann können sie nicht mehr beauftragt werden.
+        </p>
+      </section>
+
+      <!-- 2. Formular: Artikel anlegen oder bearbeiten, darunter der Arbeitsplan.
+           Die Arbeitsschritte füllt artikel.js (planZeigen) in <tbody id="plan-zeilen">.
+           Die Reihenfolge ergibt sich aus dem Fertigungsfluss. Speichern: artikel.js, nur im Browser -->
+      <form class="karte" id="artikel-formular" action="artikel.html" method="post">
+        <h2 id="formular-titel">Artikel bearbeiten</h2>
+        <p id="artikel-meldung" class="hinweis" hidden></p>
+        <div class="formular-raster">
+          <div class="feld">
+            <label for="nummer">Artikel-Nr.</label>
+            <input type="text" id="nummer" name="nummer" placeholder="z. B. V-440" required>
+          </div>
+          <div class="feld">
+            <label for="bezeichnung">Bezeichnung</label>
+            <input type="text" id="bezeichnung" name="bezeichnung" required>
+          </div>
+          <div class="feld">
+            <label for="art">Art</label>
+            <select id="art" name="art">
+              <option>Verkleidungsteil</option>
+              <option>Zerspanteil</option>
+            </select>
+          </div>
+          <div class="feld">
+            <label for="rohteil">Rohteil</label>
+            <input type="text" id="rohteil" name="rohteil" placeholder="z. B. Blech DC01, 2 mm" required>
+          </div>
+          <div class="feld feld-knopf">
+            <label class="auswahl"><input type="checkbox" name="aktiv" checked> Artikel ist aktiv</label>
+          </div>
+        </div>
+
+        <h2 style="margin-top: 0.5rem;">Arbeitsplan</h2>
+        <div class="tabelle-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th class="zahl">AG</th>
+                <th>Arbeitsschritt</th>
+                <th>Station und Arbeitsplatz</th>
+                <th>Rüstzeit (min)</th>
+                <th>Stückzeit (min)</th>
+                <th>Prüfmerkmale</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="plan-zeilen"></tbody>
+          </table>
+        </div>
+
+        <p class="leise klein" style="margin: 0.75rem 0 0;">Die Reihenfolge ergibt sich aus dem Fertigungsfluss: Auslasern → Umformen → Bearbeitung → Zerspanung (erst Drehen, dann Fräsen) → Lackierung → Versand. Ein neuer Schritt rückt automatisch an seine Stelle, die AG-Nummern zählen in Zehnerschritten.</p>
+        <p class="leise klein" style="margin: 1rem 0 0.4rem;">Arbeitsschritt hinzufügen:</p>
+        <!-- Ein Knopf je Station („+ Auslasern“ …), erzeugt von artikel.js -->
+        <div class="knopfleiste" id="stationen" style="margin: 0;"></div>
+
+        <div class="knopfleiste" style="margin-top: 1.25rem;">
+          <button type="submit" class="btn btn-primaer">Speichern</button>
+          <button type="button" class="btn btn-sekundaer" id="beispiel-laden">Beispieldaten wiederherstellen</button>
+        </div>
+        <p class="leise klein" style="margin: 0.75rem 0 0;">
+          Änderungen am Arbeitsplan gelten nur für neue Aufträge. Bereits angelegte Aufträge behalten ihre Soll-Zeiten.
+          Prototyp: Die Änderungen speichert nur dieser Browser.
+        </p>
+      </form>
+
+      <!-- 3. Soll-Zeiten aus Ist-Werten vorschlagen: Der Arbeitsplan wird mit jedem Auftrag genauer.
+           Im Prototyp feste Beispielzahlen für V-410. In der App rechnet das die Sicht v_sollzeit_vorschlag.
+           Ø Rüstzeit  = Mittelwert der Rüstzeiten je Auftrag
+           Ø Stückzeit = gesamte Bearbeitungszeit ÷ produzierte Menge (Gut + Ausschuss) -->
+      <form id="abgleich" class="karte" action="artikel.html" method="post">
+        <h2>Soll-Zeiten mit Ist-Werten abgleichen: V-410</h2>
+        <p class="leise klein">
+          Grundlage: 2 abgeschlossene Aufträge (FA-0998 mit 60 Stück, FA-1001 mit 50 Stück).
+          Ein Vorschlag erscheint, wenn der Durchschnitt mehr als 10 % von der Soll-Zeit abweicht.
+        </p>
+        <div class="tabelle-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>AG</th>
+                <th class="zahl">Rüsten Soll</th>
+                <th class="zahl">Rüsten Ø Ist</th>
+                <th class="zahl">Stück Soll</th>
+                <th class="zahl">Stück Ø Ist</th>
+                <th>Vorschlag</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>10 Auslasern</td>
+                <td class="zahl">15 min</td>
+                <td class="zahl">14,5 min</td>
+                <td class="zahl">2,5 min</td>
+                <td class="zahl">2,42 min</td>
+                <td><span class="badge erledigt">passt</span></td>
+              </tr>
+              <tr class="hervorgehoben">
+                <td>20 Kanten</td>
+                <td class="zahl">20 min</td>
+                <td class="zahl ueber">29,0 min (+45 %)</td>
+                <td class="zahl">3,0 min</td>
+                <td class="zahl">3,14 min</td>
+                <td>
+                  <button type="submit" name="uebernehmen" value="20-ruestzeit-29" class="btn btn-klein btn-primaer">29 min übernehmen</button>
+                </td>
+              </tr>
+              <tr>
+                <td>30 Lackieren</td>
+                <td class="zahl">25 min</td>
+                <td class="zahl">25,0 min</td>
+                <td class="zahl">4,0 min</td>
+                <td class="zahl">4,36 min</td>
+                <td><span class="badge erledigt">passt</span></td>
+              </tr>
+              <tr>
+                <td>40 Verpacken und versenden</td>
+                <td class="zahl">10 min</td>
+                <td class="zahl">9,5 min</td>
+                <td class="zahl">0,5 min</td>
+                <td class="zahl">0,49 min</td>
+                <td><span class="badge erledigt">passt</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="leise klein" style="margin: 0.75rem 0 0;">
+          Ø Rüstzeit = Mittelwert der Rüstzeiten je Auftrag. Ø Stückzeit = gesamte Bearbeitungszeit ÷ produzierte Menge (Gut + Ausschuss).
+          Beispiel Kanten: Rüsten dauerte 26 und 32 min, im Schnitt also 29 statt geplanter 20 min.
+        </p>
+      </form>
+    </main>
+  </div>
+
+  <footer class="fuss">
+    Prototyp ohne Datenbank · Projektseminar Softwareentwicklung · WiSe 2026/27
+  </footer>
+
+</body>
+</html>

@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Arbeitsplätze – FA-Digital</title>
+  <!-- style.css = Aussehen aller Seiten. Skripte in dieser Reihenfolge: prototyp.js (Anmeldung und Rollen),
+       daten.js (Beispieldaten), gemeinsam.js (gemeinsame Funktionen), arbeitsplaetze.js (Logik dieser Seite).
+       defer = erst ausführen, wenn die Seite fertig geladen ist -->
+  <link rel="stylesheet" href="style.css?v=2026-11-15-3">
+  <script src="prototyp.js?v=2026-11-29-3" defer></script>
+  <script src="daten.js?v=2026-11-29-3" defer></script>
+  <script src="gemeinsam.js?v=2026-11-29-3" defer></script>
+  <script src="arbeitsplaetze.js?v=2026-11-29-3" defer></script>
+</head>
+<body>
+
+  <!-- Kopfzeile: Logo und angemeldeter Benutzer (den Namen setzt prototyp.js ein) -->
+  <header class="kopf">
+    <a class="logo" href="dashboard.html">FA-Digital</a>
+    <span class="untertitel">Digitaler Fertigungsauftrag</span>
+    <div class="benutzer">
+      Sven Petersen · Admin
+      <a href="index.html">Abmelden</a>
+    </div>
+  </header>
+
+  <div class="rahmen">
+    <!-- Menü links. prototyp.js blendet die Seiten aus, die die angemeldete Rolle nicht sehen darf -->
+    <nav class="menue">
+      <p class="menue-titel">Übersicht</p>
+      <a href="dashboard.html">Hallenansicht</a>
+      <a href="auftraege.html">Aufträge</a>
+
+      <p class="menue-titel">Arbeitsvorbereitung</p>
+      <a href="auftrag-anlegen.html">Auftrag anlegen</a>
+      <a href="artikel.html">Artikel &amp; Arbeitspläne</a>
+      <a href="zertifikate.html">Zertifikatsvorlagen</a>
+      <a href="arbeitsplaetze.html" class="aktiv">Arbeitsplätze</a>
+
+      <p class="menue-titel">Werkstatt</p>
+      <a href="werker.html">Werker-Terminal</a>
+
+      <p class="menue-titel">Controlling</p>
+      <a href="nachkalkulation.html">Nachkalkulation</a>
+      <a href="auswertung.html">Auswertung</a>
+
+      <p class="menue-titel">Verwaltung</p>
+      <a href="benutzer.html">Benutzer</a>
+    </nav>
+
+    <main class="inhalt">
+      <!-- Überschrift. „+ Neuer Arbeitsplatz“ leert das Formular unten -->
+      <div class="seitenkopf">
+        <div>
+          <h1>Arbeitsplätze</h1>
+          <p class="leise">Maschinen und Arbeitsplätze je Station mit ihrem Stundensatz für die Kalkulation</p>
+        </div>
+        <button type="button" class="btn btn-primaer" id="neuer-platz">+ Neuer Arbeitsplatz</button>
+      </div>
+
+      <!-- 1. Liste der Arbeitsplätze. Die festen Zeilen sind ein Ersatz, falls das Skript nicht lädt.
+           arbeitsplaetze.js ersetzt sie durch den gespeicherten Stand (listeZeigen) -->
+      <section class="karte">
+        <h2>Alle Arbeitsplätze</h2>
+        <p id="platz-liste-meldung" class="hinweis" hidden></p>
+        <div class="tabelle-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Nr.</th>
+                <th>Bezeichnung</th>
+                <th>Station</th>
+                <th>Kostenstelle</th>
+                <th class="zahl">Stundensatz</th>
+                <th>Status</th>
+                <th>In Arbeitsplänen von</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="platz-liste">
+              <tr>
+                <td>AP-10</td>
+                <td>Laserschneidanlage</td>
+                <td>Auslasern</td>
+                <td>4100</td>
+                <td class="zahl">110,00 €/h</td>
+                <td><span class="badge aktiv">aktiv</span></td>
+                <td class="klein">V-410, V-420, V-430, F-310</td>
+                <td></td>
+              </tr>
+              <tr>
+                <td>AP-20</td>
+                <td>Abkantpresse</td>
+                <td>Umformen</td>
+                <td>4200</td>
+                <td class="zahl">75,00 €/h</td>
+                <td><span class="badge aktiv">aktiv</span></td>
+                <td class="klein">V-410, V-420, V-430</td>
+                <td></td>
+              </tr>
+              <tr>
+                <td>AP-30</td>
+                <td>Schweißplatz</td>
+                <td>Bearbeitung</td>
+                <td>4300</td>
+                <td class="zahl">65,00 €/h</td>
+                <td><span class="badge aktiv">aktiv</span></td>
+                <td class="klein">V-420, V-430</td>
+                <td></td>
+              </tr>
+              <tr>
+                <td>AP-40</td>
+                <td>CNC-Drehmaschine</td>
+                <td>Zerspanung (Drehen)</td>
+                <td>4400</td>
+                <td class="zahl">85,00 €/h</td>
+                <td><span class="badge aktiv">aktiv</span></td>
+                <td class="klein">F-310, W-200</td>
+                <td></td>
+              </tr>
+              <tr>
+                <td>AP-50</td>
+                <td>CNC-Fräsmaschine</td>
+                <td>Zerspanung (Fräsen)</td>
+                <td>4500</td>
+                <td class="zahl">95,00 €/h</td>
+                <td><span class="badge aktiv">aktiv</span></td>
+                <td class="klein">V-430, F-310, W-200</td>
+                <td></td>
+              </tr>
+              <tr>
+                <td>AP-90</td>
+                <td>Konventionelle Drehmaschine</td>
+                <td>Zerspanung (Drehen)</td>
+                <td>4410</td>
+                <td class="zahl">60,00 €/h</td>
+                <td><span class="badge inaktiv">inaktiv</span></td>
+                <td class="klein"><span class="leise">–</span></td>
+                <td></td>
+              </tr>
+              <tr>
+                <td>AP-60</td>
+                <td>Lackieranlage</td>
+                <td>Lackierung</td>
+                <td>4600</td>
+                <td class="zahl">70,00 €/h</td>
+                <td><span class="badge aktiv">aktiv</span></td>
+                <td class="klein">V-410, V-420, V-430</td>
+                <td></td>
+              </tr>
+              <tr>
+                <td>AP-70</td>
+                <td>Versandplatz</td>
+                <td>Versand</td>
+                <td>4700</td>
+                <td class="zahl">40,00 €/h</td>
+                <td><span class="badge aktiv">aktiv</span></td>
+                <td class="klein">V-410, V-420, V-430, F-310, W-200</td>
+                <td></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="leise klein" style="margin: 0.75rem 0 0;">Sortiert nach dem Fertigungsfluss. Löschen geht nur, wenn kein Arbeitsplan den Arbeitsplatz nutzt, sonst nennt der gesperrte Knopf die Artikel. Ein inaktiver Arbeitsplatz wird für neue Arbeitsschritte nicht mehr angeboten, bestehende Arbeitspläne behalten ihn.</p>
+      </section>
+
+      <!-- 2. Formular: Arbeitsplatz anlegen oder bearbeiten. „Drehen oder Fräsen“ erscheint nur bei der Station Zerspanung -->
+      <form class="karte" id="platz-formular" action="arbeitsplaetze.html" method="post">
+        <h2 id="platz-titel">Neuer Arbeitsplatz</h2>
+        <p id="platz-meldung" class="hinweis" hidden></p>
+        <div class="formular-raster">
+          <div class="feld">
+            <label for="nummer">Nummer</label>
+            <input type="text" id="nummer" name="nummer" maxlength="10" placeholder="z. B. AP-80" required>
+          </div>
+          <div class="feld">
+            <label for="bezeichnung">Bezeichnung</label>
+            <input type="text" id="bezeichnung" name="bezeichnung" maxlength="80" placeholder="z. B. Zweite Abkantpresse" required>
+          </div>
+          <div class="feld">
+            <label for="station">Station</label>
+            <select id="station" name="station"></select>
+          </div>
+          <div class="feld" data-ablauf hidden>
+            <label for="ablauf">Art der Zerspanung</label>
+            <select id="ablauf" name="ablauf">
+              <option value="Drehen">Drehen</option>
+              <option value="Fräsen">Fräsen</option>
+            </select>
+          </div>
+          <div class="feld">
+            <label for="kostenstelle">Kostenstelle</label>
+            <input type="text" id="kostenstelle" name="kostenstelle" maxlength="10">
+          </div>
+          <div class="feld">
+            <label for="stundensatz">Stundensatz in €/h</label>
+            <input type="number" id="stundensatz" name="stundensatz" min="0" step="0.01" required>
+          </div>
+          <div class="feld feld-knopf">
+            <label class="auswahl"><input type="checkbox" name="aktiv" checked> Arbeitsplatz ist aktiv</label>
+          </div>
+        </div>
+        <div class="knopfleiste">
+          <button type="submit" class="btn btn-primaer">Speichern</button>
+          <button type="button" class="btn btn-sekundaer" id="plaetze-zuruecksetzen">Beispieldaten wiederherstellen</button>
+        </div>
+        <p class="leise klein" style="margin: 1rem 0 0;">
+          Der Stundensatz enthält Maschinen- und Personalkosten. Ein neuer Satz gilt nur für neue Aufträge.
+          Prototyp: Neue und geänderte Arbeitsplätze speichert nur dieser Browser.
+        </p>
+      </form>
+    </main>
+  </div>
+
+  <footer class="fuss">
+    Prototyp ohne Datenbank · Projektseminar Softwareentwicklung · WiSe 2026/27
+  </footer>
+
+</body>
+</html>

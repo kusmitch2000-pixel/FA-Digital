@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Benutzer – FA-Digital</title>
+  <!-- style.css = Aussehen aller Seiten. Skripte in dieser Reihenfolge: prototyp.js (Anmeldung und Rollen),
+       daten.js (Beispieldaten), gemeinsam.js (gemeinsame Funktionen), benutzer.js (Logik dieser Seite).
+       defer = erst ausführen, wenn die Seite fertig geladen ist -->
+  <link rel="stylesheet" href="style.css?v=2026-11-15-3">
+  <script src="prototyp.js?v=2026-11-29-3" defer></script>
+  <script src="daten.js?v=2026-11-29-3" defer></script>
+  <script src="gemeinsam.js?v=2026-11-29-3" defer></script>
+  <script src="benutzer.js?v=2026-11-29-3" defer></script>
+</head>
+<body>
+
+  <!-- Kopfzeile: Logo und angemeldeter Benutzer (den Namen setzt prototyp.js ein) -->
+  <header class="kopf">
+    <a class="logo" href="dashboard.html">FA-Digital</a>
+    <span class="untertitel">Digitaler Fertigungsauftrag</span>
+    <div class="benutzer">
+      Sven Petersen · Admin
+      <a href="index.html">Abmelden</a>
+    </div>
+  </header>
+
+  <div class="rahmen">
+    <!-- Menü links. prototyp.js blendet die Seiten aus, die die angemeldete Rolle nicht sehen darf -->
+    <nav class="menue">
+      <p class="menue-titel">Übersicht</p>
+      <a href="dashboard.html">Hallenansicht</a>
+      <a href="auftraege.html">Aufträge</a>
+
+      <p class="menue-titel">Arbeitsvorbereitung</p>
+      <a href="auftrag-anlegen.html">Auftrag anlegen</a>
+      <a href="artikel.html">Artikel &amp; Arbeitspläne</a>
+      <a href="zertifikate.html">Zertifikatsvorlagen</a>
+      <a href="arbeitsplaetze.html">Arbeitsplätze</a>
+
+      <p class="menue-titel">Werkstatt</p>
+      <a href="werker.html">Werker-Terminal</a>
+
+      <p class="menue-titel">Controlling</p>
+      <a href="nachkalkulation.html">Nachkalkulation</a>
+      <a href="auswertung.html">Auswertung</a>
+
+      <p class="menue-titel">Verwaltung</p>
+      <a href="benutzer.html" class="aktiv">Benutzer</a>
+    </nav>
+
+    <!-- Inhalt, nur für den Admin. Tabelle und Formular bedient benutzer.js -->
+    <main class="inhalt">
+      <div class="seitenkopf">
+        <div>
+          <h1>Benutzer</h1>
+          <p class="leise">Nur für Admins. Die Rolle bestimmt, welche Seiten jemand sieht.</p>
+        </div>
+      </div>
+
+      <!-- 1. Liste aller Benutzer, gefüllt von benutzer.js -->
+      <section class="karte">
+        <h2>Alle Benutzer</h2>
+        <div class="tabelle-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th class="zahl">Pers.-Nr.</th>
+                <th>E-Mail</th>
+                <th>Rolle</th>
+                <th>Status</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="benutzer-tbody"></tbody>
+          </table>
+        </div>
+        <p class="leise klein" style="margin: 0.75rem 0 0;">
+          Änderungen werden nur in diesem Browser gespeichert (Prototyp ohne Datenbank).
+          <button type="button" id="btn-reset" class="btn btn-klein btn-sekundaer">Beispieldaten zurücksetzen</button>
+        </p>
+      </section>
+
+      <div class="spalten-gleich">
+        <!-- 2. Formular: Benutzer anlegen oder bearbeiten -->
+        <form class="karte" id="benutzer-form" action="benutzer.html" method="post">
+          <h2 id="form-titel">Neuen Benutzer anlegen</h2>
+          <div class="formular-raster">
+            <div class="feld">
+              <label for="vorname">Vorname</label>
+              <input type="text" id="vorname" name="vorname" required>
+            </div>
+            <div class="feld">
+              <label for="nachname">Nachname</label>
+              <input type="text" id="nachname" name="nachname" required>
+            </div>
+            <div class="feld">
+              <label for="persnr">Personalnummer</label>
+              <input type="number" id="persnr" name="persnr" min="1000" required>
+            </div>
+            <div class="feld">
+              <label for="rolle">Rolle</label>
+              <select id="rolle" name="rolle" required>
+                <option value="werker">Werker</option>
+                <option value="meister">Meister</option>
+                <option value="arbeitsvorbereitung">Arbeitsvorbereitung</option>
+                <option value="controlling">Controlling</option>
+                <option value="admin">Admin</option>
+              </select>
+            </div>
+          </div>
+          <div class="feld">
+            <label for="email">E-Mail</label>
+            <input type="email" id="email" name="email" required>
+          </div>
+          <div class="feld">
+            <label for="status">Status</label>
+            <select id="status" name="status">
+              <option value="aktiv">aktiv</option>
+              <option value="inaktiv">inaktiv</option>
+            </select>
+          </div>
+          <div class="feld">
+            <label for="passwort" id="passwort-label">Startpasswort</label>
+            <input type="password" id="passwort" name="passwort" minlength="8" required autocomplete="new-password">
+          </div>
+          <p class="leise klein" id="form-meldung" role="status" aria-live="polite" style="min-height: 1.2em;"></p>
+          <div class="knopfleiste">
+            <button type="submit" class="btn btn-primaer" id="btn-speichern">Benutzer anlegen</button>
+            <button type="button" class="btn btn-sekundaer" id="btn-abbrechen" hidden>Abbrechen</button>
+          </div>
+        </form>
+
+        <!-- 3. Übersicht der Rechte, wie RECHTE in prototyp.js und config/fa.php der App -->
+        <section class="karte">
+          <h2>Welche Rolle darf was?</h2>
+          <div class="tabelle-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Bereich</th>
+                  <th>AV</th>
+                  <th>Werker</th>
+                  <th>Meister</th>
+                  <th>Contr.</th>
+                  <th>Admin</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>Hallenansicht, Aufträge ansehen</td><td>✓</td><td></td><td>✓</td><td>✓</td><td>✓</td></tr>
+                <tr><td>Auftrag anlegen, freigeben, stornieren</td><td>✓</td><td></td><td></td><td></td><td>✓</td></tr>
+                <tr><td>Werker den Arbeitsgängen zuordnen</td><td>✓</td><td></td><td>✓</td><td></td><td>✓</td></tr>
+                <tr><td>Artikel, Arbeitspläne, Soll-Zeit-Vorschläge</td><td>✓</td><td></td><td></td><td></td><td>✓</td></tr>
+                <tr><td>Zertifikatsvorlagen</td><td>✓</td><td></td><td>lesen</td><td></td><td>✓</td></tr>
+                <tr><td>Arbeitsplätze und Stundensätze</td><td>✓</td><td></td><td></td><td>✓</td><td>✓</td></tr>
+                <tr><td>Werker-Terminal: stempeln, unterbrechen, fertig melden</td><td></td><td>✓</td><td>✓</td><td></td><td>✓</td></tr>
+                <tr><td>Buchungen nachtragen und korrigieren</td><td></td><td></td><td>✓</td><td></td><td>✓</td></tr>
+                <tr><td>Nachkalkulation und Auswertung</td><td></td><td></td><td>lesen</td><td>✓</td><td>✓</td></tr>
+                <tr><td>Benutzer verwalten</td><td></td><td></td><td></td><td></td><td>✓</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="leise klein" style="margin: 0.75rem 0 0;">AV = Arbeitsvorbereitung, Contr. = Controlling</p>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Fußzeile -->
+  <footer class="fuss">
+    Prototyp ohne Datenbank · Projektseminar Softwareentwicklung · WiSe 2026/27
+  </footer>
+
+</body>
+</html>

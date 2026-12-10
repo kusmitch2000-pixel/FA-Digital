@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hallenansicht – FA-Digital</title>
+  <!-- style.css = Aussehen aller Seiten. prototyp.js = Anmeldung und Rollen (blendet fremde Menüpunkte und Knöpfe aus).
+       Diese Seite zeigt feste Beispieldaten und braucht kein eigenes Skript -->
+  <link rel="stylesheet" href="style.css?v=2026-11-15-3">
+  <script src="prototyp.js?v=2026-11-29-3" defer></script>
+</head>
+<body>
+
+  <!-- Kopfzeile: Logo und angemeldeter Benutzer (den Namen setzt prototyp.js ein) -->
+  <header class="kopf">
+    <a class="logo" href="dashboard.html">FA-Digital</a>
+    <span class="untertitel">Digitaler Fertigungsauftrag</span>
+    <div class="benutzer">
+      Sven Petersen · Admin
+      <a href="index.html">Abmelden</a>
+    </div>
+  </header>
+
+  <div class="rahmen">
+    <!-- Menü links. prototyp.js blendet die Seiten aus, die die angemeldete Rolle nicht sehen darf -->
+    <nav class="menue">
+      <p class="menue-titel">Übersicht</p>
+      <a href="dashboard.html" class="aktiv">Hallenansicht</a>
+      <a href="auftraege.html">Aufträge</a>
+
+      <p class="menue-titel">Arbeitsvorbereitung</p>
+      <a href="auftrag-anlegen.html">Auftrag anlegen</a>
+      <a href="artikel.html">Artikel &amp; Arbeitspläne</a>
+      <a href="zertifikate.html">Zertifikatsvorlagen</a>
+      <a href="arbeitsplaetze.html">Arbeitsplätze</a>
+
+      <p class="menue-titel">Werkstatt</p>
+      <a href="werker.html">Werker-Terminal</a>
+
+      <p class="menue-titel">Controlling</p>
+      <a href="nachkalkulation.html">Nachkalkulation</a>
+      <a href="auswertung.html">Auswertung</a>
+
+      <p class="menue-titel">Verwaltung</p>
+      <a href="benutzer.html">Benutzer</a>
+    </nav>
+
+    <!-- Inhalt: Hallenansicht für die Meisterin (feste Beispieldaten, in der App Hallenansicht.php und die Sicht v_hallenansicht) -->
+    <main class="inhalt">
+      <!-- Überschrift -->
+      <div class="seitenkopf">
+        <div>
+          <h1>Hallenansicht</h1>
+          <p class="leise">Was gerade an jedem Arbeitsplatz passiert · Stand: Montag, 28.09.2026, 09:30 Uhr</p>
+        </div>
+        <a class="btn btn-primaer" href="auftrag-anlegen.html">+ Neuer Auftrag</a>
+      </div>
+
+      <!-- 1. Kurzüberblick statt großer Kennzahl-Kacheln -->
+      <p class="kurzinfo">
+        <span><strong>Arbeitsplätze:</strong> 2 belegt · 1 unterbrochen · 4 frei</span>
+        <span><strong>Aufträge:</strong> <a href="auftraege.html">1 angelegt · 1 freigegeben · 4 in Arbeit · 1 fertig</a></span>
+      </p>
+
+      <div class="hinweis fehler">
+        <p><strong>Handlungsbedarf</strong></p>
+        <p>CNC-Drehmaschine: <a href="auftrag-detail.html">FA-1002</a> · AG 20 hat die Soll-Zeit überschritten (120 von 115 min) und ist noch nicht fertig gemeldet.</p>
+        <p>Abkantpresse: steht seit 09:08 wegen Maschinenstörung. Betroffen ist FA-1000, dessen Liefertermin (25.09.) schon überschritten ist.</p>
+      </div>
+
+      <!-- 2. Eine Karte pro Arbeitsplatz. Randfarbe = Ampel für die verbrauchte Soll-Zeit -->
+      <section class="halle">
+        <article class="platz gruen">
+          <div class="platz-kopf">
+            <span class="platz-name">Laserschneidanlage</span>
+            <span class="platz-nr">AP-10</span>
+          </div>
+          <p><span class="badge belegt">belegt · Bearbeiten</span></p>
+          <p class="platz-auftrag"><a href="auftrag-detail.html">FA-1004</a> · AG 10 Ronde auslasern</p>
+          <p class="leise klein">F-310 Flansch DN80 · 40 Stück<br>Fachkraft Lasern · seit 08:58</p>
+          <div class="balken"><span class="gruen" style="width: 47%;"></span></div>
+          <p class="klein"><span class="ampel gruen"></span>42 von 90 min Soll (47 %)</p>
+        </article>
+        <article class="platz unterbrochen">
+          <div class="platz-kopf">
+            <span class="platz-name">Abkantpresse</span>
+            <span class="platz-nr">AP-20</span>
+          </div>
+          <p><span class="badge unterbrochen">unterbrochen · Maschinenstörung</span></p>
+          <p class="platz-auftrag"><a href="auftrag-detail.html">FA-1000</a> · AG 20 Kanten zur Wanne</p>
+          <p class="leise klein">V-420 Späneschutzwanne · 10 Stück<br>Fachkraft Lasern · steht seit 09:08 (22 min)</p>
+          <div class="balken"><span class="gruen" style="width: 74%;"></span></div>
+          <p class="klein"><span class="ampel gruen"></span>63 von 85 min Soll (74 %)</p>
+        </article>
+        <article class="platz frei">
+          <div class="platz-kopf">
+            <span class="platz-name">Schweißplatz</span>
+            <span class="platz-nr">AP-30</span>
+          </div>
+          <p><span class="badge frei">frei</span></p>
+          <p class="leise klein">Kein Arbeitsgang bereit.<br>Als Nächstes: FA-1000 · AG 30 Ecken verschweißen, wartet auf AG 20</p>
+        </article>
+        <article class="platz rot">
+          <div class="platz-kopf">
+            <span class="platz-name">CNC-Drehmaschine</span>
+            <span class="platz-nr">AP-40</span>
+          </div>
+          <p><span class="badge belegt">belegt · Bearbeiten</span></p>
+          <p class="platz-auftrag"><a href="auftrag-detail.html">FA-1002</a> · AG 20 Drehen</p>
+          <p class="leise klein">F-310 Flansch DN80 · 30 Stück<br>Fachkraft Drehen · seit 07:58</p>
+          <div class="balken"><span class="rot" style="width: 100%;"></span></div>
+          <p class="klein"><span class="ampel rot"></span><span class="ueber">120 von 115 min Soll (104 %)</span></p>
+        </article>
+        <article class="platz frei">
+          <div class="platz-kopf">
+            <span class="platz-name">CNC-Fräsmaschine</span>
+            <span class="platz-nr">AP-50</span>
+          </div>
+          <p><span class="badge frei">frei</span></p>
+          <p class="leise klein">Kein Arbeitsgang bereit.<br>Als Nächstes: FA-1002 · AG 30 Lochkreis fräsen, wartet auf AG 20</p>
+        </article>
+        <article class="platz frei">
+          <div class="platz-kopf">
+            <span class="platz-name">Lackieranlage</span>
+            <span class="platz-nr">AP-60</span>
+          </div>
+          <p><span class="badge frei">frei</span></p>
+          <p class="leise klein">Kein Arbeitsgang bereit.<br>Als Nächstes: FA-1003 · AG 50 Lackieren, wartet auf AG 40</p>
+        </article>
+        <article class="platz frei">
+          <div class="platz-kopf">
+            <span class="platz-name">Versandplatz</span>
+            <span class="platz-nr">AP-70</span>
+          </div>
+          <p><span class="badge frei">frei</span></p>
+          <p class="leise klein">Kein Arbeitsgang bereit.<br>Als Nächstes: FA-1002 · AG 40 Verpacken und versenden, wartet auf AG 30</p>
+        </article>
+      </section>
+
+      <p class="legende">
+        <span><span class="ampel gruen"></span>bis 80 % der Soll-Zeit verbraucht</span>
+        <span><span class="ampel gelb"></span>80 bis 100 %</span>
+        <span><span class="ampel rot"></span>Soll-Zeit überschritten</span>
+      </p>
+
+      <!-- 3. Letzte Buchungen aus allen Werker-Terminals (in der App die Sicht v_letzte_buchungen) -->
+      <section class="karte" style="margin-top: 1.5rem;">
+        <h2>Letzte Buchungen</h2>
+        <div class="tabelle-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th class="zahl">Zeit</th>
+                <th>Mitarbeiter</th>
+                <th>Arbeitsplatz</th>
+                <th>Auftrag / Arbeitsgang</th>
+                <th>Buchung</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="zahl">09:08</td>
+                <td>Fachkraft Lasern</td>
+                <td>Abkantpresse</td>
+                <td>FA-1000 · AG 20</td>
+                <td><span class="badge unterbrochen">Unterbrochen: Maschinenstörung</span></td>
+              </tr>
+              <tr>
+                <td class="zahl">08:58</td>
+                <td>Fachkraft Versand</td>
+                <td>Laserschneidanlage</td>
+                <td>FA-1004 · AG 10</td>
+                <td>Start Bearbeiten</td>
+              </tr>
+              <tr>
+                <td class="zahl">08:53</td>
+                <td>Fachkraft Lasern</td>
+                <td>Abkantpresse</td>
+                <td>FA-1000 · AG 20</td>
+                <td>Start Bearbeiten</td>
+              </tr>
+              <tr>
+                <td class="zahl">08:48</td>
+                <td>Fachkraft Versand</td>
+                <td>Laserschneidanlage</td>
+                <td>FA-1004 · AG 10</td>
+                <td>Start Rüsten</td>
+              </tr>
+              <tr>
+                <td class="zahl">08:05</td>
+                <td>Fachkraft Lasern</td>
+                <td>Abkantpresse</td>
+                <td>FA-1000 · AG 20</td>
+                <td>Start Rüsten</td>
+              </tr>
+              <tr>
+                <td class="zahl">07:58</td>
+                <td>Fachkraft Drehen</td>
+                <td>CNC-Drehmaschine</td>
+                <td>FA-1002 · AG 20</td>
+                <td>Start Bearbeiten</td>
+              </tr>
+              <tr>
+                <td class="zahl">07:50</td>
+                <td>Lena Hoffmann</td>
+                <td>–</td>
+                <td>FA-1001 · AG 20</td>
+                <td>Korrektur: Buchung nachgetragen</td>
+              </tr>
+              <tr>
+                <td class="zahl">07:30</td>
+                <td>Fachkraft Drehen</td>
+                <td>CNC-Drehmaschine</td>
+                <td>FA-1002 · AG 20</td>
+                <td>Start Rüsten</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Fußzeile -->
+  <footer class="fuss">
+    Prototyp ohne Datenbank · Projektseminar Softwareentwicklung · WiSe 2026/27
+  </footer>
+
+</body>
+</html>

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Anmelden – FA-Digital</title>
+  <!-- style.css = Aussehen aller Seiten. prototyp.js = Anmeldung und Rollen (blendet fremde Menüpunkte und Knöpfe aus).
+       Diese Seite zeigt feste Beispieldaten und braucht kein eigenes Skript -->
+  <link rel="stylesheet" href="style.css?v=2026-11-15-3">
+  <script src="prototyp.js?v=2026-11-29-3" defer></script>
+</head>
+<body class="login-seite">
+
+  <!-- Anmeldeseite: Formular oder ein Klick auf einen Test-Benutzer. Die Anmeldung verarbeitet prototyp.js -->
+  <main class="login-box">
+    <h1>FA-Digital</h1>
+    <p class="leise">Digitaler Fertigungsauftrag mit Zeiterfassung und Nachkalkulation</p>
+
+    <!-- Im Prototyp bestimmt die E-Mail die Rolle, das Passwort wird nicht geprüft (prototyp.js).
+         Die echte Anmeldung gegen die Tabelle benutzer macht die Laravel-App. -->
+    <form id="anmeldung" action="dashboard.html" method="post">
+      <p id="anmeldung-fehler" class="hinweis fehler" hidden></p>
+
+      <div class="feld">
+        <label for="email">E-Mail</label>
+        <input type="email" id="email" name="email" placeholder="name@fa-digital.de" required>
+      </div>
+
+      <div class="feld">
+        <label for="passwort">Passwort</label>
+        <input type="password" id="passwort" name="passwort" placeholder="beliebig (Prototyp)">
+      </div>
+
+      <button type="submit" class="btn btn-primaer btn-breit">Anmelden</button>
+    </form>
+
+    <!-- Ein Klick meldet direkt an. Jede Rolle sieht nur ihre Menüpunkte und landet auf ihrer Startseite. -->
+    <section class="testkonten">
+      <h2>Als Test-Benutzer anmelden</h2>
+      <button type="button" class="btn btn-sekundaer btn-breit" data-email="drehen@fa-digital.de"><strong>Werker</strong> <span>Fachkraft Drehen</span></button>
+      <button type="button" class="btn btn-sekundaer btn-breit" data-email="lena.hoffmann@fa-digital.de"><strong>Meister</strong> <span>Lena Hoffmann</span></button>
+      <button type="button" class="btn btn-sekundaer btn-breit" data-email="anna.becker@fa-digital.de"><strong>Arbeitsvorbereitung</strong> <span>Anna Becker</span></button>
+      <button type="button" class="btn btn-sekundaer btn-breit" data-email="tobias.krueger@fa-digital.de"><strong>Controlling</strong> <span>Tobias Krüger</span></button>
+      <button type="button" class="btn btn-sekundaer btn-breit" data-email="sven.petersen@fa-digital.de"><strong>Admin</strong> <span>Sven Petersen</span></button>
+      <p class="leise klein">Prototyp: Das Passwort wird nicht geprüft. Katrin Wagner (katrin.wagner@fa-digital.de) ist gesperrt und kommt nicht hinein.</p>
+    </section>
+  </main>
+
+</body>
+</html>

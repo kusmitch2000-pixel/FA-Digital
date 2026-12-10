@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Auftrag anlegen – FA-Digital</title>
+  <!-- style.css = Aussehen aller Seiten. Skripte in dieser Reihenfolge: prototyp.js (Anmeldung und Rollen),
+       daten.js (Beispieldaten), gemeinsam.js (gemeinsame Funktionen), auftrag-anlegen.js (Logik dieser Seite).
+       defer = erst ausführen, wenn die Seite fertig geladen ist -->
+  <link rel="stylesheet" href="style.css?v=2026-11-15-3">
+  <script src="prototyp.js?v=2026-11-29-3" defer></script>
+  <script src="daten.js?v=2026-11-29-3" defer></script>
+  <script src="gemeinsam.js?v=2026-11-29-3" defer></script>
+  <script src="auftrag-anlegen.js?v=2026-11-29-3" defer></script>
+</head>
+<body>
+
+  <!-- Kopfzeile: Logo und angemeldeter Benutzer (den Namen setzt prototyp.js ein) -->
+  <header class="kopf">
+    <a class="logo" href="dashboard.html">FA-Digital</a>
+    <span class="untertitel">Digitaler Fertigungsauftrag</span>
+    <div class="benutzer">
+      Sven Petersen · Admin
+      <a href="index.html">Abmelden</a>
+    </div>
+  </header>
+
+  <div class="rahmen">
+    <!-- Menü links. prototyp.js blendet die Seiten aus, die die angemeldete Rolle nicht sehen darf -->
+    <nav class="menue">
+      <p class="menue-titel">Übersicht</p>
+      <a href="dashboard.html">Hallenansicht</a>
+      <a href="auftraege.html">Aufträge</a>
+
+      <p class="menue-titel">Arbeitsvorbereitung</p>
+      <a href="auftrag-anlegen.html" class="aktiv">Auftrag anlegen</a>
+      <a href="artikel.html">Artikel &amp; Arbeitspläne</a>
+      <a href="zertifikate.html">Zertifikatsvorlagen</a>
+      <a href="arbeitsplaetze.html">Arbeitsplätze</a>
+
+      <p class="menue-titel">Werkstatt</p>
+      <a href="werker.html">Werker-Terminal</a>
+
+      <p class="menue-titel">Controlling</p>
+      <a href="nachkalkulation.html">Nachkalkulation</a>
+      <a href="auswertung.html">Auswertung</a>
+
+      <p class="menue-titel">Verwaltung</p>
+      <a href="benutzer.html">Benutzer</a>
+    </nav>
+
+    <main class="inhalt">
+      <!-- Überschrift -->
+      <div class="seitenkopf">
+        <div>
+          <h1>Neuer Fertigungsauftrag</h1>
+          <p class="leise">Artikel, Menge und Liefertermin wählen. Die Arbeitsgänge und Soll-Zeiten entstehen automatisch aus dem Arbeitsplan des Artikels.</p>
+        </div>
+      </div>
+
+      <!-- Ein Formular für die ganze Seite. auftrag-anlegen.js fängt das Absenden ab und speichert den Auftrag im Browser -->
+      <form id="auftrag-formular" action="auftraege.html" method="post">
+        <!-- 1. Auftragsdaten. Die Artikelliste füllt auftrag-anlegen.js -->
+        <section class="karte">
+          <h2>Auftragsdaten</h2>
+          <div class="formular-raster">
+            <div class="feld">
+              <label for="artikel">Artikel</label>
+              <select id="artikel" name="artikel" required></select>
+            </div>
+            <div class="feld">
+              <label for="menge">Menge (Stück)</label>
+              <input type="number" id="menge" name="menge" min="1" step="1" value="40" required>
+            </div>
+            <div class="feld">
+              <label for="liefertermin">Liefertermin</label>
+              <input type="date" id="liefertermin" name="liefertermin" required>
+            </div>
+            <div class="feld">
+              <label for="kunde">Kunde oder Kommission</label>
+              <input type="text" id="kunde" name="kunde" value="Nordwerk Maschinenbau GmbH">
+            </div>
+          </div>
+          <div class="feld">
+            <label for="bemerkung">Bemerkung</label>
+            <textarea id="bemerkung" name="bemerkung" placeholder="z. B. Sonderwunsch des Kunden"></textarea>
+          </div>
+        </section>
+
+        <!-- 2. Rückmeldung vom 01.10.: Zertifikate schon bei der Auftragsanlage angeben.
+             Angeboten werden nur Zertifikate, die für den gewählten Artikel gelten. -->
+        <section class="karte">
+          <h2>Geforderte Zertifikate</h2>
+          <p class="leise klein">Die Prüfmerkmale eines Zertifikats kommen zusätzlich in die Checkliste der Werker. Eigene Zertifikate pflegt die Arbeitsvorbereitung unter <a href="zertifikate.html">Zertifikatsvorlagen</a>.</p>
+          <div class="auswahl-gruppe" id="zertifikat-auswahl"></div>
+        </section>
+
+        <!-- 3. Vorschau (Vorkalkulation), gerechnet von auftrag-anlegen.js: Soll-Zeit = Rüstzeit + Menge × Stückzeit,
+             Soll-Kosten = Soll-Zeit in Stunden × Stundensatz des Arbeitsplatzes -->
+        <section class="karte">
+          <h2>Vorschau: Arbeitsgänge und Soll-Kosten</h2>
+          <p class="leise klein" id="vorschau-titel"></p>
+          <div class="tabelle-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>AG</th>
+                  <th>Arbeitsgang</th>
+                  <th>Station</th>
+                  <th>Arbeitsplatz</th>
+                  <th class="zahl">Rüstzeit</th>
+                  <th class="zahl">Stückzeit</th>
+                  <th class="zahl">Soll-Zeit</th>
+                  <th class="zahl">Stundensatz</th>
+                  <th class="zahl">Soll-Kosten</th>
+                  <th>Prüfpunkte für den Werker</th>
+                </tr>
+              </thead>
+              <tbody id="vorschau-zeilen"></tbody>
+              <tfoot>
+                <tr>
+                  <td colspan="6">Summe</td>
+                  <td class="zahl" id="vorschau-zeit"></td>
+                  <td></td>
+                  <td class="zahl" id="vorschau-kosten"></td>
+                  <td></td>
+                </tr>
+                <tr>
+                  <td colspan="8">Soll-Kosten pro Stück</td>
+                  <td class="zahl" id="vorschau-stueck"></td>
+                  <td></td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+          <p class="leise klein" style="margin: 0.75rem 0 0;">
+            Die Vorschau rechnet bei jeder Änderung von Artikel oder Menge neu. Die Arbeitspläne pflegt die Arbeitsvorbereitung unter <a href="artikel.html">Artikel &amp; Arbeitspläne</a>.
+          </p>
+        </section>
+
+        <!-- „Speichern“ legt den Auftrag an, „Speichern und freigeben“ (value="freigeben") gibt ihn gleich frei -->
+        <div class="knopfleiste">
+          <button type="submit" name="aktion" value="speichern" class="btn btn-sekundaer">Speichern</button>
+          <button type="submit" name="aktion" value="freigeben" class="btn btn-primaer">Speichern und freigeben</button>
+          <a class="btn btn-sekundaer" href="auftraege.html">Abbrechen</a>
+        </div>
+      </form>
+    </main>
+  </div>
+
+  <footer class="fuss">
+    Prototyp ohne Datenbank · Projektseminar Softwareentwicklung · WiSe 2026/27
+  </footer>
+
+</body>
+</html>

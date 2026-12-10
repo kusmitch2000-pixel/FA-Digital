@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Auftrag FA-1002 – FA-Digital</title>
+  <!-- style.css = Aussehen aller Seiten. Skripte in dieser Reihenfolge: prototyp.js (Anmeldung und Rollen),
+       daten.js (Beispieldaten), gemeinsam.js (gemeinsame Funktionen), auftrag-detail.js (Logik dieser Seite).
+       defer = erst ausführen, wenn die Seite fertig geladen ist -->
+  <link rel="stylesheet" href="style.css?v=2026-11-15-3">
+  <script src="prototyp.js?v=2026-11-29-3" defer></script>
+  <script src="daten.js?v=2026-11-29-3" defer></script>
+  <script src="gemeinsam.js?v=2026-11-29-3" defer></script>
+  <script src="auftrag-detail.js?v=2026-11-29-3" defer></script>
+</head>
+<body>
+
+  <!-- Kopfzeile: Logo und angemeldeter Benutzer (den Namen setzt prototyp.js ein) -->
+  <header class="kopf">
+    <a class="logo" href="dashboard.html">FA-Digital</a>
+    <span class="untertitel">Digitaler Fertigungsauftrag</span>
+    <div class="benutzer">
+      Sven Petersen · Admin
+      <a href="index.html">Abmelden</a>
+    </div>
+  </header>
+
+  <div class="rahmen">
+    <!-- Menü links. prototyp.js blendet die Seiten aus, die die angemeldete Rolle nicht sehen darf -->
+    <nav class="menue">
+      <p class="menue-titel">Übersicht</p>
+      <a href="dashboard.html">Hallenansicht</a>
+      <a href="auftraege.html" class="aktiv">Aufträge</a>
+
+      <p class="menue-titel">Arbeitsvorbereitung</p>
+      <a href="auftrag-anlegen.html">Auftrag anlegen</a>
+      <a href="artikel.html">Artikel &amp; Arbeitspläne</a>
+      <a href="zertifikate.html">Zertifikatsvorlagen</a>
+      <a href="arbeitsplaetze.html">Arbeitsplätze</a>
+
+      <p class="menue-titel">Werkstatt</p>
+      <a href="werker.html">Werker-Terminal</a>
+
+      <p class="menue-titel">Controlling</p>
+      <a href="nachkalkulation.html">Nachkalkulation</a>
+      <a href="auswertung.html">Auswertung</a>
+
+      <p class="menue-titel">Verwaltung</p>
+      <a href="benutzer.html">Benutzer</a>
+    </nav>
+
+    <!-- Inhalt: fester Beispielauftrag FA-1002. Mit ?nr=FA-1007 in der Adresse ersetzt auftrag-detail.js
+         den ganzen Inhalt durch einen selbst angelegten Auftrag -->
+    <main class="inhalt">
+      <p class="klein"><a href="auftraege.html">← Zurück zu den Aufträgen</a></p>
+
+      <div class="seitenkopf">
+        <div>
+          <h1>Auftrag FA-1002 <span class="badge in-arbeit">in Arbeit</span></h1>
+          <p class="leise">F-310 Flansch DN80 · 30 Stück · 1 von 4 Arbeitsgängen erledigt</p>
+        </div>
+        <!-- Welche Aktion möglich ist, hängt vom Status ab -->
+        <div class="knopfleiste">
+          <button type="button" class="btn btn-gefahr" data-recht="auftrag.freigeben" disabled title="Nur möglich, solange noch kein Arbeitsgang gestartet wurde">Stornieren</button>
+          <button type="button" class="btn btn-sekundaer" disabled title="Erst möglich, wenn alle Arbeitsgänge erledigt sind">Auftrag abschließen</button>
+        </div>
+      </div>
+
+      <!-- Kopfdaten des Auftrags -->
+      <section class="karte">
+        <h2>Kopfdaten</h2>
+        <dl class="kopfdaten">
+          <div><dt>Artikel</dt><dd>F-310 Flansch DN80</dd></div>
+          <div><dt>Menge</dt><dd>30 Stück</dd></div>
+          <div><dt>Kunde</dt><dd>Hansa Pumpen AG</dd></div>
+          <div><dt>Liefertermin</dt><dd>06.10.2026</dd></div>
+          <div><dt>Angelegt</dt><dd>24.09.2026, Anna Becker</dd></div>
+          <div><dt>Freigegeben</dt><dd>24.09.2026, Anna Becker</dd></div>
+          <div><dt>Werkszertifikat</dt><dd>Werkszeugnis 2.2 · gefordert</dd></div>
+        </dl>
+        <div style="margin-top: 1.25rem;">
+          <div class="balken gross"><span style="width: 47%;"></span></div>
+          <p class="leise klein" style="margin-top: 0.3rem;">Ist-Zeit bisher 188 von 400 min Soll-Zeit</p>
+        </div>
+      </section>
+
+      <div class="hinweis fehler">
+        <p><strong>AG 20 Drehen hat die Soll-Zeit überschritten:</strong> 120 von 115 min, der Arbeitsgang läuft noch.</p>
+      </div>
+
+      <!-- Arbeitsgänge mit Soll- und Ist-Zeit (in der App aus der Sicht v_nachkalkulation_arbeitsgang) -->
+      <section class="karte">
+        <h2>Arbeitsgänge</h2>
+        <div class="tabelle-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>AG</th>
+                <th>Arbeitsgang</th>
+                <th>Arbeitsplatz</th>
+                <th class="zahl">Soll-Zeit</th>
+                <th class="zahl">Ist-Zeit</th>
+                <th>Status</th>
+                <th class="zahl">Gut / Ausschuss</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>10</td>
+                <td>Ronde auslasern</td>
+                <td>Laserschneidanlage (AP-10)</td>
+                <td class="zahl">70 min</td>
+                <td class="zahl">68 min</td>
+                <td><span class="badge erledigt">erledigt</span></td>
+                <td class="zahl">30 / 0</td>
+              </tr>
+              <tr class="hervorgehoben">
+                <td>20</td>
+                <td>Drehen</td>
+                <td>CNC-Drehmaschine (AP-40)</td>
+                <td class="zahl">115 min</td>
+                <td class="zahl ueber">120 min</td>
+                <td><span class="badge laeuft">läuft · Fachkraft Drehen</span></td>
+                <td class="zahl">–</td>
+              </tr>
+              <tr>
+                <td>30</td>
+                <td>Lochkreis fräsen</td>
+                <td>CNC-Fräsmaschine (AP-50)</td>
+                <td class="zahl">190 min</td>
+                <td class="zahl">–</td>
+                <td><span class="badge offen">offen</span></td>
+                <td class="zahl">–</td>
+              </tr>
+              <tr>
+                <td>40</td>
+                <td>Verpacken und versenden</td>
+                <td>Versandplatz (AP-70)</td>
+                <td class="zahl">25 min</td>
+                <td class="zahl">–</td>
+                <td><span class="badge offen">offen</span></td>
+                <td class="zahl">–</td>
+              </tr>
+            </tbody>
+            <tfoot>
+              <tr>
+                <td colspan="3">Summe</td>
+                <td class="zahl">400 min</td>
+                <td class="zahl">188 min</td>
+                <td colspan="2"></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </section>
+
+      <!-- Werker sehen im Terminal nur Arbeitsgänge, die ihnen hier zugeordnet wurden -->
+      <section class="karte">
+        <h2>Werker zuordnen</h2>
+        <p class="leise klein">Zugeordnete Arbeitsgänge erscheinen im persönlichen Werker-Terminal, sobald der Auftrag freigegeben ist.</p>
+        <p><strong>AG 10 Ronde auslasern:</strong> Fachkraft Lasern</p>
+        <p><strong>AG 20 Drehen:</strong> Fachkraft Drehen</p>
+        <p><strong>AG 30 Lochkreis fräsen:</strong> Fachkraft Fräsen
+          <button type="button" class="btn btn-klein btn-sekundaer" data-recht="auftrag.zuordnen">Entfernen</button></p>
+        <p><strong>AG 40 Verpacken und versenden:</strong> <span class="leise">Noch niemand zugeordnet</span></p>
+        <form action="auftrag-detail.html" method="post" class="knopfleiste" data-recht="auftrag.zuordnen">
+          <label for="zuordnung-ag" class="leise" style="margin: 0; align-self: center;">Arbeitsgang</label>
+          <select id="zuordnung-ag" name="arbeitsgang" style="width: auto;" required>
+            <option value="">Bitte wählen</option>
+            <option>AG 20 Drehen</option>
+            <option>AG 30 Lochkreis fräsen</option>
+            <option>AG 40 Verpacken und versenden</option>
+          </select>
+          <label for="zuordnung-werker" class="leise" style="margin: 0; align-self: center;">Werker</label>
+          <select id="zuordnung-werker" name="werker" style="width: auto;" required>
+            <option value="">Bitte wählen</option>
+            <option>Fachkraft Drehen</option>
+            <option>Fachkraft Lasern</option>
+            <option>Fachkraft Versand</option>
+          </select>
+          <button type="submit" class="btn btn-primaer">Zuordnen</button>
+        </form>
+      </section>
+
+      <!-- Notizen, die Werker im Terminal schreiben -->
+      <section class="karte">
+        <h2>Notizen aus der Werkstatt</h2>
+        <p style="margin: 0;"><strong>AG 20 · Fachkraft Drehen</strong> · 28.09.2026, 08:15<br>
+          Drehmeißel gewechselt, die Schneide war ausgebrochen. Deshalb hat das Rüsten länger gedauert.</p>
+      </section>
+
+      <!-- Alle Zeitbuchungen. Korrigierte bleiben durchgestrichen sichtbar -->
+      <section class="karte">
+        <h2>Zeitbuchungen</h2>
+        <div class="tabelle-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Datum</th>
+                <th>Mitarbeiter</th>
+                <th>Arbeitsgang</th>
+                <th>Tätigkeit</th>
+                <th class="zahl">Beginn</th>
+                <th class="zahl">Ende</th>
+                <th class="zahl">Dauer</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>25.09.2026</td>
+                <td>Fachkraft Lasern</td>
+                <td>10 Ronde auslasern</td>
+                <td>Rüsten</td>
+                <td class="zahl">13:02</td>
+                <td class="zahl">13:11</td>
+                <td class="zahl">9 min</td>
+              </tr>
+              <tr>
+                <td>25.09.2026</td>
+                <td>Fachkraft Lasern</td>
+                <td>10 Ronde auslasern</td>
+                <td>Bearbeiten</td>
+                <td class="zahl">13:11</td>
+                <td class="zahl">14:10</td>
+                <td class="zahl">59 min</td>
+              </tr>
+              <tr>
+                <td>28.09.2026</td>
+                <td>Fachkraft Drehen</td>
+                <td>20 Drehen</td>
+                <td>Rüsten</td>
+                <td class="zahl">07:30</td>
+                <td class="zahl">07:58</td>
+                <td class="zahl">28 min</td>
+              </tr>
+              <tr class="hervorgehoben">
+                <td>28.09.2026</td>
+                <td>Fachkraft Drehen</td>
+                <td>20 Drehen</td>
+                <td>Bearbeiten</td>
+                <td class="zahl">07:58</td>
+                <td class="zahl"><span class="badge laeuft">läuft</span></td>
+                <td class="zahl">92 min</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Nur für Meister und Admin: vergessene Buchungen nachtragen -->
+      <section class="karte" data-recht="buchung.korrigieren">
+        <h2>Buchung nachtragen oder korrigieren</h2>
+        <p class="leise klein">Nur für Meister. Jede Korrektur wird mit Begründung gespeichert und im Ereignis-Feed angezeigt.</p>
+        <form action="auftrag-detail.html" method="post">
+          <div class="formular-raster">
+            <div class="feld">
+              <label for="ag">Arbeitsgang</label>
+              <select id="ag" name="ag">
+                <option>10 Ronde auslasern</option>
+                <option selected>20 Drehen</option>
+                <option>30 Lochkreis fräsen</option>
+                <option>40 Verpacken und versenden</option>
+              </select>
+            </div>
+            <div class="feld">
+              <label for="mitarbeiter">Mitarbeiter</label>
+              <select id="mitarbeiter" name="mitarbeiter">
+                <option>Fachkraft Drehen</option>
+                <option>Fachkraft Lasern</option>
+              </select>
+            </div>
+            <div class="feld">
+              <label for="datum">Datum</label>
+              <input type="date" id="datum" name="datum" value="2026-09-28">
+            </div>
+            <div class="feld">
+              <label for="beginn">Beginn</label>
+              <input type="time" id="beginn" name="beginn">
+            </div>
+            <div class="feld">
+              <label for="ende">Ende</label>
+              <input type="time" id="ende" name="ende">
+            </div>
+          </div>
+          <fieldset>
+            <legend>Tätigkeit</legend>
+            <div class="auswahl-gruppe">
+              <label class="auswahl"><input type="radio" name="taetigkeit" value="ruesten"> Rüsten</label>
+              <label class="auswahl"><input type="radio" name="taetigkeit" value="bearbeiten" checked> Bearbeiten</label>
+            </div>
+          </fieldset>
+          <div class="feld">
+            <label for="begruendung">Begründung</label>
+            <input type="text" id="begruendung" name="begruendung" placeholder="z. B. Stempeln vergessen" required>
+          </div>
+          <button type="submit" class="btn btn-primaer">Buchung speichern</button>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <footer class="fuss">
+    Prototyp ohne Datenbank · Projektseminar Softwareentwicklung · WiSe 2026/27
+  </footer>
+
+</body>
+</html>
