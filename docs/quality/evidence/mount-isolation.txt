@@ -1,0 +1,3 @@
+fa-master-v3-tests PASS: alle Quellmounts in der unabhaengigen Kopie. Testvolumes: ['db-data', 'node-modules', 'test-bootstrap', 'test-build', 'test-storage', 'vendor']
+Dienste ['app', 'db', 'node']
+Exit 0

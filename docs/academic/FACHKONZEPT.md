@@ -1,0 +1,48 @@
+# FA-Digital · Fachkonzept zur unabhängigen Fassung
+
+## Auftrag und Systemgrenze
+
+Ein Arbeitsplan beschreibt die Fertigung eines Artikels. Die Arbeitsvorbereitung macht daraus einen konkreten Auftrag mit Menge, Termin und Prüfpflichten. Die Werkstatt dokumentiert den tatsächlichen Ablauf. Meister und Controlling benötigen dieselben Daten für Entscheidungen über Eingriffe, Zertifikate und Kosten. Der Betrieb bekommt eine lokale, datenbankgestützte Entwicklungsanwendung. Der separat öffnende HTML-Prototyp demonstriert die Oberfläche mit eigenen Browserdaten. Ein Wechsel zwischen beiden überträgt keine Aufträge.
+
+Das bereits bewertete [Fachkonzept](../../doku/Fachkonzept_FA-Digital.pdf) und das [Datenmodell](../../doku/Datenmodell_FA-Digital.pdf) bleiben Anlagen. Die folgende Auswahl nummeriert die prüfbaren Abläufe dieser Fassung unabhängig von den historisch unterschiedlichen Nummerierungen. Mengen, Rollen und Begriffe folgen der laufenden Anwendung.
+
+## Anwendungsfälle
+
+Voraussetzung für die folgenden Fälle ist eine migrierte MariaDB mit einem aktiven Konto der genannten Rolle. Die lokalen Seed-Daten liefern reproduzierbare Beispiele. Die F-IDs führen über die Regressionsmatrix zu Quellpfad, Testmethode, Eingang und Ergebnis.
+
+| ID, Akteur und Ziel | Auslöser und Normalablauf | Alternative oder Fehler | Ergebnis und Abnahmekriterium | Technik, Daten und Test |
+|---|---|---|---|---|
+| UC01 Werker, AV, Meister, Controlling, Admin – anmelden | Kennung eingeben, Fortify prüft Konto und Passwort, Rollenstart öffnen | Gesperrtes Konto oder falsches Passwort verweigert, wiederholte Fehlversuche begrenzt | Nur aktive Rolle erhält ihre Sitzung und Seiten | FortifyServiceProvider, Benutzer, sessions; F001–F007, F059 |
+| UC02 AV – Arbeitsplatz und Arbeitsplan anlegen | Platz mit Kostenstelle und Satz speichern, Artikel einrichten, AG zuordnen | Ungültiger Satz; referenzierte Position darf nicht beliebig entfallen | Gespeicherter AG ist mit Artikel und Platz verbunden | Arbeitsplaetze, Arbeitsplaene; arbeitsplatz, arbeitsplan_position; F008–F009 |
+| UC03 AV – Prüfanforderungen definieren | Merkmal als Sichtprüfung oder Messwert einem AG zuordnen, Zertifikatsvorlage wählen | Unpassendes Zertifikat bei Auftragserstellung abweisen | Neue Aufträge erhalten passende Prüfpunkte, alte Kopien bleiben nachvollziehbar | Arbeitsplaene, Zertifikate, Checkliste; F012–F015 |
+| UC04 AV – Auftrag planen und freigeben | Artikel, Menge, Termin wählen, Vorschau lesen, speichern, freigeben | Entwurf ohne Zertifikat; ungültige Menge verhindert Speichern | Auftrag mit eigenem Plan, Sätzen und Prüfpflichten erscheint im Detail | AuftragAnlegen, Statuswechsel; fertigungsauftrag, arbeitsgang, pruefpunkt; F014–F016, F060 |
+| UC05 AV – offenen Auftrag ändern | Auftrag öffnen, Menge und Termin ändern, erneut speichern | Nach Produktionsbeginn Änderung bzw. Storno gesperrt | Zulässige Änderungen aktualisieren den ausgewählten Auftrag | AuftragDetail, AuftragAendern; F017–F018 |
+| UC06 Meister/AV – Auftrag finden und zuordnen | Nach Nummer, Artikel oder Kunde suchen, Status filtern, AG und Werker wählen | Ein anderer Werker erhält kein Recht zum Start | Nur zugeordneter Werker sieht und startet den Vorgang | Auftraege, AuftragDetail; arbeitsgang_zuordnung; F019–F025 |
+| UC07 Werker – tatsächliche Zeit erfassen | AG starten, von Rüsten zu Bearbeiten wechseln, unterbrechen, fortsetzen | Belegter Platz oder falsche Reihenfolge verhindert Start | Intervalle und Unterbrechungsgrund sind gespeichert und für den Meister sichtbar | Werkstatt, Terminal; zeitbuchung, unterbrechung; F023–F025, F069 |
+| UC08 Werker – Fertigmeldung und Messung | Gutmenge, Ausschuss und Prüfdaten eingeben, abschließen | Bei fehlendem Prüfpunkt oder Wert bleibt Zertifikatsauftrag im Messprozess | Vollständige Messung beendet Arbeit. Die Freigabe ist ein eigener Vorgang | Messung, Werkstatt; arbeitsgang, pruefpunkt; F026–F029 |
+| UC09 Meister – Produktionslage prüfen | Startseite mit überfälligen Aufträgen öffnen, zur Halle und zum Detail wechseln | Leere Liste, heute fälliger Auftrag oder bereits freigegebenes Zertifikat | Arbeitsaufkommen und aktuelle Tätigkeit stimmen mit Datenlage überein | MeisterStartseite, Hallenansicht, v_hallenansicht; F030–F032, F069 |
+| UC10 Meister – Zeitbeleg korrigieren | Beleg suchen, korrigierte Zeit und Begründung erfassen oder fehlende Buchung nachtragen | Begründung fehlt oder andere Rolle versucht Änderung | Begründeter Korrektureintrag erhält Bezug zum ursprünglichen Beleg | Buchungskorrektur; zeitbuchung; F033–F034 |
+| UC11 Meister – Werkszeugnis freigeben | Prüfergebnisse ansehen, zulässiges Zertifikat freigeben, Druckansicht öffnen | Fehlerhafte oder offene Prüfung verhindert Freigabe | Dokument enthält Auftrags- und Prüfdaten, PDF lässt sich rendern | Werkszertifikate, Statuswechsel, WerkszeugnisController; F031, F035, F072 |
+| UC12 Controlling – Nachkalkulation abschließen | Fertigen Auftrag auswählen, Soll/Ist je AG und Gesamtauftrag vergleichen, abschließen | Andere Rolle darf lesen, aber nicht abschließen | Auftrag trägt Abschlussstatus; nachgewiesene Kosten für FA-1001 stimmen auf Cent | Nachkalkulation, v_nachkalkulation_auftrag; F036–F037, F073 |
+| UC13 Controlling – Daten exportieren | Bericht für Aufträge, Plätze oder Unterbrechungen als CSV laden | Unbekannter Bereich liefert 404; Werker erhält keine Exportrechte | Excel-kompatible Kopfzeile und zum Bereich passende Zahlen | CsvExportController, Kennzahlen; F005, F039 |
+| UC14 AV – Erfahrungswert übernehmen | Vorschlag für Rüst- oder Stückzeit prüfen und in künftigen Plan übernehmen | Unbegründete manuelle Änderung zurückweisen | Neue Sollzeit und Begründung stehen in der Änderungshistorie | SollzeitUebernehmen, ArbeitsgangAendern; F010–F011, F038 |
+| UC15 Admin – Benutzer verwalten | Konto anlegen, sperren, entsperren oder Passwort neu setzen | Fehlende Pflichtfelder, Versuch der Eigensperre | Gültige Kontoänderung bleibt gespeichert, Passwort wird gehasht | Benutzerverwaltung, Benutzer; F004, F040 |
+
+Die [Zuordnung zum abgegebenen Fachkonzept](../quality/REQUIREMENTS_TRACEABILITY.md) ordnet auch alle zwölf historischen Nummern ihren Nachweisen zu. Bei der Auftragsübersicht dokumentiert sie die spätere Rollenentscheidung für Werker.
+
+## Nicht-funktionale Anforderungen
+
+| ID und Priorität | Ziel und fachlicher Grund | Abnahmeverfahren | Stand / Grenze |
+|---|---|---|---|
+| N01 hoch · Integrität | Keine verwaisten Messungen. Frühere Aufträge dürfen durch spätere Planänderungen ihre Kalkulationsgrundlage nicht verlieren. | Kopierte Zeiten, Sätze und Prüfpunkte nach Anlage vergleichen. SQL-Transaktionen zurückrollen und Datensätze vergleichen. | PHPUnit, Datenmodell und SQL-Fall F047. |
+| N02 hoch · Zugriff | Rollen dürfen fremde Aktionen auch über direkte Adressen nicht ausführen. | 403 für Werker im Auftragsdetail und auf Meisteraktion; fünf Rollen prüfen. | F005–F006. |
+| N03 hoch · Datenschutz | Personen- und Echtdaten getrennt halten. Für die Vorführung genügen Seed-Daten. | Kontrollieren, dass lokale Schlüssel, Dumps und private Protokolle nicht in Git gelangen und die Datenbank keinen Hostport besitzt. | Projektinventar und Compose-Konfiguration. Formales Lösch- und Aufbewahrungskonzept für einen Echtbetrieb offen. |
+| N04 hoch · Wiederanlauf | Stoppen und Starten darf den Arbeitsstand nicht verlieren. | Nummer, Status und Menge vor und nach Neustart vergleichen. | F065. Standortausfall und Wiederherstellung aus externem Backup separat abnehmen. |
+| N05 hoch · Bedienbarkeit | Jede Rolle findet ihre Hauptaufgabe, Werker unterscheiden Vorrat und aktive Arbeit. | Rollenmenü, Suchfeld, Statuswechsel und zwei parallele Sitzungen durchspielen. | F022, F030, F061, F069. Praxisbeobachtung am Produktionsplatz offen. |
+| N06 mittel · Zugänglichkeit | Ein abgewiesenes Login soll per Tastatur korrigierbar und sein Fehler maschinenlesbar dem Feld zugeordnet sein. | Beschriftung sowie aria-describedby und aria-invalid bei abgewiesener Anmeldung prüfen. | Zusatztest ReleaseQualityTest. Umfassender Screenreader- und Kontrasttest offen. |
+| N07 hoch · Zuverlässigkeit | Die Messung darf einen Auftrag mit fehlenden Prüfdaten nicht abschließen. | Fehlende Punkte, ausstehende Werte und vollständige Messung separat durchspielen. | F027–F029. |
+| N08 mittel · Antwortverhalten | Listen und Rollenwechsel sollen bei den Beispieldaten ohne Timeout bedienbar sein. | Browserlauf innerhalb des jeweiligen Wartebudgets; keine generalisierte Latenzaussage. | Browserläufe mit Seed bestanden. Lastziel und Soll-Datenmenge muss der Betrieb vereinbaren. |
+| N09 hoch · Wartbarkeit | Dieselbe fachliche Mengen- und Terminregel soll bei Anlage und Änderung gelten. | Beide Formulare prüfen, Regeln auffinden, Gesamtsuite und statische Analyse ausführen. | F016–F017, OrderHeaderRules. |
+| N10 mittel · Portabilität | Installation ohne Host-PHP oder Datenbankserver. | Frisches Compose-Projekt bauen, migrieren, anmelden. | macOS/ARM geprüft. Intel-Mac, WSL2 und Linux separat abnehmen. |
+| N11 mittel · Austausch | CSV soll Umlaute und numerische Werte aus dem richtigen Bericht erhalten. | Typ, BOM, Kopf und fachliche Werte der Downloadantwort kontrollieren. | F039. Darstellung in Zielversion von Excel manuell prüfen. |
+| N12 mittel · Erweiterbarkeit | Neue Auftragsfelder oder Prüfmerkmale dürfen bestehende Aufträge nicht stillschweigend ändern. | Prüfpunkte vor/nach Änderung vergleichen; neue Funktion mit Fach-ID, Tests und Dokumentationsstelle verknüpfen. | F012, F014 und Entwicklungsregeln. Änderungen am DB-Vertrag benötigen Migration. |

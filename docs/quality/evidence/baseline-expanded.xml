@@ -1,0 +1,120 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<testsuites>
+  <testsuite name="/var/www/html/phpunit.xml" tests="70" assertions="688" errors="0" failures="2" skipped="0" time="7.298589">
+    <testsuite name="Unit" tests="3" assertions="3" errors="0" failures="1" skipped="0" time="0.002915">
+      <testsuite name="Tests\Unit\SqlKommentarTest" file="/var/www/html/tests/Unit/SqlKommentarTest.php" tests="1" assertions="1" errors="0" failures="1" skipped="0" time="0.002394">
+        <testcase name="test_blockkommentar_trennt_benachbarte_sql_woerter" file="/var/www/html/tests/Unit/SqlKommentarTest.php" line="10" class="Tests\Unit\SqlKommentarTest" classname="Tests.Unit.SqlKommentarTest" assertions="1" time="0.002394">
+          <failure type="PHPUnit\Framework\ExpectationFailedException">Tests\Unit\SqlKommentarTest::test_blockkommentar_trennt_benachbarte_sql_woerter
+Failed asserting that 'SELECT42' matches PCRE pattern "/^SELECT\s+42$/".
+
+/var/www/html/tests/Unit/SqlKommentarTest.php:12</failure>
+        </testcase>
+      </testsuite>
+      <testsuite name="Tests\Unit\SqlSkriptTest" file="/var/www/html/tests/Unit/SqlSkriptTest.php" tests="2" assertions="2" errors="0" failures="0" skipped="0" time="0.000520">
+        <testcase name="test_semikolon_trennt_nur_ausserhalb_von_text_und_kommentaren" file="/var/www/html/tests/Unit/SqlSkriptTest.php" line="10" class="Tests\Unit\SqlSkriptTest" classname="Tests.Unit.SqlSkriptTest" assertions="1" time="0.000252" />
+        <testcase name="test_zwei_bindestriche_ohne_leerzeichen_sind_kein_kommentar" file="/var/www/html/tests/Unit/SqlSkriptTest.php" line="26" class="Tests\Unit\SqlSkriptTest" classname="Tests.Unit.SqlSkriptTest" assertions="1" time="0.000269" />
+      </testsuite>
+    </testsuite>
+    <testsuite name="Feature" tests="67" assertions="685" errors="0" failures="1" skipped="0" time="7.295674">
+      <testsuite name="Tests\Feature\AnmeldungUndRechteTest" file="/var/www/html/tests/Feature/AnmeldungUndRechteTest.php" tests="15" assertions="136" errors="0" failures="0" skipped="0" time="2.040226">
+        <testcase name="test_gaeste_muessen_sich_anmelden" file="/var/www/html/tests/Feature/AnmeldungUndRechteTest.php" line="20" class="Tests\Feature\AnmeldungUndRechteTest" classname="Tests.Feature.AnmeldungUndRechteTest" assertions="6" time="0.703838" />
+        <testcase name="test_demo_zugangsdaten_erscheinen_nur_lokal" file="/var/www/html/tests/Feature/AnmeldungUndRechteTest.php" line="27" class="Tests\Feature\AnmeldungUndRechteTest" classname="Tests.Feature.AnmeldungUndRechteTest" assertions="19" time="0.028690" />
+        <testsuite name="Tests\Feature\AnmeldungUndRechteTest::test_anmeldung_fuehrt_zur_startseite_der_rolle" tests="5" assertions="30" errors="0" failures="0" skipped="0" time="0.604308">
+          <testcase name="test_anmeldung_fuehrt_zur_startseite_der_rolle with data set &quot;Werker&quot;" file="/var/www/html/tests/Feature/AnmeldungUndRechteTest.php" line="58" class="Tests\Feature\AnmeldungUndRechteTest" classname="Tests.Feature.AnmeldungUndRechteTest" assertions="6" time="0.149692" />
+          <testcase name="test_anmeldung_fuehrt_zur_startseite_der_rolle with data set &quot;Meister&quot;" file="/var/www/html/tests/Feature/AnmeldungUndRechteTest.php" line="58" class="Tests\Feature\AnmeldungUndRechteTest" classname="Tests.Feature.AnmeldungUndRechteTest" assertions="6" time="0.122515" />
+          <testcase name="test_anmeldung_fuehrt_zur_startseite_der_rolle with data set &quot;Arbeitsvorbereitung&quot;" file="/var/www/html/tests/Feature/AnmeldungUndRechteTest.php" line="58" class="Tests\Feature\AnmeldungUndRechteTest" classname="Tests.Feature.AnmeldungUndRechteTest" assertions="6" time="0.118305" />
+          <testcase name="test_anmeldung_fuehrt_zur_startseite_der_rolle with data set &quot;Controlling&quot;" file="/var/www/html/tests/Feature/AnmeldungUndRechteTest.php" line="58" class="Tests\Feature\AnmeldungUndRechteTest" classname="Tests.Feature.AnmeldungUndRechteTest" assertions="6" time="0.109913" />
+          <testcase name="test_anmeldung_fuehrt_zur_startseite_der_rolle with data set &quot;Admin&quot;" file="/var/www/html/tests/Feature/AnmeldungUndRechteTest.php" line="58" class="Tests\Feature\AnmeldungUndRechteTest" classname="Tests.Feature.AnmeldungUndRechteTest" assertions="6" time="0.103883" />
+        </testsuite>
+        <testcase name="test_falsches_passwort_und_gesperrtes_konto_kommen_nicht_hinein" file="/var/www/html/tests/Feature/AnmeldungUndRechteTest.php" line="67" class="Tests\Feature\AnmeldungUndRechteTest" classname="Tests.Feature.AnmeldungUndRechteTest" assertions="5" time="0.092202" />
+        <testsuite name="Tests\Feature\AnmeldungUndRechteTest::test_jede_rolle_sieht_nur_ihre_seiten" tests="5" assertions="65" errors="0" failures="0" skipped="0" time="0.530257">
+          <testcase name="test_jede_rolle_sieht_nur_ihre_seiten with data set &quot;Werker&quot;" file="/var/www/html/tests/Feature/AnmeldungUndRechteTest.php" line="92" class="Tests\Feature\AnmeldungUndRechteTest" classname="Tests.Feature.AnmeldungUndRechteTest" assertions="13" time="0.089082" />
+          <testcase name="test_jede_rolle_sieht_nur_ihre_seiten with data set &quot;Meister&quot;" file="/var/www/html/tests/Feature/AnmeldungUndRechteTest.php" line="92" class="Tests\Feature\AnmeldungUndRechteTest" classname="Tests.Feature.AnmeldungUndRechteTest" assertions="13" time="0.113250" />
+          <testcase name="test_jede_rolle_sieht_nur_ihre_seiten with data set &quot;Arbeitsvorbereitung&quot;" file="/var/www/html/tests/Feature/AnmeldungUndRechteTest.php" line="92" class="Tests\Feature\AnmeldungUndRechteTest" classname="Tests.Feature.AnmeldungUndRechteTest" assertions="13" time="0.112202" />
+          <testcase name="test_jede_rolle_sieht_nur_ihre_seiten with data set &quot;Controlling&quot;" file="/var/www/html/tests/Feature/AnmeldungUndRechteTest.php" line="92" class="Tests\Feature\AnmeldungUndRechteTest" classname="Tests.Feature.AnmeldungUndRechteTest" assertions="13" time="0.085163" />
+          <testcase name="test_jede_rolle_sieht_nur_ihre_seiten with data set &quot;Admin&quot;" file="/var/www/html/tests/Feature/AnmeldungUndRechteTest.php" line="92" class="Tests\Feature\AnmeldungUndRechteTest" classname="Tests.Feature.AnmeldungUndRechteTest" assertions="13" time="0.130561" />
+        </testsuite>
+        <testcase name="test_beispiele_fuer_die_rechte" file="/var/www/html/tests/Feature/AnmeldungUndRechteTest.php" line="102" class="Tests\Feature\AnmeldungUndRechteTest" classname="Tests.Feature.AnmeldungUndRechteTest" assertions="9" time="0.053275" />
+        <testcase name="test_aktionen_sind_auch_ohne_menuepunkt_geschuetzt" file="/var/www/html/tests/Feature/AnmeldungUndRechteTest.php" line="116" class="Tests\Feature\AnmeldungUndRechteTest" classname="Tests.Feature.AnmeldungUndRechteTest" assertions="2" time="0.027655" />
+      </testsuite>
+      <testsuite name="Tests\Feature\ArbeitsgangWerkerSeederTest" file="/var/www/html/tests/Feature/ArbeitsgangWerkerSeederTest.php" tests="2" assertions="66" errors="0" failures="0" skipped="0" time="0.761102">
+        <testcase name="test_taetigkeitskonten_und_zuordnungen_fuer_offene_arbeitsgaenge" file="/var/www/html/tests/Feature/ArbeitsgangWerkerSeederTest.php" line="16" class="Tests\Feature\ArbeitsgangWerkerSeederTest" classname="Tests.Feature.ArbeitsgangWerkerSeederTest" assertions="62" time="0.703195" />
+        <testcase name="test_wiederholtes_ausfuehren_bewahrt_passwort_und_vorhandene_zuordnungen" file="/var/www/html/tests/Feature/ArbeitsgangWerkerSeederTest.php" line="39" class="Tests\Feature\ArbeitsgangWerkerSeederTest" classname="Tests.Feature.ArbeitsgangWerkerSeederTest" assertions="4" time="0.057906" />
+      </testsuite>
+      <testsuite name="Tests\Feature\ArbeitsplanBearbeitenTest" file="/var/www/html/tests/Feature/ArbeitsplanBearbeitenTest.php" tests="4" assertions="26" errors="0" failures="0" skipped="0" time="0.325666">
+        <testcase name="test_soll_zeit_aendern_landet_mit_begruendung_in_der_historie" file="/var/www/html/tests/Feature/ArbeitsplanBearbeitenTest.php" line="24" class="Tests\Feature\ArbeitsplanBearbeitenTest" classname="Tests.Feature.ArbeitsplanBearbeitenTest" assertions="12" time="0.092091" />
+        <testcase name="test_beide_zeiten_geben_zwei_eintraege" file="/var/www/html/tests/Feature/ArbeitsplanBearbeitenTest.php" line="54" class="Tests\Feature\ArbeitsplanBearbeitenTest" classname="Tests.Feature.ArbeitsplanBearbeitenTest" assertions="3" time="0.091853" />
+        <testcase name="test_ohne_begruendung_oder_ohne_aenderung_wird_nichts_gespeichert" file="/var/www/html/tests/Feature/ArbeitsplanBearbeitenTest.php" line="72" class="Tests\Feature\ArbeitsplanBearbeitenTest" classname="Tests.Feature.ArbeitsplanBearbeitenTest" assertions="8" time="0.109407" />
+        <testcase name="test_nur_arbeitsvorbereitung_und_admin_duerfen_aendern" file="/var/www/html/tests/Feature/ArbeitsplanBearbeitenTest.php" line="91" class="Tests\Feature\ArbeitsplanBearbeitenTest" classname="Tests.Feature.ArbeitsplanBearbeitenTest" assertions="3" time="0.032315" />
+      </testsuite>
+      <testsuite name="Tests\Feature\ArbeitsvorbereitungTest" file="/var/www/html/tests/Feature/ArbeitsvorbereitungTest.php" tests="6" assertions="67" errors="0" failures="0" skipped="0" time="0.796706">
+        <testcase name="test_pruefmerkmal_anlegen_aendern_loeschen" file="/var/www/html/tests/Feature/ArbeitsvorbereitungTest.php" line="40" class="Tests\Feature\ArbeitsvorbereitungTest" classname="Tests.Feature.ArbeitsvorbereitungTest" assertions="16" time="0.213280" />
+        <testcase name="test_neues_pruefmerkmal_kommt_bei_neuen_auftraegen_in_die_checkliste" file="/var/www/html/tests/Feature/ArbeitsvorbereitungTest.php" line="69" class="Tests\Feature\ArbeitsvorbereitungTest" classname="Tests.Feature.ArbeitsvorbereitungTest" assertions="4" time="0.128672" />
+        <testcase name="test_zertifikate_gelten_nur_fuer_passende_artikel" file="/var/www/html/tests/Feature/ArbeitsvorbereitungTest.php" line="87" class="Tests\Feature\ArbeitsvorbereitungTest" classname="Tests.Feature.ArbeitsvorbereitungTest" assertions="9" time="0.081427" />
+        <testcase name="test_zertifikatsvorlage_anlegen_und_loeschen" file="/var/www/html/tests/Feature/ArbeitsvorbereitungTest.php" line="110" class="Tests\Feature\ArbeitsvorbereitungTest" classname="Tests.Feature.ArbeitsvorbereitungTest" assertions="20" time="0.078169" />
+        <testcase name="test_auftrag_vor_dem_start_bearbeiten" file="/var/www/html/tests/Feature/ArbeitsvorbereitungTest.php" line="134" class="Tests\Feature\ArbeitsvorbereitungTest" classname="Tests.Feature.ArbeitsvorbereitungTest" assertions="13" time="0.220898" />
+        <testcase name="test_gestartete_auftraege_und_andere_rollen_aendern_nichts" file="/var/www/html/tests/Feature/ArbeitsvorbereitungTest.php" line="161" class="Tests\Feature\ArbeitsvorbereitungTest" classname="Tests.Feature.ArbeitsvorbereitungTest" assertions="5" time="0.074260" />
+      </testsuite>
+      <testsuite name="Tests\Feature\AuftraegeFilterTest" file="/var/www/html/tests/Feature/AuftraegeFilterTest.php" tests="4" assertions="19" errors="0" failures="0" skipped="0" time="0.204173">
+        <testcase name="test_suche_findet_auftrag_artikel_und_kunde" file="/var/www/html/tests/Feature/AuftraegeFilterTest.php" line="21" class="Tests\Feature\AuftraegeFilterTest" classname="Tests.Feature.AuftraegeFilterTest" assertions="5" time="0.056121" />
+        <testcase name="test_status_knoepfe_und_zuruecksetzen" file="/var/www/html/tests/Feature/AuftraegeFilterTest.php" line="32" class="Tests\Feature\AuftraegeFilterTest" classname="Tests.Feature.AuftraegeFilterTest" assertions="7" time="0.058524" />
+        <testcase name="test_aktueller_prozess_je_auftrag" file="/var/www/html/tests/Feature/AuftraegeFilterTest.php" line="46" class="Tests\Feature\AuftraegeFilterTest" classname="Tests.Feature.AuftraegeFilterTest" assertions="6" time="0.061467" />
+        <testcase name="test_filter_steht_in_der_adresse" file="/var/www/html/tests/Feature/AuftraegeFilterTest.php" line="61" class="Tests\Feature\AuftraegeFilterTest" classname="Tests.Feature.AuftraegeFilterTest" assertions="1" time="0.028062" />
+      </testsuite>
+      <testsuite name="Tests\Feature\AuftragAnlegenTest" file="/var/www/html/tests/Feature/AuftragAnlegenTest.php" tests="4" assertions="28" errors="0" failures="0" skipped="0" time="0.308491">
+        <testcase name="test_werkszeugnis_bringt_zusaetzliche_pruefpunkte" file="/var/www/html/tests/Feature/AuftragAnlegenTest.php" line="32" class="Tests\Feature\AuftragAnlegenTest" classname="Tests.Feature.AuftragAnlegenTest" assertions="10" time="0.073495" />
+        <testcase name="test_ohne_zertifikat_nur_standardpruefungen_und_erst_angelegt" file="/var/www/html/tests/Feature/AuftragAnlegenTest.php" line="54" class="Tests\Feature\AuftragAnlegenTest" classname="Tests.Feature.AuftragAnlegenTest" assertions="6" time="0.106048" />
+        <testcase name="test_eingaben_werden_geprueft" file="/var/www/html/tests/Feature/AuftragAnlegenTest.php" line="70" class="Tests\Feature\AuftragAnlegenTest" classname="Tests.Feature.AuftragAnlegenTest" assertions="6" time="0.051961" />
+        <testcase name="test_stornieren_nur_vor_dem_ersten_start" file="/var/www/html/tests/Feature/AuftragAnlegenTest.php" line="83" class="Tests\Feature\AuftragAnlegenTest" classname="Tests.Feature.AuftragAnlegenTest" assertions="6" time="0.076988" />
+      </testsuite>
+      <testsuite name="Tests\Feature\DatenmodellTest" file="/var/www/html/tests/Feature/DatenmodellTest.php" tests="3" assertions="26" errors="0" failures="0" skipped="0" time="0.064711">
+        <testcase name="test_alle_tabellen_und_sichten_aus_den_sql_skripten_sind_da" file="/var/www/html/tests/Feature/DatenmodellTest.php" line="16" class="Tests\Feature\DatenmodellTest" classname="Tests.Feature.DatenmodellTest" assertions="17" time="0.024695" />
+        <testcase name="test_nachkalkulation_rechnet_wie_im_prototyp" file="/var/www/html/tests/Feature/DatenmodellTest.php" line="32" class="Tests\Feature\DatenmodellTest" classname="Tests.Feature.DatenmodellTest" assertions="6" time="0.019164" />
+        <testcase name="test_sollzeit_vorschlag_ab_zehn_prozent_abweichung" file="/var/www/html/tests/Feature/DatenmodellTest.php" line="44" class="Tests\Feature\DatenmodellTest" classname="Tests.Feature.DatenmodellTest" assertions="3" time="0.020853" />
+      </testsuite>
+      <testsuite name="Tests\Feature\MeisterStartseiteTest" file="/var/www/html/tests/Feature/MeisterStartseiteTest.php" tests="4" assertions="29" errors="0" failures="0" skipped="0" time="0.190173">
+        <testcase name="test_meister_navigiert_ueber_drei_hauptseiten_und_behaelt_auftragsdetails" file="/var/www/html/tests/Feature/MeisterStartseiteTest.php" line="18" class="Tests\Feature\MeisterStartseiteTest" classname="Tests.Feature.MeisterStartseiteTest" assertions="16" time="0.073296" />
+        <testcase name="test_ueberfaellige_offene_auftraege_aber_keine_heutigen_oder_abgeschlossenen" file="/var/www/html/tests/Feature/MeisterStartseiteTest.php" line="40" class="Tests\Feature\MeisterStartseiteTest" classname="Tests.Feature.MeisterStartseiteTest" assertions="5" time="0.033460" />
+        <testcase name="test_nur_freigabebereite_und_noch_nicht_freigegebene_zertifikate_erscheinen" file="/var/www/html/tests/Feature/MeisterStartseiteTest.php" line="58" class="Tests\Feature\MeisterStartseiteTest" classname="Tests.Feature.MeisterStartseiteTest" assertions="5" time="0.046300" />
+        <testcase name="test_leere_aufgabenliste" file="/var/www/html/tests/Feature/MeisterStartseiteTest.php" line="70" class="Tests\Feature\MeisterStartseiteTest" classname="Tests.Feature.MeisterStartseiteTest" assertions="3" time="0.037117" />
+      </testsuite>
+      <testsuite name="Tests\Feature\MeisterUndControllingTest" file="/var/www/html/tests/Feature/MeisterUndControllingTest.php" tests="7" assertions="47" errors="0" failures="0" skipped="0" time="0.595927">
+        <testcase name="test_meister_korrigiert_eine_buchung_ohne_sie_zu_loeschen" file="/var/www/html/tests/Feature/MeisterUndControllingTest.php" line="31" class="Tests\Feature\MeisterUndControllingTest" classname="Tests.Feature.MeisterUndControllingTest" assertions="12" time="0.173178" />
+        <testcase name="test_meister_traegt_eine_vergessene_buchung_nach" file="/var/www/html/tests/Feature/MeisterUndControllingTest.php" line="58" class="Tests\Feature\MeisterUndControllingTest" classname="Tests.Feature.MeisterUndControllingTest" assertions="3" time="0.169674" />
+        <testcase name="test_datenbank_lehnt_korrektur_ohne_begruendung_ab" file="/var/www/html/tests/Feature/MeisterUndControllingTest.php" line="80" class="Tests\Feature\MeisterUndControllingTest" classname="Tests.Feature.MeisterUndControllingTest" assertions="1" time="0.023025" />
+        <testcase name="test_werkszertifikat_erst_freigeben_wenn_auftrag_fertig_und_alles_in_ordnung" file="/var/www/html/tests/Feature/MeisterUndControllingTest.php" line="91" class="Tests\Feature\MeisterUndControllingTest" classname="Tests.Feature.MeisterUndControllingTest" assertions="11" time="0.057684" />
+        <testcase name="test_nachkalkulation_abschliessen_nur_durch_controlling" file="/var/www/html/tests/Feature/MeisterUndControllingTest.php" line="112" class="Tests\Feature\MeisterUndControllingTest" classname="Tests.Feature.MeisterUndControllingTest" assertions="5" time="0.070443" />
+        <testcase name="test_abweichung_in_die_neue_kalkulation_uebernehmen" file="/var/www/html/tests/Feature/MeisterUndControllingTest.php" line="128" class="Tests\Feature\MeisterUndControllingTest" classname="Tests.Feature.MeisterUndControllingTest" assertions="7" time="0.071197" />
+        <testcase name="test_csv_export_fuer_excel" file="/var/www/html/tests/Feature/MeisterUndControllingTest.php" line="148" class="Tests\Feature\MeisterUndControllingTest" classname="Tests.Feature.MeisterUndControllingTest" assertions="8" time="0.030727" />
+      </testsuite>
+      <testsuite name="Tests\Feature\OrderBoundaryTest" file="/var/www/html/tests/Feature/OrderBoundaryTest.php" tests="2" assertions="16" errors="0" failures="0" skipped="0" time="0.290311">
+        <testcase name="test_order_quantity_ceiling_applies_to_creation_and_editing" file="/var/www/html/tests/Feature/OrderBoundaryTest.php" line="18" class="Tests\Feature\OrderBoundaryTest" classname="Tests.Feature.OrderBoundaryTest" assertions="11" time="0.162048" />
+        <testcase name="test_assignment_can_be_removed_before_work_starts" file="/var/www/html/tests/Feature/OrderBoundaryTest.php" line="35" class="Tests\Feature\OrderBoundaryTest" classname="Tests.Feature.OrderBoundaryTest" assertions="5" time="0.128263" />
+      </testsuite>
+      <testsuite name="Tests\Feature\ProjektregressionTest" file="/var/www/html/tests/Feature/ProjektregressionTest.php" tests="6" assertions="65" errors="0" failures="0" skipped="0" time="0.341780">
+        <testcase name="test_benutzer_anlegen_sperren_entsperren_und_passwort_wechseln" file="/var/www/html/tests/Feature/ProjektregressionTest.php" line="22" class="Tests\Feature\ProjektregressionTest" classname="Tests.Feature.ProjektregressionTest" assertions="16" time="0.084746" />
+        <testcase name="test_arbeitsplatz_und_artikel_mit_arbeitsgang_pflegen" file="/var/www/html/tests/Feature/ProjektregressionTest.php" line="42" class="Tests\Feature\ProjektregressionTest" classname="Tests.Feature.ProjektregressionTest" assertions="10" time="0.160293" />
+        <testcase name="test_export_arbeitsplaetze_und_fehlende_datensaetze" file="/var/www/html/tests/Feature/ProjektregressionTest.php" line="60" class="Tests\Feature\ProjektregressionTest" classname="Tests.Feature.ProjektregressionTest" assertions="6" time="0.028449" />
+        <testcase name="test_admin_befehl_und_kurzes_passwort" file="/var/www/html/tests/Feature/ProjektregressionTest.php" line="70" class="Tests\Feature\ProjektregressionTest" classname="Tests.Feature.ProjektregressionTest" assertions="13" time="0.026144" />
+        <testcase name="test_anzeige_grenzwerte_und_fehlender_sql_pfad" file="/var/www/html/tests/Feature/ProjektregressionTest.php" line="81" class="Tests\Feature\ProjektregressionTest" classname="Tests.Feature.ProjektregressionTest" assertions="8" time="0.014542" />
+        <testcase name="test_anmeldebegrenzung_handhabt_sechsten_versuch" file="/var/www/html/tests/Feature/ProjektregressionTest.php" line="94" class="Tests\Feature\ProjektregressionTest" classname="Tests.Feature.ProjektregressionTest" assertions="12" time="0.027606" />
+      </testsuite>
+      <testsuite name="Tests\Feature\ReleaseQualityTest" file="/var/www/html/tests/Feature/ReleaseQualityTest.php" tests="1" assertions="5" errors="0" failures="1" skipped="0" time="0.020966">
+        <testcase name="test_login_error_is_associated_with_its_field" file="/var/www/html/tests/Feature/ReleaseQualityTest.php" line="14" class="Tests\Feature\ReleaseQualityTest" classname="Tests.Feature.ReleaseQualityTest" assertions="5" time="0.020966">
+          <failure type="PHPUnit\Framework\ExpectationFailedException">Fehlgeschlagene Assertion: Die gerenderte Fehleransicht enthielt aria-describedby="email-error" nicht. HTML einschließlich kurzlebigem Formular-Token aus dem Beleg entfernt.</failure>
+        </testcase>
+      </testsuite>
+      <testsuite name="Tests\Feature\TerminalTest" file="/var/www/html/tests/Feature/TerminalTest.php" tests="9" assertions="155" errors="0" failures="0" skipped="0" time="1.355441">
+        <testcase name="test_ganzer_ablauf_vom_start_bis_zur_fertigmeldung" file="/var/www/html/tests/Feature/TerminalTest.php" line="60" class="Tests\Feature\TerminalTest" classname="Tests.Feature.TerminalTest" assertions="35" time="0.303693" />
+        <testcase name="test_arbeitsvorrat_und_aktiver_auftrag_sind_getrennte_seiten" file="/var/www/html/tests/Feature/TerminalTest.php" line="129" class="Tests\Feature\TerminalTest" classname="Tests.Feature.TerminalTest" assertions="18" time="0.112689" />
+        <testcase name="test_meister_sieht_nach_aktualisierung_den_taetigkeitswechsel_des_werkers" file="/var/www/html/tests/Feature/TerminalTest.php" line="145" class="Tests\Feature\TerminalTest" classname="Tests.Feature.TerminalTest" assertions="8" time="0.106826" />
+        <testcase name="test_reihenfolge_und_belegung_werden_eingehalten" file="/var/www/html/tests/Feature/TerminalTest.php" line="168" class="Tests\Feature\TerminalTest" classname="Tests.Feature.TerminalTest" assertions="10" time="0.123278" />
+        <testcase name="test_menge_und_checkliste_bei_der_fertigmeldung" file="/var/www/html/tests/Feature/TerminalTest.php" line="196" class="Tests\Feature\TerminalTest" classname="Tests.Feature.TerminalTest" assertions="14" time="0.204032" />
+        <testcase name="test_zuordnung_schuetzt_arbeitsgang_und_notizen_sind_sichtbar" file="/var/www/html/tests/Feature/TerminalTest.php" line="222" class="Tests\Feature\TerminalTest" classname="Tests.Feature.TerminalTest" assertions="18" time="0.212702" />
+        <testcase name="test_zertifikatsauftrag_bleibt_bis_zur_vollstaendigen_messung_offen" file="/var/www/html/tests/Feature/TerminalTest.php" line="250" class="Tests\Feature\TerminalTest" classname="Tests.Feature.TerminalTest" assertions="35" time="0.167469" />
+        <testcase name="test_zertifikatsauftrag_ohne_pruefpunkte_bleibt_offen" file="/var/www/html/tests/Feature/TerminalTest.php" line="292" class="Tests\Feature\TerminalTest" classname="Tests.Feature.TerminalTest" assertions="8" time="0.057594" />
+        <testcase name="test_zertifikatsauftrag_wird_nach_letzter_messung_fertig_aber_nicht_automatisch_freigegeben" file="/var/www/html/tests/Feature/TerminalTest.php" line="307" class="Tests\Feature\TerminalTest" classname="Tests.Feature.TerminalTest" assertions="9" time="0.067159" />
+      </testsuite>
+    </testsuite>
+  </testsuite>
+</testsuites>

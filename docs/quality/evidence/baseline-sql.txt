@@ -1,0 +1,4 @@
+PASS 04_abfragen.sql (20 Anweisungen, 0 Rollbacks, identischer Inhalt aller 14 Fachtabellen)
+PASS 05_beispielablaeufe.sql (67 Anweisungen, 8 Rollbacks, identischer Inhalt aller 14 Fachtabellen)
+
+Exit 0

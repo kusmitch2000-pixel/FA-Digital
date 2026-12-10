@@ -1,0 +1,2 @@
+PASS feedback Einstieg und Feedbackvorlage referenziert; kein externes Issue eröffnet.
+Exit 0

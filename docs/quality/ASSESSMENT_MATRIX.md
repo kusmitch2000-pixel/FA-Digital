@@ -18,3 +18,9 @@ Verbindliche Gewichtung aus der Aufgabenstellung und der Rückmeldung „Abbildu
 | C12 formale Abgabe | 5 / 0 | Kein Abgabenachweis | P2 Präsentationsdatei und Vorführplan für Übergabe bereitstellen | Präsentationsunterlage lokal prüfen; Eingangsbestätigung im Kurs erforderlich | REQUIRES MANUAL ACTION: Team reicht final freigegebene Unterlage ein. |
 
 Ursprünglich 40 von 100 Punkten. Es werden keine neuen Punkte vergeben. Nachweise, die eine Vorführung, Zuschreibung personenbezogener Beiträge oder Abgabebestätigung brauchen, kann ein lokaler Test nicht ersetzen.
+
+## Schlussprüfung
+
+Stand der Nachweise am 10.12.2026. Für C01–C04 und C08 wurden Rollen, Fachabläufe und SQL an Ausführungsergebnissen geprüft. Für C05 liegen zwölf Qualitätsziele mit Methode, Status und Grenzen vor. Für C06 wurden die beschriebenen Laufzeiteinstiege, Migrationen, Komponenten und Fachmethoden mit dem Code und ihren Tests abgeglichen. Der Abgleich der zwölf ursprünglichen Fälle enthält die spätere Einschränkung der Werkerrolle. Für C07 ist das entstandene KI-Konzept samt nachweisbaren Korrekturschleifen prüfbar, frühe Zwischenentscheidungen und die persönliche Teamabnahme bleiben IN PROGRESS.
+
+Die 11 Folien mit Sprechernotizen zu zehn Inhaltsfolien sind als bearbeitbare PowerPoint-Datei vorbereitet. Die Browserprüfung bestätigt die im Demonstrationsplan gekennzeichneten Softwarehandlungen. Die Durchführung des Vortrags und die formale Einreichung sind weiterhin den vier manuellen Kriterien zugeordnet. [Traceability](REQUIREMENTS_TRACEABILITY.md) · [Prüfbericht](TEST_REPORT.md) · [Schlussaudit](FINAL_QUALITY_AUDIT.md)

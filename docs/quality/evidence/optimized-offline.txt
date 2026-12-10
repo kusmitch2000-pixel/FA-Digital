@@ -1,0 +1,17 @@
+
+In Connection.php line 856:
+
+  SQLSTATE[HY000] [2002] Connection refused (Connection: mysql, Host:
+  127.0.0.1, Port: 1, Database: fa_digital_test, SQL: select exists (select 1
+  from information_schema.tables where table_schema = schema() and table_name
+  = 'migrations' and table_type in ('BASE TABLE', 'SYSTEM VERSIONED')) as
+  `exists`)
+
+
+In Connector.php line 65:
+
+  SQLSTATE[HY000] [2002] Connection refused
+
+
+
+Exit 1

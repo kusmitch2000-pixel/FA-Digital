@@ -1,0 +1,169 @@
+PHP 8.4.27 (cli) (built: Nov  5 2026 07:26:44) (NTS)
+Laravel Framework 13.33.0
+./composer.json is valid
+Checking platform requirements for packages in the vendor dir
+composer-runtime-api 2.2.2      success
+ext-ctype            *          success provided by symfony/polyfill-ctype
+ext-date             8.4.27     success
+ext-dom              20031129   success
+ext-fileinfo         8.4.27     success
+ext-filter           8.4.27     success
+ext-hash             8.4.27     success
+ext-iconv            8.4.27     success
+ext-json             8.4.27     success
+ext-libxml           8.4.27     success
+ext-mbstring         *          success provided by symfony/polyfill-mbstring
+ext-openssl          8.4.27     success
+ext-pcre             8.4.27     success
+ext-phar             8.4.27     success
+ext-session          8.4.27     success
+ext-tokenizer        8.4.27     success
+ext-xml              8.4.27     success
+ext-xmlwriter        8.4.27     success
+php                  8.4.27     success
+No syntax errors detected in app/Providers/AppServiceProvider.php
+No syntax errors detected in app/Providers/FortifyServiceProvider.php
+No syntax errors detected in app/Models/Arbeitsgang.php
+No syntax errors detected in app/Models/Pruefpunkt.php
+No syntax errors detected in app/Models/Benutzer.php
+No syntax errors detected in app/Models/Artikel.php
+No syntax errors detected in app/Models/Arbeitsplatz.php
+No syntax errors detected in app/Models/Unterbrechung.php
+No syntax errors detected in app/Models/Pruefmerkmal.php
+No syntax errors detected in app/Models/Fertigungsauftrag.php
+No syntax errors detected in app/Models/ArbeitsplanPosition.php
+No syntax errors detected in app/Models/ArbeitsplanAenderung.php
+No syntax errors detected in app/Models/Zeitbuchung.php
+No syntax errors detected in app/Models/AuftragZertifikat.php
+No syntax errors detected in app/Models/Zertifikatsart.php
+No syntax errors detected in app/Models/Unterbrechungsgrund.php
+No syntax errors detected in app/Livewire/Auswertung.php
+No syntax errors detected in app/Livewire/Benutzerverwaltung.php
+No syntax errors detected in app/Livewire/Hallenansicht.php
+No syntax errors detected in app/Livewire/Auftraege.php
+No syntax errors detected in app/Livewire/Terminal.php
+No syntax errors detected in app/Livewire/AuftragDetail.php
+No syntax errors detected in app/Livewire/Arbeitsplaetze.php
+No syntax errors detected in app/Livewire/AuftragAnlegen.php
+No syntax errors detected in app/Livewire/Zertifikatsvorlagen.php
+No syntax errors detected in app/Livewire/AktiverArbeitsauftrag.php
+No syntax errors detected in app/Livewire/Werkszertifikate.php
+No syntax errors detected in app/Livewire/Arbeitsplaene.php
+No syntax errors detected in app/Livewire/Nachkalkulation.php
+No syntax errors detected in app/Livewire/Messung.php
+No syntax errors detected in app/Livewire/MeisterStartseite.php
+No syntax errors detected in app/Livewire/Concerns/BrauchtRecht.php
+No syntax errors detected in app/Support/SqlSkript.php
+No syntax errors detected in app/Support/Kennzahlen.php
+No syntax errors detected in app/Support/Zertifikate.php
+No syntax errors detected in app/Http/Middleware/PruefeRecht.php
+No syntax errors detected in app/Http/Controllers/Controller.php
+No syntax errors detected in app/Http/Controllers/WerkszeugnisController.php
+No syntax errors detected in app/Http/Controllers/CsvExportController.php
+No syntax errors detected in app/Actions/Fertigung/Werkstatt.php
+No syntax errors detected in app/Actions/Fertigung/AuftragAendern.php
+No syntax errors detected in app/Actions/Fertigung/AuftragAnlegen.php
+No syntax errors detected in app/Actions/Fertigung/Buchungskorrektur.php
+No syntax errors detected in app/Actions/Fertigung/Statuswechsel.php
+No syntax errors detected in app/Actions/Fertigung/ArbeitsgangAendern.php
+No syntax errors detected in app/Actions/Fertigung/Fachfehler.php
+No syntax errors detected in app/Actions/Fertigung/SollzeitUebernehmen.php
+No syntax errors detected in app/Actions/Fertigung/Checkliste.php
+No syntax errors detected in app/helpers.php
+No syntax errors detected in routes/console.php
+No syntax errors detected in routes/web.php
+No syntax errors detected in config/fortify.php
+No syntax errors detected in config/auth.php
+No syntax errors detected in config/app.php
+No syntax errors detected in config/mail.php
+No syntax errors detected in config/fa.php
+No syntax errors detected in config/services.php
+No syntax errors detected in config/database.php
+No syntax errors detected in config/cache.php
+No syntax errors detected in config/session.php
+No syntax errors detected in config/queue.php
+No syntax errors detected in config/arbeitsgang_werker.php
+No syntax errors detected in config/logging.php
+No syntax errors detected in config/filesystems.php
+No syntax errors detected in database/migrations/2026_11_12_000002_add_messen_status.php
+No syntax errors detected in database/migrations/0001_01_01_000000_create_sessions_table.php
+No syntax errors detected in database/migrations/2026_11_12_000001_create_werker_zuordnungen_und_notizen.php
+No syntax errors detected in database/migrations/0001_01_01_000001_create_cache_table.php
+No syntax errors detected in database/migrations/2026_10_11_000002_create_sichten.php
+No syntax errors detected in database/migrations/0001_01_01_000002_create_jobs_table.php
+No syntax errors detected in database/migrations/2026_10_11_000001_create_fachtabellen.php
+No syntax errors detected in database/seeders/TestdatenSeeder.php
+No syntax errors detected in database/seeders/ArbeitsgangWerkerSeeder.php
+No syntax errors detected in database/seeders/DatabaseSeeder.php
+No syntax errors detected in tests/Unit/SqlSkriptTest.php
+No syntax errors detected in tests/Unit/SqlKommentarTest.php
+No syntax errors detected in tests/Tools/database_examples.php
+No syntax errors detected in tests/Feature/AnmeldungUndRechteTest.php
+No syntax errors detected in tests/Feature/ProjektregressionTest.php
+No syntax errors detected in tests/Feature/TerminalTest.php
+No syntax errors detected in tests/Feature/OrderBoundaryTest.php
+No syntax errors detected in tests/Feature/AuftragAnlegenTest.php
+No syntax errors detected in tests/Feature/ReleaseQualityTest.php
+No syntax errors detected in tests/Feature/ArbeitsvorbereitungTest.php
+No syntax errors detected in tests/Feature/AuftraegeFilterTest.php
+No syntax errors detected in tests/Feature/MeisterUndControllingTest.php
+No syntax errors detected in tests/Feature/MeisterStartseiteTest.php
+No syntax errors detected in tests/Feature/ArbeitsgangWerkerSeederTest.php
+No syntax errors detected in tests/Feature/DatenmodellTest.php
+No syntax errors detected in tests/Feature/ArbeitsplanBearbeitenTest.php
+No syntax errors detected in tests/TestCase.php
+
+  GET|HEAD  / ....................................... home › routes/web.php:26
+  GET|HEAD  arbeitsplaetze arbeitsplaetze › Livewire\Mechanisms › LivewirePag…
+  GET|HEAD  artikel arbeitsplaene › Livewire\Mechanisms › LivewirePageControl…
+  GET|HEAD  auftraege auftraege › Livewire\Mechanisms › LivewirePageController
+  GET|HEAD  auftraege/neu auftrag.anlegen › Livewire\Mechanisms › LivewirePag…
+  GET|HEAD  auftraege/{auftrag} auftrag › Livewire\Mechanisms › LivewirePageC…
+  GET|HEAD  auswertung auswertung › Livewire\Mechanisms › LivewirePageControl…
+  GET|HEAD  auswertung/{bereich}.csv . auswertung.export › CsvExportController
+  GET|HEAD  benutzer . benutzer › Livewire\Mechanisms › LivewirePageController
+  GET|HEAD  flux/editor.css Flux\AssetManager@editorCss › AssetManager@editor…
+  GET|HEAD  flux/editor.js Flux\AssetManager@editorJs › AssetManager@editorJs
+  GET|HEAD  flux/editor.min.js Flux\AssetManager@editorMinJs › AssetManager@e…
+  GET|HEAD  flux/flags/{country} __flux.flag › Flux\AssetManager@flag › Asset…
+  GET|HEAD  flux/flux.js ...... Flux\AssetManager@fluxJs › AssetManager@fluxJs
+  GET|HEAD  flux/flux.min.js Flux\AssetManager@fluxMinJs › AssetManager@fluxM…
+  GET|HEAD  flux/phone-utils.js Flux\AssetManager@phoneUtilsJs › AssetManager…
+  GET|HEAD  flux/phone.js ... Flux\AssetManager@phoneJs › AssetManager@phoneJs
+  GET|HEAD  flux/phone.min.js Flux\AssetManager@phoneMinJs › AssetManager@pho…
+  GET|HEAD  halle ....... halle › Livewire\Mechanisms › LivewirePageController
+  GET|HEAD  livewire-090e19f6/css/{component}.css vendor/livewire/livewire/sr…
+  GET|HEAD  livewire-090e19f6/css/{component}.global.css vendor/livewire/live…
+  GET|HEAD  livewire-090e19f6/js/{component}.js vendor/livewire/livewire/src/…
+  GET|HEAD  livewire-090e19f6/livewire.csp.min.js.map Livewire\Mechanisms › F…
+  GET|HEAD  livewire-090e19f6/livewire.js Livewire\Mechanisms › FrontendAsset…
+  GET|HEAD  livewire-090e19f6/livewire.min.js.map Livewire\Mechanisms › Front…
+  GET|HEAD  livewire-090e19f6/preview-file/{filename} livewire.preview-file  …
+  POST      livewire-090e19f6/update default-livewire.update › Livewire\Mecha…
+  POST      livewire-090e19f6/upload-file livewire.upload-file › Livewire\Fea…
+  GET|HEAD  login login › Laravel\Fortify › AuthenticatedSessionController@cr…
+  POST      login login.store › Laravel\Fortify › AuthenticatedSessionControl…
+  POST      logout logout › Laravel\Fortify › AuthenticatedSessionController@…
+  GET|HEAD  meister meister.startseite › Livewire\Mechanisms › LivewirePageCo…
+  GET|HEAD  nachkalkulation nachkalkulation › Livewire\Mechanisms › LivewireP…
+  GET|HEAD  storage/{path} storage.local › vendor/laravel/framework/src/Illum…
+  PUT       storage/{path} storage.local.upload › vendor/laravel/framework/sr…
+  GET|HEAD  up vendor/laravel/framework/src/Illuminate/Foundation/Configurati…
+  GET|HEAD  user/confirm-password password.confirm › Laravel\Fortify › Confir…
+  POST      user/confirm-password password.confirm.store › Laravel\Fortify › …
+  GET|HEAD  user/confirmed-password-status password.confirmation › Laravel\Fo…
+  GET|HEAD  werker ... terminal › Livewire\Mechanisms › LivewirePageController
+  GET|HEAD  werker/aktiv terminal.aktiv › Livewire\Mechanisms › LivewirePageC…
+  GET|HEAD  werker/messung/{arbeitsgang} terminal.messung › Livewire\Mechanis…
+  GET|HEAD  zertifikate zertifikate › Livewire\Mechanisms › LivewirePageContr…
+  GET|HEAD  zertifikate/{zertifikat} zertifikat.druck › WerkszeugnisController
+  GET|HEAD  zertifikatsvorlagen zertifikatsvorlagen › Livewire\Mechanisms › L…
+
+                                                           Showing [45] routes
+
+Note: Using configuration file /var/www/html/phpstan.neon.
+
+ [OK] No errors
+
+
+Exit 0

@@ -1,5 +1,8 @@
 # FA-Digital: Was wurde für Docker geändert?
 
+> Historischer Entwicklungsstand. Für V3 gelten die [Installationsanleitung](developer/INSTALLATION_GUIDE.md), der [Codebase Guide](developer/CODEBASE_GUIDE.md) und der [Prüfbericht](quality/TEST_REPORT.md).
+
+
 ## Warum der Wechsel?
 
 Das Team soll FA-Digital auf verschiedenen Rechnern möglichst gleich einrichten und entwickeln können. Mit XAMPP und separat installierten Werkzeugen können unterschiedliche PHP- oder Datenbankversionen zu Problemen führen. Docker stellt die benötigten Werkzeuge in einer gemeinsamen Konfiguration bereit. Jedes Teammitglied startet damit seine eigene lokale Umgebung und Datenbank – ohne XAMPP oder eine separate PHP- und Datenbankinstallation.

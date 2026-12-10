@@ -1,0 +1,4 @@
+Inventarvergleich dieses V3-Laufs. Je relativem Pfad Dateityp und SHA-256 der Bytes (Symlinkziel bei Links). Einschließlich .git, unversionierter Dateien und leerer Ordner. Zeitstempel und Berechtigungsbits sind nicht Teil der Prüfsumme.
+original FA-Digital-docker: vorher 679 6e33253a4671c25c47bfd38a1b331620a7d2ba379f2ad5bc47b8853db2dbf8c1; nachher 679 6e33253a4671c25c47bfd38a1b331620a7d2ba379f2ad5bc47b8853db2dbf8c1; Unterschiede 0.
+reference Module HAW: vorher 425 c66cd76b24bfa83b432125179ec9f5253510b1c8803281aa4fafccdb3439eb71; nachher 425 c66cd76b24bfa83b432125179ec9f5253510b1c8803281aa4fafccdb3439eb71; Unterschiede 0.
+previous FA-Digital-docker_Optimized_V2: vorher 337 ab305d1fd6cce3ae204b758f011c3f44edc41cd3fbce63e3a98209711cdca1c8; nachher 337 ab305d1fd6cce3ae204b758f011c3f44edc41cd3fbce63e3a98209711cdca1c8; Unterschiede 0.

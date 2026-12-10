@@ -1,0 +1,9 @@
+baseline PHPUnit 68/70, Chrome 27/28.
+optimized PHPUnit 70/70, Chrome 28/28.
+F001–F076 sind genau einmal und in derselben Reihenfolge in Baseline und Matrix enthalten.
+DV_KONZEPT.docx · ZIP und XML lesbar, 4 eingebettete Bilder.
+KI_KONZEPT.docx · ZIP und XML lesbar, 0 eingebettete Bilder.
+FACHKONZEPT.docx · ZIP und XML lesbar, 0 eingebettete Bilder.
+FA-Digital.pptx · 11 Folien, 10 Notizseiten, XML und ZIP lesbar.
+703 relative Markdown-Linkziele in README, AGENTS und docs/ auf vorhandene Dateien geprüft.
+Die erste Seite aller drei Word-Unterlagen und die Titelfolie der PowerPoint-Datei ließen sich mit macOS Quick Look darstellen. Stichprobe visuell gesichtet.

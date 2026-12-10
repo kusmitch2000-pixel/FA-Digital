@@ -1,0 +1,27 @@
+PHPUnit 12.5.36 by Sebastian Bergmann and contributors.
+
+Runtime:       PHP 8.4.27
+Configuration: /var/www/html/phpunit.xml
+
+F...........................................................F.... 65 / 70 ( 92%)
+.....                                                             70 / 70 (100%)
+
+Time: 00:07.314, Memory: 69.00 MB
+
+There were 2 failures:
+
+1) Tests\Unit\SqlKommentarTest::test_blockkommentar_trennt_benachbarte_sql_woerter
+Failed asserting that 'SELECT42' matches PCRE pattern "/^SELECT\s+42$/".
+
+/var/www/html/tests/Unit/SqlKommentarTest.php:12
+
+2) Tests\Feature\ReleaseQualityTest::test_login_error_is_associated_with_its_field
+Gerenderte Fehleransicht gekürzt. Fehlender Feldbezug: "aria-describedby="email-error"" [ASCII](length: 30).
+
+/var/www/html/vendor/laravel/framework/src/Illuminate/Testing/TestView.php:136
+/var/www/html/tests/Feature/ReleaseQualityTest.php:20
+
+FAILURES!
+Tests: 70, Assertions: 688, Failures: 2.
+
+Exit 1

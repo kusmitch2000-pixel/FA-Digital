@@ -1,0 +1,2 @@
+PASS assets 10 Manifest-Einträge, /login, /up und CSS
+Exit 0

@@ -1,0 +1,2 @@
+PASS assets Login, Health, CSS und 10 Einträge aus Vite-Manifest per HTTP 200.
+Exit 0

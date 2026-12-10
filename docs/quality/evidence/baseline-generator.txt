@@ -1,0 +1,2 @@
+PASS generator SQL-Generator bytegleich zur eingecheckten Datei; JS-Syntax aller Prototyp- und Laravel-Einstiege geprüft.
+Exit 0

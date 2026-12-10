@@ -1,5 +1,8 @@
 # Docker-Migration
 
+> Historischer Entwicklungsstand. Für V3 gelten die [Installationsanleitung](developer/INSTALLATION_GUIDE.md), der [Codebase Guide](developer/CODEBASE_GUIDE.md) und der [Prüfbericht](quality/TEST_REPORT.md).
+
+
 ## Ausgangslage und Ziel
 
 Grundlage ist GitHub-`main` bei `9445730a3a8c14d5bc9e42659d746db8acc4688d`. Die lokale Referenz liegt unter `~/Desktop/Master Studium/Semester 4/FA-Digital`, Branch `laravel`, Commit `f9b9eaf`; sie wurde nicht verändert. Der lokale Stand enthält eine ältere Laravel-Anwendung und ein anderes Datenmodell. Der GitHub-Stand enthält die neuere Anwendung und bereits eine Weiterentwicklung der lokalen Docker-Konfiguration. Der Git-Status der Referenz war sauber; ignorierte lokale Dateien wurden nicht überschrieben.

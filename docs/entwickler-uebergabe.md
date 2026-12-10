@@ -1,5 +1,8 @@
 # Technische Übergabe: Docker, Werker und Messung
 
+> Historischer Entwicklungsstand. Für V3 gelten die [Installationsanleitung](developer/INSTALLATION_GUIDE.md), der [Codebase Guide](developer/CODEBASE_GUIDE.md) und der [Prüfbericht](quality/TEST_REPORT.md).
+
+
 Dieses Dokument gibt Teammitgliedern und ihren Entwicklungswerkzeugen einen Einstieg in den Stand des Pull Requests. Die Bedienung steht in der [Docker-Team-Anleitung](docker-team-guide.md) und der [Werker-Anleitung](werker-terminal.md).
 
 ## Einstieg

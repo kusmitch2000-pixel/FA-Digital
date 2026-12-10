@@ -1,0 +1,83 @@
+ Image fa-master-v3-app Building
+#1 [internal] load local bake definitions
+#1 reading from stdin 560B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 812B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/php:8.4-apache-bookworm
+#3 DONE 0.0s
+
+#4 [internal] load metadata for docker.io/library/composer:2
+#4 DONE 0.9s
+
+#5 [internal] load .dockerignore
+#5 transferring context: 293B done
+#5 DONE 0.0s
+
+#6 FROM docker.io/library/composer:2@sha256:faffbcaa22e8687143d4d26d474105f78a9ab13cd2835e3292b52d2768d75e50
+#6 resolve docker.io/library/composer:2@sha256:faffbcaa22e8687143d4d26d474105f78a9ab13cd2835e3292b52d2768d75e50 0.0s done
+#6 DONE 0.0s
+
+#7 [stage-0 1/9] FROM docker.io/library/php:8.4-apache-bookworm@sha256:5d55c49594dd833e2e4ff677b65f7d8ff48817f443a60691d9b2b382413bba42
+#7 resolve docker.io/library/php:8.4-apache-bookworm@sha256:5d55c49594dd833e2e4ff677b65f7d8ff48817f443a60691d9b2b382413bba42 0.0s done
+#7 DONE 0.0s
+
+#8 [internal] load build context
+#8 transferring context: 8.83kB 0.0s done
+#8 DONE 0.0s
+
+#9 [stage-0 7/9] COPY docker/apache-laravel.conf /etc/apache2/conf-available/laravel.conf
+#9 CACHED
+
+#10 [stage-0 2/9] RUN apt-get update     && apt-get install -y --no-install-recommends libicu-dev libonig-dev libzip-dev unzip git     && docker-php-ext-install -j"$(nproc)" bcmath intl mbstring pdo_mysql zip opcache     && rm -rf /var/lib/apt/lists/*
+#10 CACHED
+
+#11 [stage-0 5/9] COPY . .
+#11 CACHED
+
+#12 [stage-0 6/9] RUN composer install --no-scripts --no-interaction --prefer-dist     && a2enmod rewrite     && sed -ri 's!/var/www/html!/var/www/html/public!g' /etc/apache2/sites-available/000-default.conf
+#12 CACHED
+
+#13 [stage-0 4/9] WORKDIR /var/www/html
+#13 CACHED
+
+#14 [stage-0 8/9] COPY docker/entrypoint.sh /usr/local/bin/fa-entrypoint
+#14 CACHED
+
+#15 [stage-0 3/9] COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+#15 CACHED
+
+#16 [stage-0 9/9] RUN chmod +x /usr/local/bin/fa-entrypoint && a2enconf laravel
+#16 CACHED
+
+#17 exporting to image
+#17 exporting layers done
+#17 exporting manifest sha256:456b41063d30110b165e1b17d116d98da7259979debfb515859c4ede0ac4a61c done
+#17 exporting config sha256:1def65692af81fb439c6569f639b2149df418f8cdb72248f16131185fc4fae1b done
+#17 exporting attestation manifest sha256:f1c9fbc108a1209dfa0f920716886cb0f14eaba69a5a007b6a0f7bb80c155305 done
+#17 exporting manifest list sha256:87345c578c65636b4ebd54426fb879427d48e4dc62011f105d5512c218e335b4 done
+#17 naming to docker.io/library/fa-master-v3-app:latest done
+#17 unpacking to docker.io/library/fa-master-v3-app:latest done
+#17 DONE 0.1s
+
+#18 resolving provenance for metadata file
+#18 DONE 0.0s
+ Image fa-master-v3-app Built
+ Container fa-master-v3-db-1 Running
+ Container fa-master-v3-app-1 Recreate
+ Container fa-master-v3-app-1 Recreated
+ Container fa-master-v3-db-1 Waiting
+ Container fa-master-v3-db-1 Healthy
+ Container fa-master-v3-app-1 Starting
+ Container fa-master-v3-app-1 Started
+ Container fa-master-v3-db-1 Waiting
+ Container fa-master-v3-app-1 Waiting
+ Container fa-master-v3-app-1 Healthy
+ Container fa-master-v3-db-1 Healthy
+NAME                 IMAGE              COMMAND                  SERVICE   CREATED         STATUS                  PORTS
+fa-master-v3-app-1   fa-master-v3-app   "fa-entrypoint"          app       2 seconds ago   Up Less than a second   127.0.0.1:18330->80/tcp
+fa-master-v3-db-1    mariadb:11.8       "docker-entrypoint.s…"   db        3 hours ago     Up 3 hours (healthy)    3306/tcp
+GET /login 200

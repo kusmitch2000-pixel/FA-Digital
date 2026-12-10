@@ -1,0 +1,5 @@
+PHPUnit 12.5.36 by Sebastian Bergmann and contributors.
+1) Tests\Feature\ReleaseQualityTest::test_login_error_is_associated_with_its_field
+FAILURES!
+Tests: 68, Assertions: 673, Failures: 1.
+Exit 1

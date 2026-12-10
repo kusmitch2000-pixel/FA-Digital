@@ -1,0 +1,22 @@
+PHPUnit 12.5.36 by Sebastian Bergmann and contributors.
+
+Runtime:       PHP 8.4.27
+Configuration: /var/www/html/phpunit.xml
+
+E                                                                   1 / 1 (100%)
+
+Time: 00:00.078, Memory: 44.50 MB
+
+There was 1 error:
+
+1) Tests\Feature\DatenmodellTest::test_alle_tabellen_und_sichten_aus_den_sql_skripten_sind_da
+RuntimeException: Test abgebrochen: eigene MariaDB-Datenbank fa_digital_test erforderlich.
+
+/var/www/html/tests/TestCase.php:23
+/var/www/html/vendor/laravel/framework/src/Illuminate/Foundation/Testing/Concerns/InteractsWithTestCaseLifecycle.php:106
+/var/www/html/vendor/laravel/framework/src/Illuminate/Foundation/Testing/TestCase.php:71
+
+ERRORS!
+Tests: 1, Assertions: 0, Errors: 1.
+
+Exit 2
