@@ -1,6 +1,6 @@
 # Wiederholung der technischen Prüfungen
 
-Alle Namen sind lokal. Eine Neuerstellung des Originals für den Vergleich ist nur in einem neuen temporären Arbeitsverzeichnis vorgesehen. Ein Archiv aus dem eigenen V3-Basiscommit enthält den identischen geschützten Quellstand und benötigt keinen Zugriff auf die Originaldateien.
+Alle Namen sind lokal. Eine Neuerstellung des Originals für den Vergleich ist nur in einem neuen temporären Arbeitsverzeichnis vorgesehen. Ein Archiv des ursprünglichen GitHub-Commits enthält den identischen geschützten Quellstand und benötigt keinen Zugriff auf die Originaldateien.
 
 ## Isolierte Baseline
 
@@ -9,7 +9,7 @@ Diese Befehle in Bash oder Zsh im **V3-Projektstamm** ausführen. Die temporäre
 ```sh
 release_dir="$PWD"
 baseline_dir=$(mktemp -d)
-git archive 35cf95b | tar -x -C "$baseline_dir"
+git archive 65b12e40b109ab5b806f2e93fd78d3d65b0f61c3 | tar -x -C "$baseline_dir"
 cd "$baseline_dir/laravel"
 cp .env.example .env
 export APP_PORT=18331 DB_DATABASE=fa_digital_test

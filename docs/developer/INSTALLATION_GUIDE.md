@@ -6,7 +6,12 @@ Git und ein laufender Docker-Dienst mit aktuellem Compose-Plugin. Die Testdatei 
 
 ## Erste Einrichtung
 
-Die vollständige unabhängige Projektkopie öffnen. Diese Fassung hat ein lokales Git-Repository. Ein Klon der alten GitHub-Version enthält V3 erst nach einer ausdrücklich freigegebenen Veröffentlichung. Im Stamm dieser Fassung beginnen.
+Wer V3 schon hat, öffnet den eigenen Projektordner. Für einen neuen Checkout den Branch des Pull Requests klonen und anschließend im neu angelegten Ordner beginnen.
+
+```sh
+git clone --branch optimized-v3 https://github.com/kusmitch2000-pixel/FA-Digital.git FA-Digital-docker_Optimized_V3
+cd FA-Digital-docker_Optimized_V3
+```
 
 ```sh
 cd laravel
