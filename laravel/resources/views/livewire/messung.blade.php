@@ -9,7 +9,7 @@
         </div>
     </div>
     <section class="karte">
-        <p>Erfassen und speichern Sie alle Prüfpunkte. Der Auftrag bleibt bis zum Abschluss der Messung offen. Abweichungen werden dokumentiert; die Freigabe des Werkszertifikats erfolgt anschließend durch den Meister.</p>
+        <p>Erfassen und speichern Sie alle Prüfpunkte. Der Auftrag bleibt bis zum Abschluss der Messung offen. Abweichungen werden dokumentiert. Der Meister gibt das Werkszertifikat nur frei, wenn alle Prüfpunkte in Ordnung sind. Nach einer Nacharbeit deshalb vor dem Abschluss erneut messen.</p>
         @error('aktion')<div class="hinweis fehler" role="alert">{{ $message }}</div>@enderror
         @if ($arbeitsgang->pruefpunkte->isEmpty())
             <p class="hinweis fehler">Für diesen Arbeitsgang sind keine Prüfpunkte hinterlegt. Bitte wenden Sie sich an die Arbeitsvorbereitung.</p>

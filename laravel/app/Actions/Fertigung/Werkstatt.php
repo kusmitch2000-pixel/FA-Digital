@@ -221,9 +221,8 @@ class Werkstatt
 
             $mitZertifikat = $arbeitsgang->auftrag->zertifikate()->exists();
             $offen = $arbeitsgang->pruefpunkte()->where('ergebnis', 'offen')->count();
-            $messungErforderlich = $mitZertifikat && (
-                $arbeitsgang->pruefpunkte()->exists() || ! DB::table('pruefpunkt')->join('arbeitsgang', 'arbeitsgang.id', '=', 'pruefpunkt.arbeitsgang_id')->where('arbeitsgang.fertigungsauftrag_id', $arbeitsgang->auftrag->id)->exists()
-            );
+            // Gemessen wird nur, wo es Prüfpunkte gibt. Eine Werksbescheinigung 2.1 hat zum Beispiel keine.
+            $messungErforderlich = $mitZertifikat && $arbeitsgang->pruefpunkte()->exists();
 
             if (! $mitZertifikat && $offen > 0) {
                 Fachfehler::melden("Die Checkliste ist noch nicht fertig: {$offen} ".($offen === 1 ? 'Prüfpunkt ist' : 'Prüfpunkte sind').' offen.');

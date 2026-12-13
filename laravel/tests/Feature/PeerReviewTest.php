@@ -9,6 +9,7 @@ use App\Livewire\Arbeitsplaene;
 use App\Livewire\Arbeitsplaetze;
 use App\Livewire\Auftraege;
 use App\Livewire\AuftragDetail;
+use App\Livewire\Benutzerverwaltung;
 use App\Livewire\Zertifikatsvorlagen;
 use App\Models\Arbeitsplatz;
 use App\Models\Artikel;
@@ -129,6 +130,25 @@ class PeerReviewTest extends TestCase
         // Befund 16: Der Browser kann die ID im Formular nicht auf ein DIN-Zertifikat umbiegen
         $this->expectException(CannotUpdateLockedPropertyException::class);
         Livewire::test(Zertifikatsvorlagen::class)->set('bearbeitetId', DB::table('zertifikatsart')->where('kuerzel', '3.1')->value('id'));
+    }
+
+    /** Testbericht, Anwendungsfall 12: Name, E-Mail, Personalnummer und Rolle lassen sich ändern */
+    public function test_admin_aendert_einen_benutzer(): void
+    {
+        $admin = Benutzer::where('rolle', 'admin')->firstOrFail();
+        $this->actingAs($admin);
+        $werker = Benutzer::where('rolle', 'werker')->firstOrFail();
+
+        Livewire::test(Benutzerverwaltung::class)
+            ->call('bearbeiten', $werker->id)->assertSet('email', $werker->email)
+            ->set('nachname', 'Neumann')->set('rolle', 'meister')->call('speichern')->assertHasNoErrors()->assertSee('gespeichert')
+            // Eine E-Mail, die schon ein anderer hat, wird abgelehnt
+            ->call('bearbeiten', $werker->id)->set('email', $admin->email)->call('speichern')->assertHasErrors('email')
+            // Die eigene Rolle bleibt, sonst sperrt sich der Admin aus
+            ->call('bearbeiten', $admin->id)->set('rolle', 'werker')->call('speichern')->assertHasErrors('rolle');
+
+        $this->assertSame(['Neumann', 'meister'], [$werker->fresh()->nachname, $werker->fresh()->rolle]);
+        $this->assertSame('admin', $admin->fresh()->rolle);
     }
 
     public function test_werkszeugnis_und_csv(): void

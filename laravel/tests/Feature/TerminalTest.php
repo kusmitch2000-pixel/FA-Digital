@@ -324,7 +324,8 @@ class TerminalTest extends TestCase
         $this->assertNotNull($laenge->fresh()->geprueft_am);
     }
 
-    public function test_zertifikatsauftrag_ohne_pruefpunkte_bleibt_offen(): void
+    /** Code-Review, Befund 2: Ohne Prüfpunkte gibt es nichts zu messen, der Auftrag hängt nicht auf „Messen“ */
+    public function test_zertifikatsauftrag_ohne_pruefpunkte_wird_ohne_messung_fertig(): void
     {
         $auftrag = $this->zweiterAuftrag();
         $auftrag->zertifikate()->create(['zertifikatsart_id' => DB::table('zertifikatsart')->where('kuerzel', '2.2')->value('id')]);
@@ -334,9 +335,8 @@ class TerminalTest extends TestCase
         $this->actingAs($werker);
         Livewire::test(Terminal::class)->call('starten', $ag->id, 'bearbeiten')->assertRedirect(route('terminal.aktiv'));
         Livewire::test(AktiverArbeitsauftrag::class)->set('gutmenge', 3)->call('fertigMelden')->assertHasNoErrors();
-        $this->assertSame('messen', $auftrag->fresh()->status);
-        Livewire::test(Messung::class, ['arbeitsgang' => $ag->id])->call('abschliessen')->assertHasErrors('aktion');
-        $this->assertSame('messen', $auftrag->fresh()->status);
+        $this->assertSame('erledigt', $ag->fresh()->status);
+        $this->assertSame('fertig', $auftrag->fresh()->status);
     }
 
     public function test_zertifikatsauftrag_wird_nach_letzter_messung_fertig_aber_nicht_automatisch_freigegeben(): void
