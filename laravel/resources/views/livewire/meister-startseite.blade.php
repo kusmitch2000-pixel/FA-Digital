@@ -1,4 +1,5 @@
 <div wire:poll.30s>
+    @include('layouts.status')
     <div class="seitenkopf">
         <div>
             <h1>Startseite</h1>

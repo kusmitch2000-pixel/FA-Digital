@@ -56,6 +56,9 @@ class Werkstatt
                 });
             }
 
+            // Zeile des Arbeitsplatzes sperren, damit zwei gleichzeitige Starts ihn nicht doppelt belegen
+            DB::table('arbeitsplatz')->where('id', $arbeitsgang->arbeitsplatz_id)->lockForUpdate()->first();
+
             $platzBelegt = Arbeitsgang::where('arbeitsplatz_id', $arbeitsgang->arbeitsplatz_id)
                 ->whereIn('status', ['laeuft', 'unterbrochen'])
                 ->exists();
@@ -105,7 +108,7 @@ class Werkstatt
                 'benutzer_id' => $werker->id,
                 'unterbrechungsgrund_id' => $grund->id,
                 'beginn' => $ende,
-                'bemerkung' => $bemerkung ?: null,
+                'bemerkung' => $this->kurz($bemerkung),
             ]);
 
             $buchung->arbeitsgang->update(['status' => 'unterbrochen']);
@@ -123,7 +126,7 @@ class Werkstatt
             $unterbrechung->update(['ende' => $ende]);
 
             $arbeitsgang = Arbeitsgang::findOrFail($unterbrechung->arbeitsgang_id);
-            $taetigkeit = $arbeitsgang->zeitbuchungen()->where('gueltig', true)->reorder()->orderByDesc('id')->value('taetigkeit') ?? 'bearbeiten';
+            $taetigkeit = $arbeitsgang->zeitbuchungen()->where('gueltig', true)->where('benutzer_id', $werker->id)->reorder()->orderByDesc('beginn')->orderByDesc('id')->value('taetigkeit') ?? 'bearbeiten';
 
             $this->buchungBeginnen($arbeitsgang, $werker, $taetigkeit, $ende);
             $arbeitsgang->update(['status' => 'laeuft']);
@@ -203,7 +206,7 @@ class Werkstatt
         $pruefpunkt->update([
             'istwert' => $wert,
             'ergebnis' => $ergebnis,
-            'bemerkung' => $bemerkung ?: null,
+            'bemerkung' => $this->kurz($bemerkung),
             'geprueft_von' => $werker->id,
             'geprueft_am' => now(),
         ]);
@@ -218,9 +221,8 @@ class Werkstatt
 
             $mitZertifikat = $arbeitsgang->auftrag->zertifikate()->exists();
             $offen = $arbeitsgang->pruefpunkte()->where('ergebnis', 'offen')->count();
-            $messungErforderlich = $mitZertifikat && (
-                $arbeitsgang->pruefpunkte()->exists() || ! DB::table('pruefpunkt')->join('arbeitsgang', 'arbeitsgang.id', '=', 'pruefpunkt.arbeitsgang_id')->where('arbeitsgang.fertigungsauftrag_id', $arbeitsgang->auftrag->id)->exists()
-            );
+            // Gemessen wird nur, wo es Prüfpunkte gibt. Eine Werksbescheinigung 2.1 hat zum Beispiel keine.
+            $messungErforderlich = $mitZertifikat && $arbeitsgang->pruefpunkte()->exists();
 
             if (! $mitZertifikat && $offen > 0) {
                 Fachfehler::melden("Die Checkliste ist noch nicht fertig: {$offen} ".($offen === 1 ? 'Prüfpunkt ist' : 'Prüfpunkte sind').' offen.');
@@ -234,12 +236,18 @@ class Werkstatt
                 Fachfehler::melden("Gutmenge und Ausschuss zusammen sind größer als die Auftragsmenge ({$arbeitsgang->auftrag->menge} Stück).", 'gutmenge');
             }
 
+            $hoechstens = $this->hoechsteGutmenge($arbeitsgang);
+
+            if ($gutmenge > $hoechstens) {
+                Fachfehler::melden("Der vorherige Arbeitsgang hat nur {$hoechstens} Gutteile gemeldet.", 'gutmenge');
+            }
+
             $ende = $this->buchungBeenden($buchung, now());
 
             if ($messungErforderlich) {
                 $arbeitsgang->update([
                     'status' => 'messen', 'gutmenge' => $gutmenge, 'ausschuss' => $ausschuss,
-                    'fertig_gemeldet_von' => $werker->id, 'bemerkung' => $bemerkung ?: null,
+                    'fertig_gemeldet_von' => $werker->id, 'bemerkung' => $this->kurz($bemerkung),
                 ]);
                 if (! $arbeitsgang->auftrag->arbeitsgaenge()->whereNotIn('status', ['messen', 'erledigt'])->exists()) {
                     $arbeitsgang->auftrag->update(['status' => 'messen']);
@@ -254,7 +262,7 @@ class Werkstatt
                 'ausschuss' => $ausschuss,
                 'fertig_gemeldet_von' => $werker->id,
                 'fertig_gemeldet_am' => $ende,
-                'bemerkung' => $bemerkung ?: null,
+                'bemerkung' => $this->kurz($bemerkung),
             ]);
 
             // Letzter Arbeitsgang erledigt: Auftrag ist fertig und geht in die Nachkalkulation
@@ -262,6 +270,19 @@ class Werkstatt
                 $arbeitsgang->auftrag->update(['status' => 'fertig', 'abgeschlossen_von' => $werker->id, 'abgeschlossen_am' => $ende]);
             }
         });
+    }
+
+    /** Mehr Gutteile, als der vorherige Arbeitsgang gemeldet hat, kann es nicht geben. Beim ersten Arbeitsgang gilt die Auftragsmenge. */
+    public function hoechsteGutmenge(Arbeitsgang $arbeitsgang): int
+    {
+        return $arbeitsgang->auftrag->arbeitsgaenge()->where('ag_nummer', '<', $arbeitsgang->ag_nummer)->reorder()->orderByDesc('ag_nummer')->value('gutmenge')
+            ?? $arbeitsgang->auftrag->menge;
+    }
+
+    /** Die Spalten für Bemerkungen fassen 255 Zeichen */
+    private function kurz(?string $bemerkung): ?string
+    {
+        return mb_substr(trim((string) $bemerkung), 0, 255) ?: null;
     }
 
     private function laufendeBuchung(Benutzer $werker): Zeitbuchung

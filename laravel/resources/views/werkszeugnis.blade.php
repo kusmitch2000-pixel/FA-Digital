@@ -3,7 +3,8 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Werkszeugnis {{ $zertifikat->zertifikatsart->kuerzel }} {{ $zertifikat->auftrag->auftragsnummer }} – FA-Digital</title>
+    {{-- Der Browser schlägt beim Speichern als PDF den Seitentitel als Dateinamen vor --}}
+    <title>{{ $zertifikat->dateiname ? pathinfo($zertifikat->dateiname, PATHINFO_FILENAME) : 'Entwurf '.$zertifikat->zertifikatsart->kuerzel.' '.$zertifikat->auftrag->auftragsnummer }}</title>
     <link rel="stylesheet" href="{{ asset('css/production.css') }}">
 </head>
 <body class="druckseite">
@@ -21,14 +22,17 @@
         </div>
     @endif
 
-    <h1>Werkszeugnis {{ $zertifikat->zertifikatsart->kuerzel }}</h1>
-    <p class="leise">{{ $zertifikat->zertifikatsart->bezeichnung }} nach DIN EN 10204. {{ $zertifikat->zertifikatsart->beschreibung }}</p>
+    {{-- Nur 2.1, 2.2 und 3.1 sind Zertifikate nach DIN EN 10204. Eigene Prüfprotokolle tragen den Normzusatz nicht. --}}
+    @php($norm = \App\Support\Zertifikate::istNorm($zertifikat->zertifikatsart))
+    <h1>{{ $norm ? 'Werkszeugnis' : 'Prüfprotokoll' }} {{ $zertifikat->zertifikatsart->kuerzel }}</h1>
+    <p class="leise">{{ $zertifikat->zertifikatsart->bezeichnung }}{{ $norm ? ' nach DIN EN 10204' : '' }}. {{ $zertifikat->zertifikatsart->beschreibung }}</p>
 
     <dl class="kopfdaten">
         <dt>Auftrag</dt><dd>{{ $zertifikat->auftrag->auftragsnummer }}</dd>
         <dt>Kunde</dt><dd>{{ $zertifikat->auftrag->kunde ?? '–' }}</dd>
         <dt>Artikel</dt><dd>{{ $zertifikat->auftrag->artikel->artikelnummer }} {{ $zertifikat->auftrag->artikel->bezeichnung }}</dd>
         <dt>Menge</dt><dd>{{ $zertifikat->auftrag->menge }} Stück</dd>
+        @if (($gut = $zertifikat->auftrag->arbeitsgaenge->last()?->gutmenge) !== null)<dt>Gutteile</dt><dd>{{ $gut }} Stück</dd>@endif
         <dt>Fertig gemeldet</dt><dd>{{ zeitpunkt($zertifikat->auftrag->abgeschlossen_am) }}</dd>
     </dl>
 

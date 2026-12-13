@@ -3,6 +3,8 @@
 namespace Tests\Feature;
 
 use App\Actions\Fertigung\AuftragAnlegen;
+use App\Actions\Fertigung\Buchungskorrektur;
+use App\Actions\Fertigung\Werkstatt;
 use App\Livewire\AktiverArbeitsauftrag;
 use App\Livewire\AuftragDetail;
 use App\Livewire\Hallenansicht;
@@ -69,7 +71,7 @@ class TerminalTest extends TestCase
         $this->travelTo(now()->startOfMinute());
 
         $terminal = Livewire::test(Terminal::class)->set('arbeitsplatz', 'AP-60');
-        $terminal->assertSee('Meine Arbeitsauftragsvorlauf')->assertSee('T-100 Testteil')
+        $terminal->assertSee('Mein Arbeitsauftragsvorlauf')->assertSee('T-100 Testteil')
             ->call('starten', $messen->id, 'ruesten')->assertHasNoErrors()->assertRedirect(route('terminal.aktiv'));
         $terminal = Livewire::test(AktiverArbeitsauftrag::class);
 
@@ -133,11 +135,11 @@ class TerminalTest extends TestCase
         $werker = $this->freierWerker();
         DB::table('arbeitsgang_zuordnung')->insert(['arbeitsgang_id' => $ag->id, 'benutzer_id' => $werker->id]);
         $this->actingAs($werker);
-        $this->get(route('terminal'))->assertOk()->assertSee('Meine Arbeitsauftragsvorlauf')->assertDontSee('Notizen zum Arbeitsgang');
-        $this->get(route('terminal.aktiv'))->assertOk()->assertSee('keinen aktiven Arbeitsauftrag')->assertDontSee('Meine Arbeitsauftragsvorlauf');
+        $this->get(route('terminal'))->assertOk()->assertSee('Mein Arbeitsauftragsvorlauf')->assertDontSee('Notizen zum Arbeitsgang');
+        $this->get(route('terminal.aktiv'))->assertOk()->assertSee('keinen aktiven Arbeitsauftrag')->assertDontSee('Mein Arbeitsauftragsvorlauf');
         Livewire::test(Terminal::class)->call('starten', $ag->id, 'bearbeiten')->assertRedirect(route('terminal.aktiv'));
         $this->get(route('terminal'))->assertOk()->assertSee('Aktiven Arbeitsauftrag öffnen')->assertDontSee('Notizen zum Arbeitsgang');
-        $this->get(route('terminal.aktiv'))->assertOk()->assertSee('Aktiver Arbeitsauftrag')->assertSee('Notizen zum Arbeitsgang')->assertDontSee('Meine Arbeitsauftragsvorlauf');
+        $this->get(route('terminal.aktiv'))->assertOk()->assertSee('Aktiver Arbeitsauftrag')->assertSee('Notizen zum Arbeitsgang')->assertDontSee('Mein Arbeitsauftragsvorlauf');
         $this->actingAs($this->freierWerker('1096'));
         $this->get(route('terminal.aktiv'))->assertOk()->assertSee('keinen aktiven Arbeitsauftrag')->assertDontSee($auftrag->auftragsnummer);
     }
@@ -217,6 +219,39 @@ class TerminalTest extends TestCase
         // n. i. O. blockiert die Fertigmeldung nicht, aber später die Freigabe des Werkszertifikats
         $terminal->set('gutmenge', 4)->set('ausschuss', 1)->call('fertigMelden')->assertHasNoErrors();
         $this->assertSame('erledigt', $messen->fresh()->status);
+
+        // Der nächste Arbeitsgang kann höchstens die 4 Gutteile des Vorgängers melden (Code-Review, Befund 9)
+        $montieren = $auftrag->arbeitsgaenge[1];
+        DB::table('arbeitsgang_zuordnung')->insert(['arbeitsgang_id' => $montieren->id, 'benutzer_id' => $werker->id]);
+        Livewire::test(Terminal::class)->call('starten', $montieren->id, 'bearbeiten');
+        Livewire::test(AktiverArbeitsauftrag::class)->assertSet('gutmenge', 4)
+            ->set('gutmenge', 5)->call('fertigMelden')->assertHasErrors('gutmenge')
+            ->set('gutmenge', 4)->call('fertigMelden')->assertHasNoErrors();
+    }
+
+    /** Code-Review, Befund 4: Eine Korrektur bekommt die höchste ID, bestimmt aber nicht die Tätigkeit beim Fortsetzen */
+    public function test_fortsetzen_nimmt_nach_einer_korrektur_die_unterbrochene_taetigkeit(): void
+    {
+        $auftrag = $this->auftragAnFreienPlaetzen();
+        $ag = $auftrag->arbeitsgaenge[0];
+        $werker = $this->freierWerker();
+        DB::table('arbeitsgang_zuordnung')->insert(['arbeitsgang_id' => $ag->id, 'benutzer_id' => $werker->id]);
+        $werkstatt = app(Werkstatt::class);
+
+        $this->travelTo(now()->subHours(2)->startOfMinute());
+        $werkstatt->starten($werker, $ag->id, 'ruesten');
+        $this->travel(30)->minutes();
+        $werkstatt->taetigkeitWechseln($werker, 'bearbeiten');
+        $this->travel(30)->minutes();
+        $werkstatt->unterbrechen($werker, DB::table('unterbrechungsgrund')->where('aktiv', true)->value('id'));
+        $this->travelBack();
+
+        $ruesten = $ag->zeitbuchungen()->where('taetigkeit', 'ruesten')->firstOrFail();
+        app(Buchungskorrektur::class)->korrigieren($this->benutzer('1002'), $ruesten->id, 'ruesten',
+            $ruesten->beginn->format('Y-m-d\TH:i'), $ruesten->beginn->addMinutes(20)->format('Y-m-d\TH:i'), 'Rüsten war kürzer');
+
+        $werkstatt->fortsetzen($werker);
+        $this->assertSame('bearbeiten', $ag->zeitbuchungen()->whereNull('ende')->value('taetigkeit'));
     }
 
     public function test_zuordnung_schuetzt_arbeitsgang_und_notizen_sind_sichtbar(): void
@@ -289,7 +324,8 @@ class TerminalTest extends TestCase
         $this->assertNotNull($laenge->fresh()->geprueft_am);
     }
 
-    public function test_zertifikatsauftrag_ohne_pruefpunkte_bleibt_offen(): void
+    /** Code-Review, Befund 2: Ohne Prüfpunkte gibt es nichts zu messen, der Auftrag hängt nicht auf „Messen“ */
+    public function test_zertifikatsauftrag_ohne_pruefpunkte_wird_ohne_messung_fertig(): void
     {
         $auftrag = $this->zweiterAuftrag();
         $auftrag->zertifikate()->create(['zertifikatsart_id' => DB::table('zertifikatsart')->where('kuerzel', '2.2')->value('id')]);
@@ -299,9 +335,8 @@ class TerminalTest extends TestCase
         $this->actingAs($werker);
         Livewire::test(Terminal::class)->call('starten', $ag->id, 'bearbeiten')->assertRedirect(route('terminal.aktiv'));
         Livewire::test(AktiverArbeitsauftrag::class)->set('gutmenge', 3)->call('fertigMelden')->assertHasNoErrors();
-        $this->assertSame('messen', $auftrag->fresh()->status);
-        Livewire::test(Messung::class, ['arbeitsgang' => $ag->id])->call('abschliessen')->assertHasErrors('aktion');
-        $this->assertSame('messen', $auftrag->fresh()->status);
+        $this->assertSame('erledigt', $ag->fresh()->status);
+        $this->assertSame('fertig', $auftrag->fresh()->status);
     }
 
     public function test_zertifikatsauftrag_wird_nach_letzter_messung_fertig_aber_nicht_automatisch_freigegeben(): void

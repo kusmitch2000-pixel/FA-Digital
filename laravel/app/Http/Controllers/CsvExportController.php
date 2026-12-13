@@ -56,6 +56,11 @@ class CsvExportController extends Controller
     {
         $text = (string) $wert;
 
+        // Excel rechnet Text aus, der mit = + - @ beginnt. Ein Hochkomma verhindert das. Zahlen wie -5,9 bleiben.
+        if (preg_match('/^[=+\-@]/', $text) && ! is_numeric(str_replace(',', '.', $text))) {
+            $text = "'".$text;
+        }
+
         return preg_match('/[;"\r\n]/', $text) ? '"'.str_replace('"', '""', $text).'"' : $text;
     }
 }

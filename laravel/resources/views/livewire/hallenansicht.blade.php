@@ -1,4 +1,5 @@
 <div wire:poll.keep-alive.30s>
+    @include('layouts.status')
     <div class="seitenkopf">
         <div>
             <h1>Hallenansicht</h1>
@@ -12,7 +13,7 @@
     @php($zustaende = $plaetze->countBy('zustand'))
     <p class="kurzinfo">
         <span><strong>Arbeitsplätze:</strong> {{ $zustaende->get('belegt', 0) }} belegt · {{ $zustaende->get('unterbrochen', 0) }} unterbrochen · {{ $zustaende->get('frei', 0) }} frei</span>
-        <span><strong>Aufträge:</strong> <a href="{{ route('auftraege') }}">{{ $anzahl->get('angelegt', 0) }} angelegt · {{ $anzahl->get('freigegeben', 0) }} freigegeben · {{ $anzahl->get('in_arbeit', 0) }} in Arbeit · {{ $anzahl->get('fertig', 0) }} fertig</a></span>
+        <span><strong>Aufträge:</strong> <a href="{{ route('auftraege') }}">{{ $anzahl->get('angelegt', 0) }} angelegt · {{ $anzahl->get('freigegeben', 0) }} freigegeben · {{ $anzahl->get('in_arbeit', 0) }} in Arbeit · {{ $anzahl->get('messen', 0) }} Messen · {{ $anzahl->get('fertig', 0) }} fertig</a></span>
     </p>
 
     @if ($handlungsbedarf)

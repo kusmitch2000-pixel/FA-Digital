@@ -1,5 +1,6 @@
 {{-- Seite „Aufträge“. Die Logik dazu steht in app/Livewire/Auftraege.php. --}}
 <div>
+    @include('layouts.status')
     {{-- Überschrift, „+ Neuer Auftrag“ nur für Rollen mit dem Recht auftrag.anlegen --}}
     <div class="seitenkopf">
         <div>

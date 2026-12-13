@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>DV-Konzept FA-Digital</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm 18mm 16mm; }
+  body { font-family: "Segoe UI", Arial, sans-serif; font-size: 10pt; line-height: 1.45; color: #1d2733; margin: 0; }
+  h1 { color: #00305d; font-size: 22pt; margin: 0 0 2pt; }
+  h2 { color: #00305d; font-size: 14pt; margin: 18pt 0 6pt; border-bottom: 1.5pt solid #00305d; padding-bottom: 2pt; }
+  h3 { color: #00305d; font-size: 11pt; margin: 12pt 0 4pt; }
+  p { margin: 0 0 6pt; }
+  a { color: #0b5cad; text-decoration: none; }
+  .unter { color: #55606c; font-size: 11pt; margin-bottom: 10pt; }
+  .kasten { background: #e8eef7; border-left: 4pt solid #00305d; padding: 8pt 10pt; margin: 10pt 0; }
+  .kasten p { margin: 2pt 0; }
+  table { width: 100%; border-collapse: collapse; margin: 4pt 0 10pt; page-break-inside: auto; }
+  tr { page-break-inside: avoid; }
+  th { background: #e8eef7; text-align: left; font-weight: 600; }
+  th, td { border: 0.5pt solid #b9c4d0; padding: 3pt 5pt; vertical-align: top; }
+  code { font-family: Consolas, monospace; font-size: 9pt; background: #f4f6f9; padding: 0 2pt; }
+  .fluss { font-family: Consolas, monospace; font-size: 9pt; background: #f4f6f9; padding: 6pt 8pt; white-space: pre; margin: 4pt 0 8pt; page-break-inside: avoid; }
+  h2, h3 { page-break-after: avoid; break-after: avoid; }
+  ol, ul { margin: 2pt 0 6pt 16pt; padding: 0; }
+  li { margin-bottom: 2pt; }
+  .inhalt { columns: 2; margin: 4pt 0 0 16pt; }
+</style>
+</head>
+<body>
+
+<h1>DV-Konzept FA-Digital</h1>
+<p class="unter">Technik des digitalen Fertigungsauftrags<br>
+Version 1.0, Stand 13.12.2026<br>
+Autoren: Daniel Maier, Luca Städing, Joss Wrede<br>
+Projektseminar Softwareentwicklung, HAW Kiel, WiSe 2026/27</p>
+
+<h3>Inhalt</h3>
+<ol class="inhalt">
+  <li>Überblick</li>
+  <li>Technische Architektur</li>
+  <li>Webseiten</li>
+  <li>Fachklassen</li>
+  <li>Datenmodell</li>
+  <li>Anmeldung und Rechte</li>
+  <li>Schnittstellen und Exporte</li>
+  <li>Fehlerfälle und Prüfungen</li>
+  <li>Betrieb mit Docker</li>
+  <li>Tests</li>
+  <li>Website als Prototyp</li>
+  <li>Bekannte Grenzen</li>
+  <li>Wer hat was erarbeitet</li>
+</ol>
+
+<h2>1. Überblick</h2>
+<p>FA-Digital bildet ab, was während und nach der Fertigung passiert. Die Arbeitsvorbereitung legt einen Fertigungsauftrag an. Werker buchen am Terminal ihre Zeiten für Rüsten und Bearbeiten, arbeiten Checklisten ab und melden fertig. Der Meister sieht die Halle, korrigiert Buchungen und gibt Werkszertifikate frei. Das Controlling vergleicht am Ende Soll und Ist.</p>
+<p>Dieses Dokument beschreibt die Technik. Die fachlichen Abläufe und die 12 Anwendungsfälle stehen im Fachkonzept, die Tabellen im Dokument zum Datenmodell.</p>
+
+<h3>Rollen</h3>
+<table>
+  <tr><th style="width:24%">Rolle</th><th>Aufgabe im System</th></tr>
+  <tr><td>Arbeitsvorbereitung</td><td>Pflegt Artikel, Arbeitspläne, Prüfmerkmale und Zertifikatsvorlagen. Legt Aufträge an, ändert sie vor dem Start und gibt sie frei.</td></tr>
+  <tr><td>Werker</td><td>Sieht die ihm zugeordneten Arbeitsgänge, bucht Rüsten und Bearbeiten, unterbricht mit Grund, erfasst Prüfpunkte und meldet fertig.</td></tr>
+  <tr><td>Meister</td><td>Sieht Startseite und Hallenansicht, ordnet Werker zu, korrigiert Buchungen und gibt Werkszertifikate frei.</td></tr>
+  <tr><td>Controlling</td><td>Schließt die Nachkalkulation ab und wertet Aufträge, Arbeitsplätze und Unterbrechungen aus.</td></tr>
+  <tr><td>Admin</td><td>Verwaltet Benutzer und hat Zugriff auf alle Seiten.</td></tr>
+</table>
+
+<h3>Status</h3>
+<table>
+  <tr><th style="width:24%">Auftrag</th><th>Bedeutung</th></tr>
+  <tr><td><code>angelegt</code></td><td>Auftrag ist erfasst, die Werkstatt sieht ihn noch nicht.</td></tr>
+  <tr><td><code>freigegeben</code></td><td>Auftrag steht im Arbeitsvorrat.</td></tr>
+  <tr><td><code>in_arbeit</code></td><td>Mindestens ein Arbeitsgang wurde gestartet.</td></tr>
+  <tr><td><code>messen</code></td><td>Die Arbeit ist getan, Messungen für ein Zertifikat stehen noch aus.</td></tr>
+  <tr><td><code>fertig</code></td><td>Alle Arbeitsgänge sind erledigt, der Auftrag wartet auf die Nachkalkulation.</td></tr>
+  <tr><td><code>nachkalkuliert</code></td><td>Das Controlling hat abgeschlossen. Buchungen lassen sich nicht mehr ändern.</td></tr>
+  <tr><td><code>storniert</code></td><td>Abgebrochen. Geht nur, solange niemand an dem Auftrag gearbeitet hat.</td></tr>
+</table>
+<p>Ein Arbeitsgang hat die Status <code>offen</code>, <code>laeuft</code>, <code>unterbrochen</code>, <code>messen</code> und <code>erledigt</code>.</p>
+
+<h2>2. Technische Architektur</h2>
+<p>Die Anwendung ist eine PHP-Webanwendung mit einer MariaDB-Datenbank. Der Browser spricht mit einem Apache-Webserver, auf dem PHP läuft. PHP liest und schreibt die Datenbank. Beides läuft in Docker-Containern auf dem eigenen Rechner.</p>
+<div class="fluss">Browser  →  Apache mit PHP 8.4 (Container „app“)  →  MariaDB 11.8 (Container „db“)
+            Laravel 13 und Livewire 4                 14 Tabellen, 14 Sichten</div>
+
+<table>
+  <tr><th style="width:24%">Baustein</th><th style="width:22%">Technik</th><th>Wofür</th></tr>
+  <tr><td>Oberfläche</td><td>HTML, eigenes CSS</td><td>Seiten als Blade-Vorlagen in <code>resources/views/</code>, Gestaltung in <code>public/css/production.css</code></td></tr>
+  <tr><td>Anwendungslogik</td><td>PHP 8.4, Laravel 13</td><td>Adressen, Anmeldung, Rechte, Fachregeln, Zugriff auf die Datenbank</td></tr>
+  <tr><td>Seiten mit Knöpfen</td><td>Livewire 4</td><td>Ein Klick ruft eine PHP-Methode auf und zeichnet nur die Seite neu, ohne eigenes JavaScript</td></tr>
+  <tr><td>Anmeldung</td><td>Laravel Fortify</td><td>Login, Logout und Schutz vor zu vielen Fehlversuchen</td></tr>
+  <tr><td>Datenbank</td><td>MariaDB 11.8, SQL</td><td>Tabellen, Fremdschlüssel, CHECK-Regeln und Sichten aus <code>datenbank/</code></td></tr>
+  <tr><td>Umgebung</td><td>Docker Compose</td><td>Gleiche Umgebung auf jedem Rechner im Team</td></tr>
+  <tr><td>Qualität</td><td>PHPUnit, Pint, PHPStan</td><td>Automatische Tests, einheitlicher Stil, statische Prüfung</td></tr>
+</table>
+
+<h3>Warum ein Framework?</h3>
+<p>Laravel ist PHP. Wir nutzen es für die Teile, die jede Webanwendung braucht und die man von Hand leicht unsicher baut: Anmeldung mit Passwort-Hash, Schutz der Formulare, Zuordnung von Adressen zu Seiten und die Verbindung zur Datenbank. Die Fachlichkeit haben wir selbst geschrieben:</p>
+<ul>
+  <li>Das Datenmodell ist reines SQL. Die App führt beim Einrichten genau die Skripte <code>01_schema.sql</code> und <code>03_sichten.sql</code> aus, die wir als Datenmodell abgegeben haben. Sie laufen auch ohne Laravel, zum Beispiel in phpMyAdmin.</li>
+  <li>Die Fachregeln stehen als normale PHP-Klassen in <code>app/Actions/Fertigung/</code>, getrennt von der Oberfläche.</li>
+  <li>Die Rechte stehen in einer einzigen Datei, <code>config/fa.php</code>.</li>
+</ul>
+
+<h3>Der Weg eines Klicks</h3>
+<p>Jede Seite funktioniert gleich. Beispiel „Auftrag anlegen“:</p>
+<div class="fluss">1. Adresse      routes/web.php                   /auftraege/neu gehört zur Seite AuftragAnlegen
+2. Recht        Middleware „recht:auftrag.anlegen“  darf die Rolle das? Sonst Fehler 403
+3. Seite        app/Livewire/AuftragAnlegen.php  hält die Formularfelder, prüft die Eingaben
+4. Vorlage      auftrag-anlegen.blade.php        das HTML der Seite
+5. Fachregel    app/Actions/Fertigung/AuftragAnlegen.php
+                legt Auftrag, Arbeitsgänge und Checkliste in einer Transaktion an
+6. Datenbank    Tabellen fertigungsauftrag, arbeitsgang, pruefpunkt</div>
+
+<h3>Ordner</h3>
+<table>
+  <tr><th style="width:34%">Ordner</th><th>Inhalt</th></tr>
+  <tr><td><code>datenbank/</code></td><td>SQL-Skripte: Schema, Testdaten, Sichten, Beispielabfragen, Beispielabläufe</td></tr>
+  <tr><td><code>laravel/routes/web.php</code></td><td>Alle Adressen der App</td></tr>
+  <tr><td><code>laravel/config/fa.php</code></td><td>Rollen, Menü, Rechte, Startseite je Rolle</td></tr>
+  <tr><td><code>laravel/app/Livewire/</code></td><td>Eine Klasse je Seite</td></tr>
+  <tr><td><code>laravel/resources/views/livewire/</code></td><td>Eine Vorlage je Seite</td></tr>
+  <tr><td><code>laravel/app/Actions/Fertigung/</code></td><td>Fachliche Abläufe</td></tr>
+  <tr><td><code>laravel/app/Models/</code></td><td>Eine Klasse je Tabelle</td></tr>
+  <tr><td><code>laravel/tests/</code></td><td>Automatische Tests</td></tr>
+  <tr><td><code>prototyp/</code></td><td>Website ohne Server (siehe Kapitel 11)</td></tr>
+  <tr><td><code>doku/</code></td><td>Fachkonzept, Datenmodell, DV-Konzept, KI-Konzept</td></tr>
+</table>
+
+<h2>3. Webseiten</h2>
+<p>Das gemeinsame Gerüst mit Kopfzeile, Menü und Abmelden steht in <code>resources/views/layouts/production.blade.php</code>. Das Menü zeigt nur die Seiten, für die die Rolle ein Recht hat. AF nennt den Anwendungsfall aus dem Fachkonzept.</p>
+<table>
+  <tr><th style="width:21%">Adresse</th><th style="width:22%">Seite</th><th style="width:7%">AF</th><th style="width:20%">Rollen</th><th>Aufgabe und Daten</th></tr>
+  <tr><td><code>/login</code></td><td>Anmeldung</td><td></td><td>alle</td><td>E-Mail und Passwort. Danach öffnet sich die Startseite der Rolle.</td></tr>
+  <tr><td><code>/werker</code></td><td>Arbeitsauftragsvorlauf</td><td>1, 2</td><td>Werker, Meister, Admin</td><td>Zugeordnete Arbeitsgänge mit „bereit“ oder „wartet auf AG“. Start mit Rüsten oder Bearbeiten. Sicht <code>v_arbeitsvorrat</code>.</td></tr>
+  <tr><td><code>/werker/aktiv</code></td><td>Aktiver Arbeitsauftrag</td><td>2 bis 5</td><td>Werker, Meister, Admin</td><td>Tätigkeit wechseln, unterbrechen mit Grund, fortsetzen, Checkliste, Notizen, Fertigmeldung mit Gutmenge und Ausschuss.</td></tr>
+  <tr><td><code>/werker/messung/…</code></td><td>Messung</td><td>4</td><td>Werker, Meister, Admin</td><td>Prüfpunkte eines Auftrags mit Zertifikat nach der Arbeit erfassen und abschließen.</td></tr>
+  <tr><td><code>/meister</code></td><td>Meister-Startseite</td><td>7</td><td>Meister</td><td>Was heute zu tun ist: überfällige Aufträge und Zertifikate, die zur Freigabe bereit sind. Sichten <code>v_auftragsuebersicht</code>, <code>v_zertifikat_status</code>.</td></tr>
+  <tr><td><code>/halle</code></td><td>Hallenansicht</td><td>7</td><td>Meister, AV, Controlling, Admin</td><td>Eine Karte je Arbeitsplatz mit Ampel für die verbrauchte Soll-Zeit, laufende Aufträge und letzte Buchungen. Sichten <code>v_hallenansicht</code>, <code>v_meister_auftraege</code>, <code>v_letzte_buchungen</code>.</td></tr>
+  <tr><td><code>/auftraege</code></td><td>Aufträge</td><td>8</td><td>Meister, AV, Controlling, Admin</td><td>Liste mit Suche, Status-Knöpfen und aktuellem Prozess. Sicht <code>v_auftragsuebersicht</code>.</td></tr>
+  <tr><td><code>/auftraege/neu</code></td><td>Auftrag anlegen</td><td></td><td>AV, Admin</td><td>Artikel, Menge, Liefertermin, geforderte Zertifikate. Zeigt Soll-Zeit und Soll-Kosten vor dem Speichern.</td></tr>
+  <tr><td><code>/auftraege/FA-…</code></td><td>Auftragsdetail</td><td>6, 8</td><td>wie Aufträge</td><td>Arbeitsgänge, Checkliste, Buchungen. Werker zuordnen, Auftrag ändern und freigeben, Buchungen korrigieren und nachtragen.</td></tr>
+  <tr><td><code>/zertifikate</code></td><td>Zertifikatsfreigabe</td><td>9</td><td>Meister, AV, Admin</td><td>Stand je Zertifikat. Freigeben dürfen Meister und Admin. Sicht <code>v_zertifikat_status</code>.</td></tr>
+  <tr><td><code>/zertifikate/…</code></td><td>Werkszeugnis</td><td>9</td><td>wie Zertifikatsfreigabe</td><td>Druckansicht mit den Prüfergebnissen. Über den Browser als PDF speicherbar.</td></tr>
+  <tr><td><code>/nachkalkulation</code></td><td>Nachkalkulation</td><td>10</td><td>Meister, Controlling, Admin</td><td>Soll und Ist je Auftrag und Arbeitsgang, Kosten je Gutstück. Abschließen dürfen Controlling und Admin.</td></tr>
+  <tr><td><code>/auswertung</code></td><td>Auswertung</td><td>11</td><td>Meister, Controlling, Admin</td><td>Aufträge, Arbeitsplätze und Unterbrechungen, jeweils mit CSV-Export.</td></tr>
+  <tr><td><code>/artikel</code></td><td>Artikel und Arbeitspläne</td><td></td><td>AV, Admin</td><td>Artikel, Arbeitsgänge, Prüfmerkmale. Soll-Zeiten ändern mit Pflicht-Begründung oder aus dem Vorschlag übernehmen.</td></tr>
+  <tr><td><code>/zertifikatsvorlagen</code></td><td>Zertifikatsvorlagen</td><td></td><td>Meister, AV, Admin</td><td>Eigene Zertifikate anlegen. Die drei Zertifikate nach DIN EN 10204 sind fest.</td></tr>
+  <tr><td><code>/arbeitsplaetze</code></td><td>Arbeitsplätze</td><td></td><td>AV, Controlling, Admin</td><td>Arbeitsplätze mit Kostenstelle und Stundensatz.</td></tr>
+  <tr><td><code>/benutzer</code></td><td>Benutzer</td><td>12</td><td>Admin</td><td>Konten anlegen, ändern, sperren, Passwort neu setzen.</td></tr>
+</table>
+
+<h2>4. Fachklassen</h2>
+<p>Die fachlichen Abläufe stehen in <code>app/Actions/Fertigung/</code>. Jeder Ablauf, der mehrere Tabellen ändert, läuft in einer Transaktion: entweder wird alles gespeichert oder nichts.</p>
+<table>
+  <tr><th style="width:26%">Klasse</th><th>Aufgabe</th></tr>
+  <tr><td><code>AuftragAnlegen</code></td><td>Legt den Auftrag an und kopiert den Arbeitsplan des Artikels in die Arbeitsgänge. Ruft <code>Checkliste</code> auf.</td></tr>
+  <tr><td><code>AuftragAendern</code></td><td>Ändert Menge, Termin, Kunde und Zertifikate, solange niemand an dem Auftrag gearbeitet hat.</td></tr>
+  <tr><td><code>Checkliste</code></td><td>Kopiert die Prüfmerkmale des Arbeitsplans als Prüfpunkte in den Auftrag.</td></tr>
+  <tr><td><code>Statuswechsel</code></td><td>Freigeben, stornieren, Nachkalkulation abschließen, Zertifikat freigeben.</td></tr>
+  <tr><td><code>Werkstatt</code></td><td>Alles am Terminal: starten, Tätigkeit wechseln, unterbrechen, fortsetzen, Prüfpunkt erfassen, fertig melden, Messung abschließen.</td></tr>
+  <tr><td><code>Buchungskorrektur</code></td><td>Buchungen korrigieren und nachtragen. Nichts wird gelöscht: Die alte Buchung wird ungültig, die neue verweist auf sie.</td></tr>
+  <tr><td><code>ArbeitsgangAendern</code>, <code>SollzeitUebernehmen</code></td><td>Soll-Zeiten im Arbeitsplan ändern und die Änderung mit Begründung in der Historie festhalten.</td></tr>
+  <tr><td><code>Fachfehler</code></td><td>Meldet einen Verstoß gegen eine Fachregel so, dass die Seite ihn wie einen Eingabefehler anzeigt.</td></tr>
+</table>
+<p>Dazu kommen drei Hilfsklassen in <code>app/Support/</code>: <code>SqlSkript</code> führt die SQL-Dateien aus, <code>Zertifikate</code> entscheidet, welches Zertifikat für welchen Artikel gilt, und <code>Kennzahlen</code> liest die Auswertungen aus den Sichten.</p>
+
+<h3>Zwei Grundideen</h3>
+<ul>
+  <li><strong>Bewusste Kopie:</strong> Beim Anlegen eines Auftrags werden Arbeitsplan, Stundensätze und Prüfmerkmale kopiert. Ändert die Arbeitsvorbereitung später den Arbeitsplan, bleiben laufende Aufträge unverändert.</li>
+  <li><strong>Die Datenbank rechnet:</strong> Soll-Zeit, Ist-Zeit, Kosten und Ampeln rechnen die Sichten. PHP zeigt die Ergebnisse nur an. So gibt es jede Formel genau einmal.</li>
+</ul>
+
+<h3>Formeln</h3>
+<table>
+  <tr><th style="width:26%">Größe</th><th>Rechnung</th></tr>
+  <tr><td>Soll-Zeit</td><td>Rüstzeit + Menge × Stückzeit</td></tr>
+  <tr><td>Ist-Zeit</td><td>Summe der gültigen Buchungen für Rüsten und Bearbeiten. Unterbrechungen zählen nicht mit.</td></tr>
+  <tr><td>Kosten</td><td>Zeit in Stunden × Stundensatz des Arbeitsplatzes</td></tr>
+  <tr><td>Ampel in der Halle</td><td>bis 80 % der Soll-Zeit grün, bis 100 % gelb, darüber rot</td></tr>
+</table>
+<p>Beispiel: Artikel V-420, 40 Stück, Arbeitsgang „Kanten zur Wanne“ mit 25 min Rüstzeit, 6 min Stückzeit und 75 €/h. Soll-Zeit 25 + 40 × 6 = 265 min, Soll-Kosten 265 / 60 × 75 = 331,25 €.</p>
+
+<h2>5. Datenmodell</h2>
+<p>Das Datenmodell liegt als SQL in <code>datenbank/</code> und ist im Dokument „Datenmodell FA-Digital“ ausführlich beschrieben. Die App legt die Tabellen nicht selbst an, sondern führt diese Skripte über Migrationen aus. So gibt es das Datenmodell nur einmal.</p>
+<table>
+  <tr><th style="width:18%">Gruppe</th><th style="width:30%">Tabellen</th><th>Inhalt</th></tr>
+  <tr><td>Stammdaten</td><td><code>benutzer</code>, <code>arbeitsplatz</code>, <code>artikel</code>, <code>arbeitsplan_position</code>, <code>zertifikatsart</code>, <code>pruefmerkmal</code>, <code>unterbrechungsgrund</code></td><td>Was sich selten ändert: wer arbeitet, wo gearbeitet wird, was gefertigt wird und wie.</td></tr>
+  <tr><td>Auftrag</td><td><code>fertigungsauftrag</code>, <code>auftrag_zertifikat</code>, <code>arbeitsgang</code>, <code>pruefpunkt</code></td><td>Der einzelne Auftrag mit der Kopie von Arbeitsplan und Prüfmerkmalen.</td></tr>
+  <tr><td>Rückmeldung</td><td><code>zeitbuchung</code>, <code>unterbrechung</code></td><td>Was die Werker buchen.</td></tr>
+  <tr><td>Historie</td><td><code>arbeitsplan_aenderung</code></td><td>Jede Änderung einer Soll-Zeit mit altem Wert, neuem Wert, Begründung und Person.</td></tr>
+</table>
+<p>Das sind die 14 Tabellen aus <code>01_schema.sql</code> mit 27 Fremdschlüsseln. Eine spätere Migration ergänzt zwei Tabellen für die Werkstatt: <code>arbeitsgang_zuordnung</code> (welcher Werker welchen Arbeitsgang bekommt) und <code>arbeitsgang_notiz</code>. Laravel legt außerdem drei technische Tabellen für Sitzungen, Zwischenspeicher und Hintergrundaufgaben an.</p>
+
+<h3>Sichten</h3>
+<table>
+  <tr><th style="width:36%">Sicht</th><th>Liefert</th></tr>
+  <tr><td><code>v_arbeitsgang_zeit</code></td><td>Soll- und Ist-Zeit je Arbeitsgang. Grundlage der meisten anderen Sichten.</td></tr>
+  <tr><td><code>v_arbeitsvorrat</code></td><td>Arbeitsgänge für das Terminal mit „bereit“, „wartet“ oder „läuft“</td></tr>
+  <tr><td><code>v_checkliste</code></td><td>Prüfpunkte eines Auftrags mit Ergebnis</td></tr>
+  <tr><td><code>v_hallenansicht</code>, <code>v_letzte_buchungen</code></td><td>Zustand je Arbeitsplatz mit Ampel und die letzten Ereignisse</td></tr>
+  <tr><td><code>v_auftragsuebersicht</code>, <code>v_meister_auftraege</code></td><td>Auftragslisten mit Fortschritt, Verzug und offenen Prüfpunkten</td></tr>
+  <tr><td><code>v_zertifikat_status</code></td><td>Je Zertifikat: offene Prüfpunkte, Abweichungen, bereit zur Freigabe</td></tr>
+  <tr><td><code>v_nachkalkulation_arbeitsgang</code>, <code>v_nachkalkulation_auftrag</code></td><td>Soll- und Ist-Kosten, Abweichung, Kosten je Gutstück</td></tr>
+  <tr><td><code>v_zeitabweichung_arbeitsplatz</code></td><td>Soll und Ist je Arbeitsplatz für die Auswertung</td></tr>
+  <tr><td><code>v_unterbrechung</code>, <code>v_unterbrechung_auswertung</code></td><td>Unterbrechungen einzeln und nach Grund zusammengefasst</td></tr>
+  <tr><td><code>v_sollzeit_vorschlag</code></td><td>Vorschlag für neue Soll-Zeiten, wenn die Ist-Werte mehr als 10 % abweichen</td></tr>
+</table>
+
+<h2>6. Anmeldung und Rechte</h2>
+<ul>
+  <li><strong>Anmeldung:</strong> E-Mail und Passwort über Laravel Fortify. In der Datenbank steht nur der Hash des Passworts (Spalte <code>passwort_hash</code>). Nach fünf Fehlversuchen in einer Minute wird die Anmeldung kurz gesperrt. Ein gesperrtes Konto kann sich nicht anmelden.</li>
+  <li><strong>Rechte:</strong> <code>config/fa.php</code> listet je Seite und je Aktion die erlaubten Rollen. Daraus entstehen das Menü und die Sperren.</li>
+  <li><strong>Prüfung auf dem Server:</strong> Die Adresse prüft das Recht beim Öffnen der Seite (<code>recht:…</code> in <code>routes/web.php</code>). Jede Livewire-Seite prüft es bei jedem Klick noch einmal (<code>BrauchtRecht</code>). Einzelne Aktionen haben ein eigenes Recht, zum Beispiel <code>buchung.korrigieren</code>. Fehlt das Recht, antwortet der Server mit Fehler 403.</li>
+  <li><strong>Formulare:</strong> Laravel schützt jedes Formular mit einem Token gegen fremde Aufrufe (CSRF). Ausgaben in den Vorlagen werden maskiert, damit eingegebener Text nicht als HTML oder JavaScript läuft.</li>
+</ul>
+
+<h2>7. Schnittstellen und Exporte</h2>
+<ul>
+  <li><strong>CSV-Export:</strong> Die Auswertung liefert drei Dateien (Aufträge, Arbeitsplätze, Unterbrechungen) über <code>/auswertung/….csv</code>. Trennzeichen ist das Semikolon, Zahlen haben ein Komma, die Datei beginnt mit einer Kennung für UTF-8, damit Excel Umlaute richtig liest. Text, der wie eine Formel beginnt, wird entschärft.</li>
+  <li><strong>Werkszeugnis:</strong> Eine Druckansicht im Browser. „Drucken oder als PDF speichern“ erzeugt die Datei, der vorgeschlagene Name ist der Dateiname aus der Freigabe, zum Beispiel <code>WZ_FA-0998_LP</code>.</li>
+  <li>Schnittstellen zu anderen Systemen gibt es nicht.</li>
+</ul>
+
+<h2>8. Fehlerfälle und Prüfungen</h2>
+<p>Geprüft wird an drei Stellen. Was die erste durchlässt, fängt die nächste.</p>
+<table>
+  <tr><th style="width:22%">Stelle</th><th>Was geprüft wird</th><th style="width:34%">Beispiel</th></tr>
+  <tr><td>Eingaben der Seite</td><td>Pflichtfelder, Zahlenbereiche, Längen, Datum, eindeutige Nummern. Fehler stehen direkt am Feld.</td><td>Menge zwischen 1 und 100 000, Liefertermin nicht in der Vergangenheit</td></tr>
+  <tr><td>Fachregeln</td><td>Reihenfolge der Arbeitsgänge, Belegung des Arbeitsplatzes, Mengen, Überschneidungen von Buchungen.</td><td>„Der vorherige Arbeitsgang ist noch nicht fertig gemeldet.“</td></tr>
+  <tr><td>Datenbank</td><td>Fremdschlüssel, eindeutige Schlüssel und CHECK-Regeln gelten auch dann, wenn jemand direkt in die Datenbank schreibt.</td><td>Ende nach Beginn, Korrektur nur mit Begründung</td></tr>
+</table>
+<ul>
+  <li><strong>Gleichzeitige Klicks:</strong> Starten zwei Werker im selben Moment am selben Arbeitsplatz, sperrt die Transaktion die betroffenen Zeilen. Der zweite bekommt die Meldung, dass der Platz belegt ist.</li>
+  <li><strong>Nachvollziehbarkeit:</strong> Buchungen werden nie gelöscht. Eine Korrektur braucht eine Begründung, die alte Buchung bleibt als ungültig sichtbar.</li>
+  <li><strong>Fehlende Rechte:</strong> Fehler 403 mit einem Satz, warum.</li>
+</ul>
+
+<h2>9. Betrieb mit Docker</h2>
+<p>Die App läuft lokal in zwei Containern. <code>laravel/compose.yaml</code> beschreibt sie, die ausführliche Anleitung steht in <code>docs/docker-team-guide.md</code>.</p>
+<table>
+  <tr><th style="width:16%">Container</th><th style="width:26%">Grundlage</th><th>Aufgabe</th></tr>
+  <tr><td><code>app</code></td><td>PHP 8.4 mit Apache</td><td>Liefert die Seiten unter <code>http://localhost:8000</code>. Der Programmcode ist als Ordner eingebunden, Änderungen sind sofort sichtbar.</td></tr>
+  <tr><td><code>db</code></td><td>MariaDB 11.8</td><td>Die Datenbank <code>fa_digital</code>. Von außen nicht erreichbar, nur der Container <code>app</code> spricht mit ihr. Die Daten liegen in einem Docker-Volume und bleiben beim Neustart erhalten.</td></tr>
+</table>
+<p>Einrichtung nach dem Klonen, im Ordner <code>laravel</code>:</p>
+<div class="fluss">cp .env.example .env
+docker compose up -d --build                         Container bauen und starten
+docker compose exec app composer install             PHP-Pakete laden
+docker compose exec app php artisan key:generate     Schlüssel für Sitzungen erzeugen
+docker compose exec app php artisan migrate          Tabellen und Sichten aus datenbank/ anlegen
+docker compose exec app php artisan db:seed          Testdaten und Test-Benutzer laden</div>
+<p>Die Datenbank ist nicht online. Jeder im Team hat seine eigene lokale Datenbank mit denselben Testdaten. Gemeinsam ist der Code auf GitHub.</p>
+
+<h2>10. Tests</h2>
+<p>67 automatische Tests mit 655 Prüfungen laufen gegen eine eigene MariaDB-Testdatenbank, alle bestanden (Stand 13.12.2026). Sie spielen die Abläufe so durch, wie ein Benutzer sie klickt: anmelden, Auftrag anlegen, starten, unterbrechen, messen, fertig melden, korrigieren, nachkalkulieren. Dazu prüfen sie die Rechte jeder Rolle und das Datenmodell. Die Tests brauchen MariaDB, weil Sichten und CHECK-Regeln Teil der Fachlogik sind.</p>
+<p>Im Peer-Review vom 09.12.2026 wurde die Anwendung geprüft (Code-Review mit 31 Befunden und Testbericht zu den 12 Anwendungsfällen). 25 Befunde sind behoben, 16 davon mit einem eigenen Test abgesichert. Die übrigen stehen in Kapitel 12 oder sind bewusst so gewählt.</p>
+
+<h2>11. Website als Prototyp</h2>
+<p>Unter <a href="https://kusmitch2000-pixel.github.io/FA-Digital/">kusmitch2000-pixel.github.io/FA-Digital</a> liegt ein klickbarer Prototyp aus HTML, CSS und JavaScript, ohne Framework, ohne Server und ohne Datenbank. GitHub Pages kann nur fertige Dateien ausliefern und kein PHP ausführen. Der Prototyp zeigt dieselben Seiten und Beispieldaten wie die App und dient zum Zeigen und Abstimmen.</p>
+<ul>
+  <li>Jede Seite hat ein gleichnamiges Skript, zum Beispiel <code>artikel.html</code> und <code>artikel.js</code>.</li>
+  <li><code>daten.js</code> enthält die Beispieldaten, <code>gemeinsam.js</code> die gemeinsamen Rechenfunktionen.</li>
+  <li>Änderungen speichert nur der eigene Browser (<code>localStorage</code>).</li>
+</ul>
+
+<h2>12. Bekannte Grenzen</h2>
+<ul>
+  <li>Fällt ein Werker mit laufender Buchung aus, kann nur er selbst sie beenden. Eine Funktion, mit der der Meister die Arbeit beendet, fehlt.</li>
+  <li>Die Auswertung zeigt alle abgeschlossenen Aufträge. Ein Filter nach Zeitraum und Artikel fehlt.</li>
+  <li>Die Ist-Zeit wird je Buchung auf volle Minuten abgerundet.</li>
+  <li>Das Werkszeugnis entsteht über den Druckdialog des Browsers, die App legt keine PDF-Datei ab.</li>
+  <li>Die Testdaten enthalten Test-Benutzer mit einem gemeinsamen Passwort. Für einen echten Betrieb müssten Stammdaten und Testkonten getrennt werden.</li>
+  <li>Die App läuft lokal. Ein Betrieb auf einem Server im Netz ist nicht eingerichtet.</li>
+</ul>
+
+<h2>13. Wer hat was erarbeitet</h2>
+<table>
+  <tr><th style="width:22%">Person</th><th>Schwerpunkt</th></tr>
+  <tr><td>Daniel Maier</td><td>Arbeitsvorbereitung: Artikel und Arbeitspläne, Prüfmerkmale, Zertifikatsvorlagen, Aufträge anlegen und ändern, Auftragsübersicht, Arbeitsplätze. Datenmodell und Testdaten. Prototyp-Website.</td></tr>
+  <tr><td>Joss Wrede</td><td>Grundgerüst der Laravel-App, Docker-Umgebung, Werker-Terminal, Messung, Werker-Zuordnung, Meister-Startseite.</td></tr>
+  <tr><td>Luca Städing</td><td>Controlling: Nachkalkulation und Auswertung. Benutzerverwaltung.</td></tr>
+</table>
+<p>Die Anteile sind in der Historie auf GitHub je Person nachvollziehbar. Wie wir die KI eingesetzt haben, steht im KI-Konzept.</p>
+
+</body>
+</html>

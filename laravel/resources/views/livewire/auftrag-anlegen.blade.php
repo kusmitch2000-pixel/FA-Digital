@@ -1,5 +1,6 @@
 {{-- Seite „Auftrag anlegen“. Die Logik dazu steht in app/Livewire/AuftragAnlegen.php. --}}
 <div>
+    @include('layouts.status')
     {{-- Überschrift --}}
     <div class="seitenkopf">
         <div>

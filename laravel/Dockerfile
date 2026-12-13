@@ -14,3 +14,4 @@ COPY docker/apache-laravel.conf /etc/apache2/conf-available/laravel.conf
 COPY docker/entrypoint.sh /usr/local/bin/fa-entrypoint
 RUN chmod +x /usr/local/bin/fa-entrypoint && a2enconf laravel
 ENTRYPOINT ["fa-entrypoint"]
+CMD ["apache2-foreground"]

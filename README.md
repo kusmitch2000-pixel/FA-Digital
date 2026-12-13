@@ -33,7 +33,7 @@ Anschließend <http://localhost:8000> öffnen. Der Seeder lädt optionale Entwic
 | `prototyp/` | Klickbarer HTML-Prototyp, 11 Seiten und `style.css`, noch ohne Datenbank |
 | `laravel/` | **Anwendung**: Laravel 13 mit Livewire und Docker, arbeitet direkt mit dem Datenmodell aus `datenbank/`. Alle 12 Anwendungsfälle, eine Ansicht je Rolle. Einrichtung in `laravel/README.md` |
 | `datenbank/` | **Datenmodell als SQL**: Schema, Testdaten, Sichten, Beispielabfragen und -abläufe für MariaDB (XAMPP). Anleitung in `datenbank/README.md` |
-| `doku/` | **Fachkonzept** (`Fachkonzept_FA-Digital.docx` und `.pdf`), **Datenmodell** (`Datenmodell_FA-Digital.docx` und `.pdf`), Kurzkonzept, Prompt-Protokoll, später DV-Konzept und KI-Konzept |
+| `doku/` | **Fachkonzept** (`Fachkonzept_FA-Digital.docx` und `.pdf`), **Datenmodell** (`Datenmodell_FA-Digital.docx` und `.pdf`), **DV-Konzept**, **KI-Konzept** mit Prompt-Protokoll, Kurzkonzept, **Abschlusspräsentation** (`Abschlusspraesentation_FA-Digital.pptx` und `.pdf`, Sprechtexte in den Notizen) |
 | `doku/prozesse/` | Prozessdiagramme für das Fachkonzept: `auftrag`, `checkliste`, `verbesserung`. `prozesse.js` erzeugt die HTML-Seiten, daraus entstehen die PNG-Bilder. Die Stammdatenpflege liegt vorerst in `zurueckgestellt/` |
 | `doku/datenmodell/` | ER-Diagramm des Datenmodells |
 

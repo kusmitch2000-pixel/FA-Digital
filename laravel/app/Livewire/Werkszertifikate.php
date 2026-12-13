@@ -34,6 +34,7 @@ class Werkszertifikate extends Component
     {
         return view('livewire.werkszertifikate', [
             'zertifikate' => DB::table('v_zertifikat_status')
+                ->where('auftragsstatus', '<>', 'storniert')
                 ->orderByRaw("FIELD(status, 'gefordert', 'erstellt', 'freigegeben')")
                 ->orderByDesc('bereit_zur_freigabe')
                 ->orderBy('auftragsnummer')

@@ -1,5 +1,6 @@
 {{-- Seite „Auftragsdetail“. Die Logik dazu steht in app/Livewire/AuftragDetail.php. --}}
 <div>
+    @include('layouts.status')
     <p class="klein"><a href="{{ route('auftraege') }}">← Zurück zu den Aufträgen</a></p>
 
     {{-- Kopf: Auftragsnummer, Status und die Knöpfe, die die angemeldete Rolle nutzen darf --}}
@@ -151,7 +152,7 @@
                 <select id="zuordnung-ag" wire:model="zuordnungArbeitsgang" required>
                     <option value="">Bitte wählen</option>
                     @foreach ($auftrag->arbeitsgaenge as $ag)
-                        @if ($ag->status !== 'erledigt')<option value="{{ $ag->id }}">AG {{ $ag->ag_nummer }} {{ $ag->bezeichnung }}</option>@endif
+                        @if (! in_array($ag->status, ['messen', 'erledigt'], true))<option value="{{ $ag->id }}">AG {{ $ag->ag_nummer }} {{ $ag->bezeichnung }}</option>@endif
                     @endforeach
                 </select>
                 <label for="zuordnung-werker">Werker</label>

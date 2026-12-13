@@ -59,7 +59,7 @@ class Terminal extends Component
                 ?? '';
         }
 
-        $this->gutmenge = $aktuell?->auftrag->menge;
+        $this->gutmenge = $aktuell ? $this->werkstatt()->hoechsteGutmenge($aktuell) : null;
     }
 
     public function starten(int $arbeitsgangId, string $taetigkeit): void
@@ -69,7 +69,7 @@ class Terminal extends Component
 
         $aktuell = $this->werkstatt()->aktuellerArbeitsgang(auth()->user());
         $this->arbeitsplatz = $aktuell->arbeitsplatz->nummer;
-        $this->gutmenge = $aktuell->auftrag->menge;
+        $this->gutmenge = $this->werkstatt()->hoechsteGutmenge($aktuell);
         $this->ausschuss = 0;
         $this->redirectRoute('terminal.aktiv', navigate: false);
     }
@@ -163,7 +163,7 @@ class Terminal extends Component
             'vorrat' => DB::table('v_arbeitsvorrat')
                 ->when($benutzer->rolle === 'werker', fn ($query) => $query->whereExists(fn ($sub) => $sub->selectRaw('1')->from('arbeitsgang_zuordnung')->whereColumn('arbeitsgang_zuordnung.arbeitsgang_id', 'v_arbeitsvorrat.arbeitsgang_id')->where('arbeitsgang_zuordnung.benutzer_id', $benutzer->id)))
                 ->when($benutzer->rolle !== 'werker', fn ($query) => $query->where('arbeitsplatz_nummer', $this->arbeitsplatz))
-                ->orderByRaw("FIELD(bereitschaft, 'laeuft', 'unterbrochen', 'bereit', 'wartet')")
+                ->orderByRaw("FIELD(bereitschaft, 'laeuft', 'unterbrochen', 'messen', 'bereit', 'wartet')")
                 ->orderBy('liefertermin')
                 ->orderBy('auftragsnummer')
                 ->get(),

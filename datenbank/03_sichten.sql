@@ -142,8 +142,9 @@ LEFT JOIN arbeitsgang ag        ON ag.arbeitsplatz_id = ap.id AND ag.status IN (
 LEFT JOIN fertigungsauftrag fa  ON fa.id = ag.fertigungsauftrag_id
 LEFT JOIN artikel ar            ON ar.id = fa.artikel_id
 LEFT JOIN v_arbeitsgang_zeit z  ON z.arbeitsgang_id = ag.id
-LEFT JOIN zeitbuchung zb        ON zb.id = (SELECT MAX(x.id) FROM zeitbuchung x
-                                            WHERE x.arbeitsgang_id = ag.id AND x.gueltig = 1)
+LEFT JOIN zeitbuchung zb        ON zb.id = (SELECT x.id FROM zeitbuchung x
+                                            WHERE x.arbeitsgang_id = ag.id AND x.gueltig = 1
+                                            ORDER BY x.beginn DESC, x.id DESC LIMIT 1)
 LEFT JOIN benutzer b            ON b.id = zb.benutzer_id
 LEFT JOIN unterbrechung u       ON u.arbeitsgang_id = ag.id AND u.ende IS NULL
 LEFT JOIN unterbrechungsgrund ug ON ug.id = u.unterbrechungsgrund_id
@@ -161,7 +162,7 @@ SELECT
   ag.ag_nummer,
   CASE WHEN zb.quelle = 'terminal'
        THEN CONCAT('Start ', IF(zb.taetigkeit = 'ruesten', 'Rüsten', 'Bearbeiten'))
-       ELSE CONCAT('Nachtrag: ', zb.begruendung) END                   AS buchung
+       ELSE CONCAT(IF(zb.quelle = 'korrektur', 'Korrektur: ', 'Nachtrag: '), zb.begruendung) END                   AS buchung
 FROM zeitbuchung zb
 JOIN arbeitsgang ag       ON ag.id = zb.arbeitsgang_id
 JOIN fertigungsauftrag fa ON fa.id = ag.fertigungsauftrag_id
@@ -368,7 +369,7 @@ SELECT
   COALESCE(SUM(u.dauer_min), 0)      AS dauer_min,
   (SELECT x.arbeitsplatz FROM v_unterbrechung x
    WHERE x.grund = ug.bezeichnung AND x.ende IS NOT NULL
-   GROUP BY x.arbeitsplatz ORDER BY COUNT(*) DESC, SUM(x.dauer_min) DESC LIMIT 1) AS haeufigster_arbeitsplatz
+   GROUP BY x.arbeitsplatz ORDER BY COUNT(*) DESC, SUM(x.dauer_min) DESC, x.arbeitsplatz LIMIT 1) AS haeufigster_arbeitsplatz
 FROM unterbrechungsgrund ug
 LEFT JOIN v_unterbrechung u ON u.grund = ug.bezeichnung AND u.ende IS NOT NULL
 GROUP BY ug.id, ug.bezeichnung, ug.geplant;

@@ -1,4 +1,5 @@
 <div wire:poll.30s>
+    @include('layouts.status')
     <div class="seitenkopf">
         <div>
             <h1>{{ $aktiveAnsicht ? 'Aktiver Arbeitsauftrag' : 'Werker-Terminal' }}</h1>
@@ -194,7 +195,7 @@
     @endif
 
     <section class="karte">
-        <h2>{{ $benutzer->rolle === 'werker' ? 'Meine Arbeitsauftragsvorlauf' : 'Arbeitsvorrat an '.($plaetze->firstWhere('nummer', $arbeitsplatz)?->bezeichnung ?? 'diesem Arbeitsplatz') }}</h2>
+        <h2>{{ $benutzer->rolle === 'werker' ? 'Mein Arbeitsauftragsvorlauf' : 'Arbeitsvorrat an '.($plaetze->firstWhere('nummer', $arbeitsplatz)?->bezeichnung ?? 'diesem Arbeitsplatz') }}</h2>
         <div class="tabelle-scroll">
             <table>
                 <thead>

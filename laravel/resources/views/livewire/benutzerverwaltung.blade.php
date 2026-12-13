@@ -1,4 +1,5 @@
 <div>
+    @include('layouts.status')
     <div class="seitenkopf">
         <div>
             <h1>Benutzer</h1>
@@ -25,6 +26,7 @@
                             <td><span class="badge {{ $person->aktiv ? 'aktiv' : 'inaktiv' }}">{{ $person->aktiv ? 'aktiv' : 'gesperrt' }}</span></td>
                             <td>
                                 <div class="knopfleiste ohne-abstand">
+                                    <button wire:click="bearbeiten({{ $person->id }})" class="btn btn-klein btn-sekundaer">Bearbeiten</button>
                                     <button wire:click="$set('passwortFuer', {{ $person->id }})" class="btn btn-klein btn-sekundaer">Passwort</button>
                                     @unless ($person->is(auth()->user()))
                                         <button wire:click="aktivUmschalten({{ $person->id }})" class="btn btn-klein btn-sekundaer">{{ $person->aktiv ? 'Sperren' : 'Entsperren' }}</button>
@@ -49,8 +51,8 @@
     </section>
 
     <div class="spalten-gleich">
-        <form wire:submit="anlegen" class="karte">
-            <h2>Neuen Benutzer anlegen</h2>
+        <form wire:submit="speichern" class="karte">
+            <h2>{{ $bearbeitetId ? 'Benutzer ändern' : 'Neuen Benutzer anlegen' }}</h2>
             <div class="formular-raster">
                 <div class="feld">
                     <label for="vorname">Vorname</label>
@@ -79,14 +81,21 @@
                             <option value="{{ $wert }}">{{ $bezeichnung }}</option>
                         @endforeach
                     </select>
+                    @error('rolle')<small class="ueber">{{ $message }}</small>@enderror
                 </div>
-                <div class="feld">
-                    <label for="passwort">Start-Passwort</label>
-                    <input id="passwort" type="password" wire:model="passwort" autocomplete="new-password">
-                    @error('passwort')<small class="ueber">{{ $message }}</small>@enderror
-                </div>
+                {{-- Das Passwort eines bestehenden Kontos ändert der Knopf „Passwort“ in der Tabelle --}}
+                @unless ($bearbeitetId)
+                    <div class="feld">
+                        <label for="passwort">Start-Passwort</label>
+                        <input id="passwort" type="password" wire:model="passwort" autocomplete="new-password">
+                        @error('passwort')<small class="ueber">{{ $message }}</small>@enderror
+                    </div>
+                @endunless
             </div>
-            <button type="submit" class="btn btn-primaer">Benutzer anlegen</button>
+            <div class="knopfleiste">
+                <button type="submit" class="btn btn-primaer">{{ $bearbeitetId ? 'Änderung speichern' : 'Benutzer anlegen' }}</button>
+                @if ($bearbeitetId)<button type="button" wire:click="abbrechen" class="btn btn-sekundaer">Abbrechen</button>@endif
+            </div>
         </form>
 
         <section class="karte">
