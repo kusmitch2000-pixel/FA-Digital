@@ -254,7 +254,7 @@ docker compose exec app php artisan db:seed          Testdaten und Test-Benutzer
 
 <h2>10. Tests</h2>
 <p>67 automatische Tests mit 655 Prüfungen laufen gegen eine eigene MariaDB-Testdatenbank, alle bestanden (Stand 13.12.2026). Sie spielen die Abläufe so durch, wie ein Benutzer sie klickt: anmelden, Auftrag anlegen, starten, unterbrechen, messen, fertig melden, korrigieren, nachkalkulieren. Dazu prüfen sie die Rechte jeder Rolle und das Datenmodell. Die Tests brauchen MariaDB, weil Sichten und CHECK-Regeln Teil der Fachlogik sind.</p>
-<p>Im Peer-Review vom 09.12.2026 wurde die Anwendung geprüft (Code-Review mit 31 Befunden und Testbericht zu den 12 Anwendungsfällen). 24 Befunde sind behoben und mit Tests abgesichert, die übrigen stehen in Kapitel 12 oder sind bewusst so gewählt.</p>
+<p>Im Peer-Review vom 09.12.2026 wurde die Anwendung geprüft (Code-Review mit 31 Befunden und Testbericht zu den 12 Anwendungsfällen). 25 Befunde sind behoben, 16 davon mit einem eigenen Test abgesichert. Die übrigen stehen in Kapitel 12 oder sind bewusst so gewählt.</p>
 
 <h2>11. Website als Prototyp</h2>
 <p>Unter <a href="https://kusmitch2000-pixel.github.io/FA-Digital/">kusmitch2000-pixel.github.io/FA-Digital</a> liegt ein klickbarer Prototyp aus HTML, CSS und JavaScript, ohne Framework, ohne Server und ohne Datenbank. GitHub Pages kann nur fertige Dateien ausliefern und kein PHP ausführen. Der Prototyp zeigt dieselben Seiten und Beispieldaten wie die App und dient zum Zeigen und Abstimmen.</p>

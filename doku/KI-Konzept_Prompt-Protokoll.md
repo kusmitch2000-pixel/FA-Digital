@@ -243,7 +243,7 @@ Soll sich zum Beispiel der Filter ändern, ist sofort klar, dass Abschnitt 3 die
 
 **Ergebnis der KI:**
 - Jeder Befund wurde am Code geprüft, bevor etwas geändert wurde. Ein Befund traf nicht zu (Zeitzone).
-- 24 Befunde sind behoben, jeweils mit einem Test, unter anderem fehlende Erfolgsmeldungen, Überschneidungen bei Buchungskorrekturen, mehr Gutteile als der vorherige Arbeitsgang und eine Sicherheitslücke bei Artikelnummern mit Apostroph.
+- 25 Befunde sind behoben, 16 davon mit einem eigenen Test, unter anderem fehlende Erfolgsmeldungen, Überschneidungen bei Buchungskorrekturen, mehr Gutteile als der vorherige Arbeitsgang und eine Sicherheitslücke bei Artikelnummern mit Apostroph.
 - Benutzer lassen sich jetzt auch ändern.
 - 67 Tests bestanden
 
