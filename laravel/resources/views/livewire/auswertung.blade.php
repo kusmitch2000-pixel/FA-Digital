@@ -1,4 +1,5 @@
 <div>
+    @include('layouts.status')
     <div class="seitenkopf">
         <div>
             <h1>Auswertung</h1>

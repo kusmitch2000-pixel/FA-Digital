@@ -306,9 +306,9 @@ class Arbeitsplaene extends Component
 
         // Zusätzlich beim Messwert: beide Grenzen nötig, die obere darf nicht unter der unteren liegen (gte = größer oder gleich)
         if ($messwert) {
-            $regeln['merkmalSoll'] = ['nullable', 'numeric'];
-            $regeln['merkmalUnten'] = ['required', 'numeric'];
-            $regeln['merkmalOben'] = ['required', 'numeric', 'gte:merkmalUnten'];
+            $regeln['merkmalSoll'] = ['nullable', 'numeric', 'between:-9999999,9999999'];
+            $regeln['merkmalUnten'] = ['required', 'numeric', 'between:-9999999,9999999'];
+            $regeln['merkmalOben'] = ['required', 'numeric', 'between:-9999999,9999999', 'gte:merkmalUnten'];
         }
 
         $this->validate($regeln);

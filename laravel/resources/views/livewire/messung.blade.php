@@ -1,4 +1,5 @@
 <div>
+    @include('layouts.status')
     <p><a href="{{ route('terminal') }}">← Zurück zum Werker-Terminal</a></p>
     <div class="seitenkopf">
         <div>

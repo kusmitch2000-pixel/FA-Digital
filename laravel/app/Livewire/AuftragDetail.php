@@ -127,7 +127,8 @@ class AuftragDetail extends Component
         // 1. Eingaben prüfen, dieselben Regeln wie beim Anlegen
         $daten = $this->validate([
             'menge' => ['required', 'integer', 'min:1', 'max:100000'],
-            'liefertermin' => ['required', 'date', 'after_or_equal:today'],
+            // Ein schon überfälliger Termin darf stehen bleiben, nur ein neuer Termin muss in der Zukunft liegen
+            'liefertermin' => ['required', 'date', ...($this->liefertermin === $this->auftrag->liefertermin->toDateString() ? [] : ['after_or_equal:today'])],
             'kunde' => ['nullable', 'string', 'max:100'],
             'bemerkung' => ['nullable', 'string', 'max:255'],
             'zertifikate' => ['array'],

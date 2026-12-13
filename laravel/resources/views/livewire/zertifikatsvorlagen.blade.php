@@ -1,5 +1,6 @@
 {{-- Seite „Zertifikatsvorlagen“. Die Logik dazu steht in app/Livewire/Zertifikatsvorlagen.php. --}}
 <div>
+    @include('layouts.status')
     {{-- Überschrift, „+ Neues Zertifikat“ nur mit dem Recht zum Ändern --}}
     <div class="seitenkopf">
         <div>

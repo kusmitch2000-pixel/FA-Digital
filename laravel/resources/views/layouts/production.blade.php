@@ -28,9 +28,6 @@
             @endforeach
         </nav>
         <main class="inhalt">
-            @if (session('status'))
-                <div class="hinweis" role="status">{{ session('status') }}</div>
-            @endif
             {{ $slot }}
         </main>
     </div>

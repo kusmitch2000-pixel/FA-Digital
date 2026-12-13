@@ -31,6 +31,7 @@ class Buchungskorrektur
             }
 
             $this->pruefeAuftrag($alt->arbeitsgang);
+            $this->pruefeUeberschneidung($alt->arbeitsgang_id, $alt->benutzer_id, $von, $bis, $alt->id);
 
             $neu = Zeitbuchung::create([
                 'arbeitsgang_id' => $alt->arbeitsgang_id,
@@ -55,12 +56,13 @@ class Buchungskorrektur
     {
         [$von, $bis, $begruendung] = $this->pruefeEingaben($taetigkeit, $beginn, $ende, $begruendung);
 
-        if (! Benutzer::whereKey($werkerId)->exists()) {
+        if (! Benutzer::whereKey($werkerId)->where('aktiv', true)->whereIn('rolle', ['werker', 'meister'])->exists()) {
             Fachfehler::melden('Bitte den Werker auswählen.', 'werkerId');
         }
 
         $arbeitsgang = Arbeitsgang::with('auftrag')->findOrFail($arbeitsgangId);
         $this->pruefeAuftrag($arbeitsgang);
+        $this->pruefeUeberschneidung($arbeitsgang->id, $werkerId, $von, $bis);
 
         return Zeitbuchung::create([
             'arbeitsgang_id' => $arbeitsgang->id,
@@ -88,6 +90,11 @@ class Buchungskorrektur
             Fachfehler::melden('Eine Begründung ist Pflicht, damit die Änderung nachvollziehbar bleibt.', 'begruendung');
         }
 
+        // Ein leerer Text wäre für Carbon „jetzt“
+        if (trim($beginn) === '' || trim($ende) === '') {
+            Fachfehler::melden('Bitte Beginn und Ende als Datum mit Uhrzeit eintragen.', 'ende');
+        }
+
         try {
             $von = CarbonImmutable::parse($beginn)->startOfMinute();
             $bis = CarbonImmutable::parse($ende)->startOfMinute();
@@ -104,6 +111,25 @@ class Buchungskorrektur
         }
 
         return [$von, $bis, mb_substr($begruendung, 0, 255)];
+    }
+
+    /**
+     * Dieselbe Zeit darf nicht doppelt zählen: weder beim selben Werker noch am selben Arbeitsgang.
+     * Das Formular rechnet in ganzen Minuten, Buchungen vom Terminal haben Sekunden. Deshalb gilt
+     * erst eine volle Minute als Überschneidung.
+     */
+    private function pruefeUeberschneidung(int $arbeitsgangId, int $werkerId, CarbonImmutable $von, CarbonImmutable $bis, ?int $ausser = null): void
+    {
+        $doppelt = Zeitbuchung::where('gueltig', true)
+            ->when($ausser, fn ($abfrage) => $abfrage->whereKeyNot($ausser))
+            ->where(fn ($abfrage) => $abfrage->where('benutzer_id', $werkerId)->orWhere('arbeitsgang_id', $arbeitsgangId))
+            ->where('beginn', '<', $bis)
+            ->where(fn ($abfrage) => $abfrage->whereNull('ende')->orWhere('ende', '>=', $von->addMinute()))
+            ->exists();
+
+        if ($doppelt) {
+            Fachfehler::melden('In dieser Zeit gibt es schon eine Buchung. Bitte die Zeiten anpassen oder die andere Buchung korrigieren.', 'ende');
+        }
     }
 
     private function pruefeAuftrag(Arbeitsgang $arbeitsgang): void

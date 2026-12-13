@@ -27,10 +27,14 @@ class AuftragAendern
         // Prüfen: Auftrag noch nicht gestartet, Zertifikate passen zum Artikel
         self::pruefeAenderbar($auftrag);
         $zertifikatsarten = array_values(array_unique($zertifikatsarten));
-        Zertifikate::pruefeFuerArtikel($auftrag->artikel_id, $zertifikatsarten);
+        // Nur neu geforderte Zertifikate prüfen. Schon geforderte bleiben gültig, auch wenn der Arbeitsplan inzwischen geändert wurde.
+        $bisher = $auftrag->zertifikate()->pluck('zertifikatsart_id')->all();
+        $neu = array_values(array_diff($zertifikatsarten, $bisher));
+        Zertifikate::pruefeFuerArtikel($auftrag->artikel_id, $neu);
+        $zertifikateGeaendert = $neu !== [] || array_diff($bisher, $zertifikatsarten) !== [];
 
         // Transaktion: alles oder nichts
-        DB::transaction(function () use ($auftrag, $daten, $zertifikatsarten) {
+        DB::transaction(function () use ($auftrag, $daten, $zertifikatsarten, $zertifikateGeaendert) {
 
             // 1. Kopfdaten ändern
             $auftrag->update([
@@ -51,8 +55,10 @@ class AuftragAendern
                 }
             }
 
-            // 3. Checkliste an die Zertifikate anpassen
-            Checkliste::zertifikatsPunkteErneuern($auftrag);
+            // 3. Checkliste an die Zertifikate anpassen. Ohne Änderung bleibt die Kopie der Prüfmerkmale unverändert.
+            if ($zertifikateGeaendert) {
+                Checkliste::zertifikatsPunkteErneuern($auftrag);
+            }
         });
     }
 

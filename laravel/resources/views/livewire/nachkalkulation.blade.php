@@ -1,4 +1,5 @@
 <div>
+    @include('layouts.status')
     <div class="seitenkopf">
         <div>
             <h1>Nachkalkulation {{ $kopf?->auftragsnummer }}</h1>
@@ -43,7 +44,7 @@
                 <span class="zahl">{{ minuten($kopf->ist_zeit_min) }}</span>
                 <span class="text">{{ $zeitAbweichung >= 0 ? '+' : '' }}{{ minuten($zeitAbweichung) }} ({{ prozent($kopf->soll_zeit_min > 0 ? 100 * $zeitAbweichung / $kopf->soll_zeit_min : null) }})</span>
             </div>
-            <div class="kachel {{ $stueckAbweichung > 10 ? 'verzug' : ($stueckAbweichung > 5 ? 'in-arbeit' : 'fertig') }}">
+            <div class="kachel {{ $stueckAbweichung === null ? '' : ($stueckAbweichung > 10 ? 'verzug' : ($stueckAbweichung > 5 ? 'in-arbeit' : 'fertig')) }}">
                 <span class="text">Kosten pro Gutstück</span>
                 <span class="zahl">{{ euro($kopf->ist_kosten_je_gutstueck) }}</span>
                 <span class="text">Soll {{ euro($kopf->soll_kosten_je_stueck) }} · {{ prozent($stueckAbweichung) }}</span>

@@ -1,5 +1,6 @@
 {{-- Seite „Arbeitsplätze“. Die Logik dazu steht in app/Livewire/Arbeitsplaetze.php. --}}
 <div>
+    @include('layouts.status')
     {{-- Überschrift, „+ Neuer Arbeitsplatz“ leert das Formular unten --}}
     <div class="seitenkopf">
         <div>
@@ -58,6 +59,7 @@
             </div>
             <div class="feld">
                 <label><input type="checkbox" wire:model="aktiv"> aktiv</label>
+                @error('aktiv')<small class="ueber">{{ $message }}</small>@enderror
             </div>
         </div>
         <button type="submit" class="btn btn-primaer">Speichern</button>

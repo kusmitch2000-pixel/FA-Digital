@@ -8,6 +8,7 @@ use App\Support\Zertifikate;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 /**
@@ -26,7 +27,8 @@ class Zertifikatsvorlagen extends Component
 
     protected string $recht = 'zertifikatsvorlagen';
 
-    /** Zertifikat im Formular: null = neues Zertifikat, sonst seine ID */
+    /** Zertifikat im Formular: null = neues Zertifikat, sonst seine ID. Locked: Der Browser darf die ID nicht ändern, sonst ließe sich ein DIN-Zertifikat überschreiben. */
+    #[Locked]
     public ?int $bearbeitetId = null;
 
     // ----- Formularfelder -----

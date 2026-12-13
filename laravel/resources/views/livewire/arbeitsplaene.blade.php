@@ -4,6 +4,7 @@
     wire:click="methode" ruft beim Klick die PHP-Methode auf, wire:model verbindet ein Feld mit einer Eigenschaft.
 --}}
 <div>
+    @include('layouts.status')
     {{-- Überschrift --}}
     <div class="seitenkopf">
         <div>
@@ -43,7 +44,7 @@
                                     <span class="leise klein">passt</span>
                                 @endif
                             </td>
-                            <td><button wire:click="auswaehlen('{{ $eintrag->artikelnummer }}')" class="btn btn-klein btn-sekundaer">Ansehen</button></td>
+                            <td><button wire:click="auswaehlen(@js($eintrag->artikelnummer))" class="btn btn-klein btn-sekundaer">Ansehen</button></td>
                         </tr>
                     @endforeach
                 </tbody>
@@ -284,8 +285,11 @@
             @endif
         </section>
 
-        {{-- Unten nebeneinander: neuen Arbeitsgang hinzufügen (2.) und neuen Artikel anlegen (1.) --}}
-        <div class="spalten-gleich">
+    @endif
+
+    {{-- Unten nebeneinander: neuen Arbeitsgang hinzufügen (2., nur mit gewähltem Artikel) und neuen Artikel anlegen (1., immer) --}}
+    <div class="spalten-gleich">
+        @if ($gewaehlt)
             <form wire:submit="positionHinzufuegen" class="karte">
                 <h2>Arbeitsgang hinzufügen</h2>
                 <div class="formular-raster">
@@ -321,6 +325,7 @@
                 </div>
                 <button class="btn btn-primaer" type="submit">Arbeitsgang hinzufügen</button>
             </form>
+        @endif
 
             <form wire:submit="artikelAnlegen" class="karte">
                 <h2>Neuer Artikel</h2>
@@ -336,6 +341,5 @@
                 </div>
                 <button class="btn btn-sekundaer" type="submit">Artikel anlegen</button>
             </form>
-        </div>
-    @endif
+    </div>
 </div>

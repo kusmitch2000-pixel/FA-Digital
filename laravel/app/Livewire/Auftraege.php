@@ -53,7 +53,7 @@ class Auftraege extends Component
         // LIKE '%text%' findet den Text an beliebiger Stelle.
         $suche = trim($this->suche);
         if ($suche !== '') {
-            $muster = '%'.$suche.'%';
+            $muster = '%'.addcslashes($suche, '%_\\').'%';   // % und _ im Suchtext sind Zeichen, keine Platzhalter
             $abfrage->where(function ($oder) use ($muster) {
                 $oder->where('auftragsnummer', 'like', $muster)
                     ->orWhere('artikelnummer', 'like', $muster)

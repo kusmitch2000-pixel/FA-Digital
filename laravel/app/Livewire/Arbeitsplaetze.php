@@ -3,6 +3,8 @@
 namespace App\Livewire;
 
 use App\Livewire\Concerns\BrauchtRecht;
+use App\Models\Arbeitsgang;
+use App\Models\ArbeitsplanPosition;
 use App\Models\Arbeitsplatz;
 use Illuminate\Contracts\View\View;
 use Illuminate\Validation\Rule;
@@ -78,6 +80,16 @@ class Arbeitsplaetze extends Component
             'stundensatz' => ['required', 'numeric', 'min:0', 'max:999999'],
             'aktiv' => ['boolean'],
         ]);
+
+        // Ein Arbeitsplatz, der noch gebraucht wird, bleibt aktiv. Sonst verschwinden seine Arbeitsgänge aus Terminal und Hallenansicht.
+        if (! $daten['aktiv'] && $this->ausgewaehlt && (
+            ArbeitsplanPosition::where('arbeitsplatz_id', $this->ausgewaehlt)->exists()
+            || Arbeitsgang::where('arbeitsplatz_id', $this->ausgewaehlt)->where('status', '<>', 'erledigt')->whereHas('auftrag', fn ($auftrag) => $auftrag->where('status', '<>', 'storniert'))->exists()
+        )) {
+            $this->addError('aktiv', 'Der Arbeitsplatz steht noch in einem Arbeitsplan oder hat offene Arbeitsgänge. Bitte erst dort einen anderen Arbeitsplatz eintragen.');
+
+            return;
+        }
 
         // updateOrCreate: Gibt es den Arbeitsplatz, wird er geändert, sonst neu angelegt
         $platz = Arbeitsplatz::updateOrCreate(['id' => $this->ausgewaehlt], $daten);
