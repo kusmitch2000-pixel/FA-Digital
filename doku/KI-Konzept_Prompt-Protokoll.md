@@ -2,7 +2,7 @@
 
 Stand: 13.12.2026
 
-Dieses Dokument hält fest, wie wir die KI eingesetzt haben: was wir ihr vorgegeben haben, was sie daraus gemacht hat und was wir danach geändert oder verworfen haben. Die Kapitel 1 bis 4 beschreiben die Arbeit von Daniel Maier (Arbeitsvorbereitung, Datenmodell, Website). Joss Wrede und Luca Städing ergänzen ihre Teile in Kapitel 5.
+Dieses Dokument hält fest, wie wir die KI eingesetzt haben: was wir ihr vorgegeben haben, was sie daraus gemacht hat und was wir danach geändert oder verworfen haben. Die Kapitel 1 bis 4 beschreiben die Arbeit von Daniel Maier (Arbeitsvorbereitung, Datenmodell, Website). Kapitel 5 zeigt, wer im Team welchen Teil erarbeitet hat.
 
 ## 1. Werkzeuge
 
@@ -264,26 +264,12 @@ Soll sich zum Beispiel der Filter ändern, ist sofort klar, dass Abschnitt 3 die
 
 **Was wir daraus mitnehmen:** Die KI ersetzt nicht das Durchklicken und nicht das eigene Verständnis. Am besten funktioniert sie mit kleinen, fachlich klaren Vorgaben je Reiter und einer festen Regel, wie einfach das Ergebnis sein muss.
 
-## 5. Ergänzungen von Joss und Luca
+## 5. Wer hat was erarbeitet
 
-### Joss Wrede: Docker, Werker-Terminal, Meister
+Die Einträge in Kapitel 3 stammen aus den KI-Sitzungen von Daniel. Jede Person arbeitet mit ihrem eigenen GitHub-Konto, deshalb ist in der Historie nachvollziehbar, wer welchen Teil erarbeitet hat.
 
-_Noch zu ergänzen: Werkzeug, wichtigste Prompts, Ergebnisse, eigene Korrekturen._
-
-### Luca Städing: Controlling, Benutzerverwaltung
-
-_Noch zu ergänzen: Werkzeug, wichtigste Prompts, Ergebnisse, eigene Korrekturen._
-
-<!-- Vorlage für einen Eintrag:
-
-### Reiter … (TT.MM.JJJJ)
-
-**Prompt:**
-> …
-
-**Ergebnis der KI:**
-- …
-
-**Was wir geändert oder verworfen haben:**
-- …
--->
+| Person | Bereich | Beispiele aus der Historie |
+|---|---|---|
+| Daniel Maier | Arbeitsvorbereitung: Artikel und Arbeitspläne, Prüfmerkmale, Zertifikatsvorlagen, Aufträge, Arbeitsplätze. Datenmodell und Testdaten, Prototyp-Website, Fachkonzept, DV- und KI-Konzept | Kapitel 3 dieses Dokuments |
+| Joss Wrede | Grundgerüst der Laravel-App mit Livewire, Docker-Umgebung, Werker-Terminal mit Messung, Werker-Zuordnung, Startseite des Meisters | „Laravel-Anwendung mit Livewire und Docker ergänzt“ (27.09.), „Add Docker development and worker certificate workflow“ (12.11.), „Update worker workflows and Meister overview“ (19.11.) |
+| Luca Städing | Controlling: Nachkalkulation und Auswertung, Benutzerverwaltung | Überarbeitung der Seiten Nachkalkulation, Auswertung und Benutzer (14. bis 19.11.) |

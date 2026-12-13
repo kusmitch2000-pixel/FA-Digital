@@ -35,13 +35,14 @@
 
 <h1>FA-Digital – Abgabe-Übersicht</h1>
 <p class="unter">Digitaler Fertigungsauftrag mit Zeiterfassung und Nachkalkulation · Projektseminar Softwareentwicklung, HAW Kiel, WiSe 2026/27<br>
-Team: Daniel Maier, Luca Städing, Joss Wrede · Stand: 29.11.2026</p>
+Team: Daniel Maier, Luca Städing, Joss Wrede · Stand: 13.12.2026</p>
 
 <div class="kasten">
   <p><strong>Website (klickbarer Prototyp):</strong> <a href="https://kusmitch2000-pixel.github.io/FA-Digital/prototyp/index.html">kusmitch2000-pixel.github.io/FA-Digital/prototyp</a></p>
   <p><strong>Gesamter Code (GitHub):</strong> <a href="https://github.com/kusmitch2000-pixel/FA-Digital">github.com/kusmitch2000-pixel/FA-Digital</a></p>
-  <p><strong>Laravel-App:</strong> läuft lokal mit Docker, Start in 3 Befehlen: <a href="https://github.com/kusmitch2000-pixel/FA-Digital/blob/main/docs/docker-team-guide.md">Docker-Anleitung</a></p>
-  <p><strong>Abgabeordner:</strong> <code>01_Website</code> (darin <code>index.html</code> öffnen, läuft ohne Internet) · <code>02_Datenbank</code> (SQL-Skripte) · <code>03_Dokumente</code> (Fachkonzept, Datenmodell, KI-Protokoll). Den Code der Laravel-App zeigen die Links unten.</p>
+  <p><strong>PHP-Anwendungslogik:</strong> <a href="https://github.com/kusmitch2000-pixel/FA-Digital/tree/main/laravel/app/Actions/Fertigung">laravel/app/Actions/Fertigung/</a> (Fachregeln, z. B. Auftrag anlegen, Zeiten buchen, Buchung korrigieren) und <a href="https://github.com/kusmitch2000-pixel/FA-Digital/tree/main/laravel/app/Livewire">laravel/app/Livewire/</a> (eine PHP-Klasse je Seite). Den Weg eines Klicks zeigt Kapitel 3.</p>
+  <p><strong>Laravel-App starten:</strong> lokal mit Docker, siehe <a href="https://github.com/kusmitch2000-pixel/FA-Digital/blob/main/docs/docker-team-guide.md">Docker-Anleitung</a>. Die App braucht PHP 8.4. Das PHP aus XAMPP (8.2) reicht dafür nicht, deshalb Docker.</p>
+  <p><strong>Dokumente:</strong> <a href="https://github.com/kusmitch2000-pixel/FA-Digital/blob/main/doku/Fachkonzept_FA-Digital.pdf">Fachkonzept</a> (mit nicht-funktionalen Merkmalen), <a href="https://github.com/kusmitch2000-pixel/FA-Digital/blob/main/doku/DV-Konzept_FA-Digital.pdf">DV-Konzept</a> (Technik der App), <a href="https://github.com/kusmitch2000-pixel/FA-Digital/blob/main/doku/KI-Konzept_Prompt-Protokoll.md">KI-Konzept</a> (Prompts und KI-Lösungen), <a href="https://github.com/kusmitch2000-pixel/FA-Digital/blob/main/doku/Datenmodell_FA-Digital.pdf">Datenmodell</a>.</p>
   <p class="klein">Alle Datei- und Seitennamen in diesem Dokument sind Links. Ein Klick öffnet die Seite oder den Code auf GitHub.</p>
 </div>
 
@@ -52,14 +53,14 @@ Team: Daniel Maier, Luca Städing, Joss Wrede · Stand: 29.11.2026</p>
   <tr><td><strong>Website (Prototyp)</strong></td><td><a href="https://github.com/kusmitch2000-pixel/FA-Digital/tree/main/prototyp">prototyp/</a></td><td>HTML-Seiten mit JavaScript, online über GitHub Pages. Ohne Server und Datenbank: Änderungen speichert nur der eigene Browser. Zum Zeigen und Ausprobieren.</td></tr>
   <tr><td><strong>Datenbank</strong></td><td><a href="https://github.com/kusmitch2000-pixel/FA-Digital/tree/main/datenbank">datenbank/</a></td><td>Unser Datenmodell als SQL für MariaDB: 14 Tabellen, 14 Sichten (Sichten rechnen Soll-/Ist-Zeiten, Kosten und Vorschläge), Testdaten.</td></tr>
   <tr><td><strong>Laravel-App</strong></td><td><a href="https://github.com/kusmitch2000-pixel/FA-Digital/tree/main/laravel">laravel/</a></td><td>Die eigentliche Anwendung in PHP (Laravel 13, Livewire 4) mit Anmeldung, Rechten je Rolle und echter Datenbank.</td></tr>
-  <tr><td><strong>Dokumente</strong></td><td><a href="https://github.com/kusmitch2000-pixel/FA-Digital/tree/main/doku">doku/</a></td><td><a href="https://github.com/kusmitch2000-pixel/FA-Digital/blob/main/doku/Fachkonzept_FA-Digital.pdf">Fachkonzept</a>, <a href="https://github.com/kusmitch2000-pixel/FA-Digital/blob/main/doku/Datenmodell_FA-Digital.pdf">Datenmodell</a>, <a href="https://github.com/kusmitch2000-pixel/FA-Digital/blob/main/doku/KI-Konzept_Prompt-Protokoll.md">KI-Prompt-Protokoll</a>, Prozessdiagramme</td></tr>
+  <tr><td><strong>Dokumente</strong></td><td><a href="https://github.com/kusmitch2000-pixel/FA-Digital/tree/main/doku">doku/</a></td><td><a href="https://github.com/kusmitch2000-pixel/FA-Digital/blob/main/doku/Fachkonzept_FA-Digital.pdf">Fachkonzept</a>, <a href="https://github.com/kusmitch2000-pixel/FA-Digital/blob/main/doku/DV-Konzept_FA-Digital.pdf">DV-Konzept</a>, <a href="https://github.com/kusmitch2000-pixel/FA-Digital/blob/main/doku/KI-Konzept_Prompt-Protokoll.md">KI-Konzept</a>, <a href="https://github.com/kusmitch2000-pixel/FA-Digital/blob/main/doku/Datenmodell_FA-Digital.pdf">Datenmodell</a>, Prozessdiagramme</td></tr>
 </table>
 
 <h3>Wer hat welchen Schwerpunkt?</h3>
 <table>
   <tr><th style="width:22%">Person</th><th>Schwerpunkt</th></tr>
   <tr><td>Daniel Maier</td><td>Arbeitsvorbereitung: Artikel und Arbeitspläne, Zertifikatsvorlagen, Aufträge anlegen und bearbeiten, Auftragsübersicht, Arbeitsplätze (siehe Kapitel 4)</td></tr>
-  <tr><td>Joss Wrede</td><td>Docker-Umgebung, Werker-Terminal, Messung, Werker-Zuordnung, Meister-Übersicht</td></tr>
+  <tr><td>Joss Wrede</td><td>Grundgerüst der Laravel-App, Docker-Umgebung, Werker-Terminal, Messung, Werker-Zuordnung, Meister-Übersicht</td></tr>
   <tr><td>Luca Städing</td><td>Controlling: Nachkalkulation, Auswertung; Benutzerverwaltung</td></tr>
 </table>
 
@@ -108,7 +109,7 @@ auftrag-anlegen     AuftragAnlegen.php       AuftragAnlegen.php       Tabellen u
   <tr><td>Action</td><td><a href="https://github.com/kusmitch2000-pixel/FA-Digital/tree/main/laravel/app/Actions/Fertigung">app/Actions/Fertigung/</a></td><td>Fachliche Abläufe, getrennt von der Oberfläche</td></tr>
   <tr><td>Model</td><td><a href="https://github.com/kusmitch2000-pixel/FA-Digital/tree/main/laravel/app/Models">app/Models/</a></td><td>Eine PHP-Klasse je Tabelle, z. B. <code>Fertigungsauftrag</code></td></tr>
   <tr><td>Datenbank</td><td><a href="https://github.com/kusmitch2000-pixel/FA-Digital/tree/main/datenbank">datenbank/</a></td><td>Die Migrationen der App führen genau diese SQL-Skripte aus. Das Datenmodell gibt es nur einmal.</td></tr>
-  <tr><td>Tests</td><td><a href="https://github.com/kusmitch2000-pixel/FA-Digital/tree/main/laravel/tests/Feature">tests/Feature/</a></td><td>60 automatische Tests, alle bestanden (Stand 29.11.2026)</td></tr>
+  <tr><td>Tests</td><td><a href="https://github.com/kusmitch2000-pixel/FA-Digital/tree/main/laravel/tests/Feature">tests/Feature/</a></td><td>67 automatische Tests, alle bestanden (Stand 13.12.2026)</td></tr>
 </table>
 <p><strong>Zwei Grundideen:</strong> (1) <em>Bewusste Kopie:</em> Beim Anlegen eines Auftrags werden Arbeitsplan und Prüfmerkmale kopiert. Spätere Änderungen am Arbeitsplan ändern laufende Aufträge nicht. (2) <em>Sichten rechnen:</em> Soll-Zeit, Ist-Zeit und Kosten rechnet die Datenbank in Sichten, die App zeigt sie nur an.</p>
 <p><strong>Website:</strong> Gleicher Ablauf ohne Server. Jede Seite hat ein gleichnamiges Skript (z. B. <code>artikel.html</code> → <code>artikel.js</code>), dazu <a href="https://github.com/kusmitch2000-pixel/FA-Digital/blob/main/prototyp/daten.js">daten.js</a> (Beispieldaten) und <a href="https://github.com/kusmitch2000-pixel/FA-Digital/blob/main/prototyp/gemeinsam.js">gemeinsam.js</a> (gemeinsame Funktionen). Gespeichert wird im Browser (localStorage).</p>
@@ -216,7 +217,7 @@ auftrag-anlegen     AuftragAnlegen.php       AuftragAnlegen.php       Tabellen u
 </table>
 
 <h2>6. KI-Einsatz</h2>
-<p>Den Code haben wir mit der KI Claude erstellt. Die fachlichen Vorgaben kamen vom Team (z. B. Stationen vom Blech bis zum Versand, eigene Zertifikate je Produkt, Soll-Zeit nur mit Begründung ändern). Jede Änderung haben wir getestet, im Browser durchgeklickt und bei fachlichen Fehlern korrigiert. Die Prompts stehen im <a href="https://github.com/kusmitch2000-pixel/FA-Digital/blob/main/doku/KI-Konzept_Prompt-Protokoll.md">Prompt-Protokoll</a>.</p>
+<p>Den Code haben wir mit der KI Claude erstellt. Die fachlichen Vorgaben kamen vom Team (z. B. Stationen vom Blech bis zum Versand, eigene Zertifikate je Produkt, Soll-Zeit nur mit Begründung ändern). Jede Änderung haben wir getestet, im Browser durchgeklickt und bei fachlichen Fehlern korrigiert. Die Prompts stehen im <a href="https://github.com/kusmitch2000-pixel/FA-Digital/blob/main/doku/KI-Konzept_Prompt-Protokoll.md">KI-Konzept</a>.</p>
 
 </body>
 </html>
