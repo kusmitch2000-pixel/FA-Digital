@@ -13,13 +13,15 @@ class SqlSkriptTest extends TestCase
             -- Kommentar mit ; Semikolon
             SET @hash = '$2y$10$abc;def';
             INSERT INTO t (a, b) VALUES ('It''s; ok', "x;y"); # noch ein Kommentar ;
-            /* Block; Kommentar */ SELECT 1
+            /* Block; Kommentar */ SELECT 1;
+            SELECT/* trennt wie ein Leerzeichen */42
             SQL;
 
         $this->assertSame([
             "SET @hash = '\$2y\$10\$abc;def'",
             "INSERT INTO t (a, b) VALUES ('It''s; ok', \"x;y\")",
             'SELECT 1',
+            'SELECT 42',
         ], SqlSkript::anweisungen($skript));
     }
 

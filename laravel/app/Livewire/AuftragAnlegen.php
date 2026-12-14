@@ -5,6 +5,7 @@ namespace App\Livewire;
 use App\Actions\Fertigung\AuftragAnlegen as AuftragAnlegenAktion;
 use App\Livewire\Concerns\BrauchtRecht;
 use App\Models\Artikel;
+use App\Support\Auftragskopf;
 use App\Support\Zertifikate;
 use Illuminate\Contracts\View\View;
 use Illuminate\Validation\Rule;
@@ -71,15 +72,11 @@ class AuftragAnlegen extends Component
         $this->resetErrorBag();
 
         // 1. Eingaben prüfen. Bei einem Fehler bricht validate() ab und zeigt die Meldung am Feld.
-        //    after_or_equal:today = Liefertermin nicht in der Vergangenheit
+        //    Menge, Liefertermin, Kunde, Bemerkung und Zertifikate prüft Auftragskopf::regeln(),
+        //    dieselben Regeln gelten beim Bearbeiten.
         $this->validate([
             'artikelId' => ['required', 'integer', Rule::exists('artikel', 'id')->where('aktiv', 1)],
-            'menge' => ['required', 'integer', 'min:1', 'max:100000'],
-            'liefertermin' => ['required', 'date', 'after_or_equal:today'],
-            'kunde' => ['nullable', 'string', 'max:100'],
-            'bemerkung' => ['nullable', 'string', 'max:255'],
-            'zertifikate' => ['array'],
-            'zertifikate.*' => ['integer', 'exists:zertifikatsart,id'],
+            ...Auftragskopf::regeln(),
         ]);
 
         // 2. Auftrag anlegen (Arbeitsgänge, Zertifikate und Checkliste macht die Action)

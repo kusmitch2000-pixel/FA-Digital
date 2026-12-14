@@ -94,6 +94,8 @@ class SqlSkript
 
             // Blockkommentar
             if ($zeichen === '/' && $naechstes === '*') {
+                // Ein Kommentar trennt zwei Wörter wie ein Leerzeichen, sonst würde aus SELECT/* … */42 „SELECT42“
+                $aktuell .= ' ';
                 $ende = strpos($skript, '*/', $i + 2);
                 $i = $ende === false ? $laenge : $ende + 1;
 
